@@ -266,12 +266,13 @@ def _on_reminder_due(item: dict):
 
 
 REMINDER_MANAGER.register_due_callback(_on_reminder_due)
-ROBOT_ADMIN_TOKEN = os.environ.get("ROBOT_ADMIN_TOKEN", "lumi_station_secret_2026")
+ADMIN_TOKEN = (os.environ.get("ADMIN_TOKEN") or os.environ.get("ROBOT_ADMIN_TOKEN") or "lumi_demo_admin_token").strip()
+ROBOT_ADMIN_TOKEN = ADMIN_TOKEN
 
 
 def get_active_admin_token() -> str:
-    env_tok = (os.environ.get("ROBOT_ADMIN_TOKEN") or "").strip()
-    return env_tok if env_tok else ROBOT_ADMIN_TOKEN
+    env_tok = (os.environ.get("ADMIN_TOKEN") or os.environ.get("ROBOT_ADMIN_TOKEN") or "").strip()
+    return env_tok if env_tok else ADMIN_TOKEN
 
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -2788,7 +2789,7 @@ class Handler(SimpleHTTPRequestHandler):
                 )
             return self._reply(200, {'success': True, 'uptime_s': RUNTIME_SUPERVISOR.get_uptime_seconds()})
 
-        # 0f. API Quản trị Nhà cung cấp & API Token (Provider Vault): /api/admin/providers* & /api/admin/token/rotate
+        # 0f. API Quản trị Nhà cung cấp AI (.env): /api/admin/providers* & /api/admin/backup
         if path == '/api/admin/providers':
             if not self._is_localhost_or_admin():
                 return self._reply(401, {'success': False, 'error': {'code': 'E_UNAUTHORIZED', 'message': 'Chỉ cho phép từ localhost hoặc X-Robot-Token hợp lệ'}})
@@ -2845,24 +2846,6 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._reply(200, payload)
             except Exception as exc:
                 return self._reply(500, {'success': False, 'error': {'code': 'E_BACKUP_FAIL', 'message': str(exc)}})
-
-        if path == '/api/admin/token/rotate':
-            if not self._require_admin_token():
-                return
-            data = self._read_body_json(content_length)
-            new_tok_req = str(data.get('new_token') or '').strip()
-            try:
-                new_tok = PROVIDER_VAULT.rotate_admin_token(new_tok_req)
-                global ROBOT_ADMIN_TOKEN
-                ROBOT_ADMIN_TOKEN = new_tok
-                return self._reply(200, {
-                    'success': True,
-                    'message': 'Đã xoay vòng ROBOT_ADMIN_TOKEN thành công. Token cũ đã bị thu hồi.',
-                    'new_token': new_tok,
-                    'masked': PROVIDER_VAULT.get_masked_status()['admin_token_masked'],
-                })
-            except ValueError as exc:
-                return self._reply(400, {'success': False, 'error': {'code': 'E_INVALID_TOKEN', 'message': str(exc)}})
 
         # 0g. API Huấn luyện Nhiều Đợt & Duyệt lỗi (Token required): /api/training/*
         if path == '/api/training/knowledge':

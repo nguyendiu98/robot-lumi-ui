@@ -29,6 +29,16 @@ Hệ thống được thiết kế theo mô hình kiến trúc phân tầng chu�
 
 ---
 
+## 🔒 MÔI TRƯỜNG DEMO NỘI BỘ (ĐƠN GIẢN HÓA BẢO MẬT)
+
+> **Cảnh báo vận hành:** Cấu hình bảo mật đã được đơn giản hóa cho **môi trường demo / nghiên cứu nội bộ (LAN / localhost)**. **KHÔNG public hệ thống trực tiếp ra Internet** nếu chưa bật lại HTTPS, vault mã hóa khóa, xác thực MQTT password/ACL và cơ chế phân quyền đầy đủ.
+
+- **Quản lý API Key (`.env` plaintext):** Khóa API (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `GROQ_API_KEY`, ...) được đọc/ghi trực tiếp qua tệp `.env`, hiển thị dạng rút gọn (`sk-****1234` / `AIza****ABCD`) trên giao diện quản trị và không lưu vào database mã hóa.
+- **Xác thực quản trị (`ADMIN_TOKEN`):** Kiểm tra trực tiếp qua một middleware duy nhất đối chiếu `ADMIN_TOKEN` (tương thích ngược `ROBOT_ADMIN_TOKEN`) trong `.env`; không còn tính năng xoay vòng token (`/api/admin/token/rotate`).
+- **MQTT Broker nội bộ (`infra/mosquitto/mosquitto.conf`):** Sử dụng `allow_anonymous true` cho môi trường dev; khi triển khai thực tế cần tạo tệp mật khẩu từ `infra/mosquitto/passwd.example` và cấu hình lại ACL/TLS.
+
+---
+
 ## 📑 MỤC LỤC TỔNG QUAN
 
 1. [Giới thiệu đề tài & Kiến trúc hệ thống](#-giới-thiệu-đề-tài--kiến-trúc-hệ-thống)

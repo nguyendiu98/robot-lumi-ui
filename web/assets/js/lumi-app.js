@@ -2674,10 +2674,9 @@
 
   function renderAdminAuthGate(opts) {
     const o = opts || {};
-    const title = o.title || 'Xác thực quyền quản trị';
-    const desc = o.description || 'Khu vực này bảo vệ dữ liệu huấn luyện và cấu hình hệ thống. Nhập mã xác thực quản trị một lần để mở khóa toàn bộ các mục quản trị.';
+    const title = o.title || 'Yêu cầu ADMIN_TOKEN (Demo nội bộ)';
+    const desc = o.description || 'Nhập mã ADMIN_TOKEN cấu hình trong tệp .env vào ô xác thực ở góc trên cửa sổ Quản trị.';
     const initErr = o.errorMsg || '';
-    const rememberChecked = localStorage.getItem('lumi_admin_remember') !== '0';
 
     dom.adminModalContent.innerHTML =
       '<div class="lumi-auth-gate">' +
@@ -2685,77 +2684,24 @@
           '<h3 class="lumi-auth-gate-title">' + escHtml(title) + '</h3>' +
           '<p class="lumi-auth-gate-desc">' + escHtml(desc) + '</p>' +
         '</div>' +
-        '<div class="lumi-field">' +
-          '<label for="inlineAdminTokenInput">Mã xác thực quản trị</label>' +
-          '<div class="lumi-secret-row">' +
-            '<input type="password" id="inlineAdminTokenInput" placeholder="Nhập mã ROBOT_ADMIN_TOKEN..." autocomplete="off">' +
-            '<button type="button" id="inlineToggleTokenBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Hiện</button>' +
-            '<button type="button" id="inlineVerifyTokenBtn" class="lumi-btn lumi-btn-sm">Xác thực và mở khóa</button>' +
-          '</div>' +
+        '<div class="lumi-secret-row">' +
+          '<button type="button" id="focusHeaderAdminTokenBtn" class="lumi-btn lumi-btn-sm">Nhập ADMIN_TOKEN ở thanh trên</button>' +
         '</div>' +
-        '<label class="lumi-check-row">' +
-          '<input type="checkbox" id="inlineRememberTokenChk"' + (rememberChecked ? ' checked' : '') + '>' +
-          '<span>Ghi nhớ phiên quản trị trên trình duyệt này</span>' +
-        '</label>' +
         '<div id="inlineAuthErr" class="lumi-notice lumi-notice-danger"' + (initErr ? '' : ' hidden') + '>' + escHtml(initErr) + '</div>' +
-        '<div class="lumi-auth-gate-meta">' +
-          'Mã quản trị được cấu hình tại biến <span class="lumi-mono">ROBOT_ADMIN_TOKEN</span> trong tệp <span class="lumi-mono">.env</span> (hoặc cấu hình khởi tạo máy chủ). Sau khi xác thực thành công, toàn bộ mục Huấn luyện, Tệp cấu hình, Âm thanh và Chẩn đoán sẽ tự động mở khóa.' +
-        '</div>' +
       '</div>';
 
-    const inp = document.getElementById('inlineAdminTokenInput');
-    const toggleBtn = document.getElementById('inlineToggleTokenBtn');
-    const submitBtn = document.getElementById('inlineVerifyTokenBtn');
-    const remChk = document.getElementById('inlineRememberTokenChk');
-    const errBox = document.getElementById('inlineAuthErr');
-
-    if (toggleBtn && inp) {
-      toggleBtn.addEventListener('click', function () {
-        const show = inp.type === 'password';
-        inp.type = show ? 'text' : 'password';
-        toggleBtn.textContent = show ? 'Ẩn' : 'Hiện';
-      });
-    }
-
-    async function doInlineVerify() {
-      const val = inp ? inp.value.trim() : '';
-      if (!val) {
-        if (errBox) {
-          errBox.textContent = 'Vui lòng nhập mã xác thực quản trị trước khi xác nhận.';
-          errBox.hidden = false;
-        }
-        if (inp) inp.focus();
-        return;
-      }
-      const remember = remChk ? Boolean(remChk.checked) : true;
-      localStorage.setItem('lumi_admin_remember', remember ? '1' : '0');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Đang xác thực...';
-      }
-      const res = await verifyAdminTokenNow(false, val, remember);
-      if (!res.ok) {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Xác thực và mở khóa';
-        }
-        if (errBox) {
-          errBox.textContent = res.message || 'Mã xác thực quản trị không chính xác.';
-          errBox.hidden = false;
-        }
-        if (inp) inp.focus();
-      }
-    }
-
-    if (submitBtn) submitBtn.addEventListener('click', doInlineVerify);
-    if (inp) {
-      inp.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          doInlineVerify();
+    if (dom.adminTokenControls) dom.adminTokenControls.hidden = false;
+    const focusBtn = document.getElementById('focusHeaderAdminTokenBtn');
+    if (focusBtn) {
+      focusBtn.addEventListener('click', function () {
+        if (dom.adminTokenInput) {
+          dom.adminTokenInput.hidden = false;
+          dom.adminTokenInput.focus();
         }
       });
-      setTimeout(function () { try { inp.focus(); } catch (_e) {} }, 20);
+    }
+    if (dom.adminTokenInput && !dom.adminTokenInput.hidden) {
+      setTimeout(function () { try { dom.adminTokenInput.focus(); } catch (_e) {} }, 20);
     }
   }
 

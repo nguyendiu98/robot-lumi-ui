@@ -176,7 +176,7 @@ def scrub_secrets(text: str, extra_secrets=None) -> str:
     for env_key in (
         "GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY", "GROQ_API_KEY",
         "FPT_API_KEY", "VBEE_API_KEY", "GOOGLE_SPEECH_API_KEY",
-        "ROBOT_ADMIN_TOKEN", "LARAVEL_SYNC_TOKEN",
+        "ADMIN_TOKEN", "ROBOT_ADMIN_TOKEN", "LARAVEL_SYNC_TOKEN",
     ):
         val = (os.environ.get(env_key) or "").strip()
         if len(val) >= 8:

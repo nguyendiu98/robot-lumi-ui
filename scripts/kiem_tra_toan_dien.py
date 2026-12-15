@@ -84,13 +84,13 @@ def main():
 
     # 7. Kiểm tra hạ tầng máy chủ: Mosquitto, MySQL schema, Laravel Admin
     server_ok = (
-        os.path.isfile(_p('infra', 'mosquitto', 'acl.conf')) and
+        os.path.isfile(_p('infra', 'mosquitto', 'mosquitto.conf')) and
         os.path.isfile(_p('infra', 'sql', 'schema.sql')) and
         os.path.isfile(_p('infra', 'laravel-admin', 'app', 'Http', 'Controllers', 'Controller.php')) and
         os.path.isfile(_p('infra', 'laravel-admin', 'database', 'seeders', 'KnowledgeSeeder.php')) and
         os.path.isfile(_p('infra', 'mock_server.py'))
     )
-    all_pass &= check_item('Hạ tầng máy chủ: Mosquitto ACL, MySQL Schema, Laravel Admin & Mock Server', server_ok)
+    all_pass &= check_item('Hạ tầng máy chủ: Mosquitto, MySQL Schema, Laravel Admin & Mock Server', server_ok)
 
     # 8. Kiểm tra giao diện màn hình biểu cảm Kiosk LCD 7-inch & Web OS
     kiosk_ok = os.path.isfile(_p('web', 'dialogue_1on1.html')) and os.path.isfile(_p('web', 'kiosk.html'))

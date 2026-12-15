@@ -260,7 +260,7 @@ flowchart TD
 - `GET /api/config/scene`, `POST /api/config/scene`: Đọc/đổi bối cảnh hiển thị (`config/lumi_scene.json`).
 - `GET /api/autonomous/status`, `POST /api/autonomous/heartbeat`: Theo dõi và gửi heartbeat cho chế độ tự hành.
 - `GET /api/admin/providers`, `POST /api/admin/providers`, `POST /api/admin/providers/test`: Quản lý và kiểm tra kết nối các AI Providers.
-- `POST /api/admin/backup`, `POST /api/admin/token/rotate`: Sao lưu dữ liệu quản trị và xoay vòng Admin Token.
+- `POST /api/admin/backup`: Sao lưu dữ liệu quản trị.
 - `GET /api/training/knowledge`, `POST /api/training/knowledge`, `DELETE /api/training/knowledge`: Quản trị kho tri thức huấn luyện.
 - `GET /api/training/review_queue`, `POST /api/training/review_queue`, `POST /api/training/review_queue/dismiss`: Hàng đợi duyệt tri thức tự động.
 - `GET /api/training/runs`, `POST /api/training/run`, `GET /api/training/export.jsonl`: Lịch sử phiên huấn luyện, kích hoạt huấn luyện và xuất JSONL.
@@ -585,10 +585,10 @@ erDiagram
 ```
 
 - **Ghi chú chức năng & dữ liệu:**
-  - Mọi thao tác ghi nhạy cảm đi qua lớp kiểm tra `Auth Gate` bằng Admin Token.
+  - Khu vực quản trị sử dụng 1 middleware kiểm tra duy nhất `ADMIN_TOKEN` đọc từ `.env` (chế độ **Môi trường demo nội bộ**; không public internet khi chưa bật lại vault/HTTPS/xác thực đầy đủ).
   - Lưu tham số `tuning` ghi vào `data/runtime/runtime_tuning.json` (không ghi đè cấu hình gốc git-tracked `config/runtime_tuning.json`).
-  - API Key / Secret không hiển thị lại dưới dạng plaintext sau khi lưu; nút kiểm tra dùng `POST /api/admin/providers/test`.
-  - **Xử lý lỗi:** Token sai trả `401/403` -> làm nổi bật ô nhập token tại Auth Gate; self-test lỗi hiển thị chi tiết module thất bại từ `POST /api/diagnostics/self_test`.
+  - API Key / Secret đọc trực tiếp từ `.env` và hiển thị dạng masked (`sk-****1234`); nút kiểm tra dùng `POST /api/admin/providers/test`.
+  - **Xử lý lỗi:** Token sai trả `401/403` -> nhắc nhập `ADMIN_TOKEN` tại ô `#adminTokenInput`; self-test lỗi hiển thị chi tiết module thất bại từ `POST /api/diagnostics/self_test`.
 
 ---
 
