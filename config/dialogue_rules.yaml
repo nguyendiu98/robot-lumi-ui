@@ -1,0 +1,75 @@
+# Quyết định hành vi và kịch bản sư phạm 5 ngôn ngữ Robot Lumi (ROBOT-COMM-AI-V2)
+version: "2.2.0"
+target_system: "Lumi-Robot-Station"
+
+pedagogical_modes:
+  free_talk:
+    name: "Giao tiếp tự do"
+    patience_level: 0.8
+    correction_strictness: 0.4
+    response_max_words: 25
+  pronunciation_drill:
+    name: "Sửa lỗi phát âm"
+    patience_level: 1.0
+    correction_strictness: 0.95
+    phonetic_feedback_enabled: true
+    response_max_words: 35
+  roleplay_scenario:
+    name: "Tình huống thực tế"
+    scenarios: ["san_bay", "nha_hang", "truong_hoc", "benh_vien"]
+    response_max_words: 30
+  vocabulary_builder:
+    name: "Mở rộng vốn từ"
+    target_words_per_session: 5
+    response_max_words: 25
+
+language_rules:
+  vi:
+    primary_voice: "vi-VN-NamMinhNeural"
+    default_gender: "nam"
+    phonetic_checks:
+      - rule: "L_N_confusion"
+        patterns: ["lói", "làm nạc", "lúc lào"]
+        penalty: 15
+      - rule: "R_D_confusion"
+        patterns: ["dõ dàng", "đi da", "con dắn"]
+        penalty: 20
+  en:
+    primary_voice: "en-US-GuyNeural"
+    default_gender: "nam"
+    phonetic_checks:
+      - rule: "interdental_th"
+        patterns: ["sink you", "i sink", "tree dollars"]
+        penalty: 24
+      - rule: "liquid_r_l"
+        patterns: ["grass of water", "pray game"]
+        penalty: 21
+  zh:
+    primary_voice: "zh-CN-YunxiNeural"
+    default_gender: "nam"
+    phonetic_checks:
+      - rule: "retroflex_zh_sh"
+        patterns: ["si shi", "sisi"]
+        penalty: 26
+  ko:
+    primary_voice: "ko-KR-InJoonNeural"
+    default_gender: "nam"
+    phonetic_checks:
+      - rule: "tense_consonant"
+        patterns: ["bap ppang", "gogi kogi"]
+        penalty: 22
+  ja:
+    primary_voice: "ja-JP-KeitaNeural"
+    default_gender: "nam"
+    phonetic_checks:
+      - rule: "sokuon_chouon"
+        patterns: ["kite kitte", "obasan obaasan"]
+        penalty: 25
+
+expression_triggers:
+  success_praise: "PRAISING"
+  phonetic_error: "CONFUSED"
+  awaiting_speech: "LISTENING"
+  nlp_processing: "THINKING"
+  tts_speaking: "SPEAKING"
+  standby: "IDLE"

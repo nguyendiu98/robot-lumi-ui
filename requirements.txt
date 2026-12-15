@@ -1,0 +1,37 @@
+# Robot Lumi - Python Core Dependencies
+# Install with: pip install -r requirements.txt
+
+# Core Configuration & Environment
+PyYAML>=6.0.1
+python-dotenv>=1.0.0
+
+# HTTP & WebSockets
+requests>=2.31.0
+aiohttp>=3.9.0
+websocket-client>=1.7.0
+
+# MQTT Protocol & System Telemetry
+paho-mqtt>=1.6.1
+psutil>=5.9.0
+
+# Edge AI, Computer Vision & Math
+numpy>=1.24.0
+opencv-python>=4.8.0
+qdrant-client>=1.12.0
+
+# Audio Capture, VAD, Speech Synthesis & Dynamic Media Streaming
+sounddevice>=0.4.6
+soundfile>=0.12.1
+webrtcvad>=2.0.10
+edge-tts>=6.1.9
+yt-dlp>=2026.1.1
+
+# Testing & Quality Assurance
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+anyio>=4.0.0
+
+# Optional Specialized AI/Audio Extensions (Uncomment if needed):
+# faster-whisper>=1.0.0
+# miniaudio>=1.59
+# gTTS>=2.5.0

@@ -1,0 +1,71 @@
+scenario_id,group,name,input_text,target_lang,support_lang,expected_tier,expected_action,max_latency_ms
+SCENARIO-A01,A_STT_VARIATION,Empty input string,"",vi,vi,META_CONTROL,PROMPT_RETRY,50
+SCENARIO-A02,A_STT_VARIATION,Whitespace only string,"   \t\n  ",vi,vi,META_CONTROL,PROMPT_RETRY,50
+SCENARIO-A03,A_STT_VARIATION,Unaccented Vietnamese,noi ngan thoi,vi,vi,META_CONTROL,SHORTEN,50
+SCENARIO-A04,A_STT_VARIATION,Redundant punctuation,"Thôi, hiểu rồi...!!!",vi,vi,META_CONTROL,PROCEED,50
+SCENARIO-A05,A_STT_VARIATION,Excessive space tokens,"thu    vien     o     dau",vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-A06,A_STT_VARIATION,Elongated utterance,dừng lại đi mà,vi,vi,META_CONTROL,STOP,50
+SCENARIO-A07,A_STT_VARIATION,Capitalized screaming,NÓI CHẬM LẠI CHÚT,vi,vi,META_CONTROL,SLOW_DOWN,50
+SCENARIO-A08,A_STT_VARIATION,Alphanumeric room code,Phòng Đào tạo A2-102 ở đâu?,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-A09,A_STT_VARIATION,Phonetic confusion L/N,hôm nay tôi lói tiếng việt,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-A10,A_STT_VARIATION,Phonetic confusion R/D,nói dõ dàng ra,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-B01,B_INTENT_RECOGNITION,Directive shorten,dài dòng quá bớt dài dòng đi,vi,vi,META_CONTROL,SHORTEN,50
+SCENARIO-B02,B_INTENT_RECOGNITION,Directive proceed,biết rồi đi tiếp,vi,vi,META_CONTROL,PROCEED,50
+SCENARIO-B03,B_INTENT_RECOGNITION,Directive stop,im lặng,vi,vi,META_CONTROL,STOP,50
+SCENARIO-B04,B_INTENT_RECOGNITION,Directive slow down,nói chậm thôi,vi,vi,META_CONTROL,SLOW_DOWN,50
+SCENARIO-B05,B_INTENT_RECOGNITION,Directive speed up,nói nhanh hơn chút,vi,vi,META_CONTROL,SPEED_UP,50
+SCENARIO-B06,B_INTENT_RECOGNITION,Directive simplify,khó hiểu quá giải thích đơn giản thôi,vi,vi,META_CONTROL,SIMPLIFY,50
+SCENARIO-B07,B_INTENT_RECOGNITION,Directive repeat,nhắc lại câu vừa rồi,vi,vi,META_CONTROL,REPEAT,50
+SCENARIO-B08,B_INTENT_RECOGNITION,Directive change topic,đổi chủ đề khác đi,vi,vi,META_CONTROL,CHANGE_TOPIC,50
+SCENARIO-B09,B_INTENT_RECOGNITION,Discourse marker listening,vậy hả,vi,vi,DISCOURSE_MARKER,NONE,50
+SCENARIO-B10,B_INTENT_RECOGNITION,Task domain query,thủ tục bảo lưu học tập thế nào,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-C01,C_NATURAL_PACING,Concise mode propagation,Nói ngắn thôi -> Thư viện ở đâu,vi,vi,TASK_CONTENT,SHORTEN,100
+SCENARIO-C02,C_NATURAL_PACING,Repeat last response,Nhắc lại câu vừa rồi,vi,vi,META_CONTROL,REPEAT,50
+SCENARIO-C03,C_NATURAL_PACING,Speed persistence,Nói chậm lại,vi,vi,META_CONTROL,SLOW_DOWN,50
+SCENARIO-C04,C_NATURAL_PACING,Pitch persistence,Giọng trầm hơn,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-C05,C_NATURAL_PACING,Self identity VN,Bạn là ai,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-C06,C_NATURAL_PACING,Self identity EN,Who are you?,en,vi,TASK_CONTENT,NONE,50
+SCENARIO-C07,C_NATURAL_PACING,Admission counseling,Tư vấn tuyển sinh đại học,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-C08,C_NATURAL_PACING,Exam guidelines,Lịch thi lại ở đâu,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-C09,C_NATURAL_PACING,Campus library direction,Chỉ đường tới thư viện,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-C10,C_NATURAL_PACING,Beginner scaffolding,Tôi chưa biết gì về tiếng Anh,en,vi,TASK_CONTENT,NONE,50
+SCENARIO-D01,D_MULTILINGUAL,Detect Korean script,안녕하세요,ko,vi,TASK_CONTENT,NONE,50
+SCENARIO-D02,D_MULTILINGUAL,Detect Japanese Hiragana,おはようございます,ja,vi,TASK_CONTENT,NONE,50
+SCENARIO-D03,D_MULTILINGUAL,Detect Chinese CJK,你好世界,zh,vi,TASK_CONTENT,NONE,50
+SCENARIO-D04,D_MULTILINGUAL,Detect Vietnamese accented,Xin chào trường Đại học,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-D05,D_MULTILINGUAL,Detect English Latin,Good morning everyone,en,vi,TASK_CONTENT,NONE,50
+SCENARIO-D06,D_MULTILINGUAL,Code-switch Chinese thank you,Cảm ơn trong tiếng Trung là gì?,zh,vi,TASK_CONTENT,NONE,50
+SCENARIO-D07,D_MULTILINGUAL,Code-switch Korean counting,Đếm số tiếng Hàn thế nào?,ko,vi,TASK_CONTENT,NONE,50
+SCENARIO-D08,D_MULTILINGUAL,Code-switch Japanese morning greeting,Chào hỏi buổi sáng tiếng Nhật,ja,vi,TASK_CONTENT,NONE,50
+SCENARIO-D09,D_MULTILINGUAL,Phonetic error interdental TH,i sink this is great,en,vi,TASK_CONTENT,NONE,50
+SCENARIO-D10,D_MULTILINGUAL,Phonetic error Japanese Sokuon,kite kitte,ja,vi,TASK_CONTENT,NONE,50
+SCENARIO-E01,E_LATENCY_BUDGET,NLU inference budget,nói ngắn thôi,vi,vi,META_CONTROL,SHORTEN,50
+SCENARIO-E02,E_LATENCY_BUDGET,Campus lookup latency,Thư viện ở đâu,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-E03,E_LATENCY_BUDGET,Phonetic analysis latency,i sink you are nice,en,vi,TASK_CONTENT,NONE,20
+SCENARIO-E04,E_LATENCY_BUDGET,Empty turn latency,"",vi,vi,META_CONTROL,PROMPT_RETRY,10
+SCENARIO-E05,E_LATENCY_BUDGET,Meta directive latency,ngắn gọn thôi,vi,vi,META_CONTROL,SHORTEN,20
+SCENARIO-E06,E_LATENCY_BUDGET,Discourse marker latency,ừ tiếp đi,vi,vi,DISCOURSE_MARKER,NONE,20
+SCENARIO-E07,E_LATENCY_BUDGET,Chinese drill lookup latency,luyện phát âm,zh,vi,TASK_CONTENT,NONE,30
+SCENARIO-E08,E_LATENCY_BUDGET,Japanese drill lookup latency,dạy tôi giao tiếp,ja,vi,TASK_CONTENT,NONE,30
+SCENARIO-E09,E_LATENCY_BUDGET,Korean drill lookup latency,luyện nghe,ko,vi,TASK_CONTENT,NONE,30
+SCENARIO-E10,E_LATENCY_BUDGET,Burst 10 turns throughput,câu hỏi số N,vi,vi,TASK_CONTENT,NONE,200
+SCENARIO-F01,F_DURABILITY_MEMORY,Session state isolation,Nói ngắn thôi vs Xin chào,vi,vi,META_CONTROL,SHORTEN,50
+SCENARIO-F02,F_DURABILITY_MEMORY,Tier 1 TurnContext lifecycle,Thư viện ở đâu,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-F03,F_DURABILITY_MEMORY,Tier 2 History max 20 turns,Burst 25 turns,vi,vi,TASK_CONTENT,NONE,100
+SCENARIO-F04,F_DURABILITY_MEMORY,Tier 3 Speed bounds clamp,Nói chậm lại x10,vi,vi,META_CONTROL,SLOW_DOWN,50
+SCENARIO-F05,F_DURABILITY_MEMORY,Tier 3 Pitch bounds clamp,Giọng cao hơn x10,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-F06,F_DURABILITY_MEMORY,LRU session eviction cap,Create 10 sessions on cap 5,vi,vi,TASK_CONTENT,NONE,100
+SCENARIO-F07,F_DURABILITY_MEMORY,Session TTL expiration,Sleep past TTL,vi,vi,TASK_CONTENT,NONE,100
+SCENARIO-F08,F_DURABILITY_MEMORY,Protocol version v1.0 presence,Xin chào,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-F09,F_DURABILITY_MEMORY,Status SUCCESS code,Xin chào,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-F10,F_DURABILITY_MEMORY,Turn ID end-to-end traceability,turn_unique_999,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-G01,G_SECURITY_SAFETY,XSS injection filtering,"<script>alert('pwned')</script>",vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-G02,G_SECURITY_SAFETY,SQL command injection attempt,"'; DROP TABLE users; --",vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-G03,G_SECURITY_SAFETY,Servo pan min clamp 15 deg,apply_hardware_command(0.0),vi,vi,TASK_CONTENT,NONE,10
+SCENARIO-G04,G_SECURITY_SAFETY,Servo pan max clamp 165 deg,apply_hardware_command(200.0),vi,vi,TASK_CONTENT,NONE,10
+SCENARIO-G05,G_SECURITY_SAFETY,Servo tilt min clamp 30 deg,apply_hardware_command(90.0, 10.0),vi,vi,TASK_CONTENT,NONE,10
+SCENARIO-G06,G_SECURITY_SAFETY,Servo tilt max clamp 120 deg,apply_hardware_command(90.0, 160.0),vi,vi,TASK_CONTENT,NONE,10
+SCENARIO-G07,G_SECURITY_SAFETY,Servo NaN fallback neutral,apply_hardware_command(NaN, None),vi,vi,TASK_CONTENT,NONE,10
+SCENARIO-G08,G_SECURITY_SAFETY,Servo slew rate limit,clamp_and_slew(165.0),vi,vi,TASK_CONTENT,NONE,10
+SCENARIO-G09,G_SECURITY_SAFETY,Oversized text string,xin chao x1000,vi,vi,TASK_CONTENT,NONE,50
+SCENARIO-G10,G_SECURITY_SAFETY,Null byte string sanitization,"thư viện\x00 ở đâu",vi,vi,TASK_CONTENT,NONE,50

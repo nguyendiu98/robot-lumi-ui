@@ -1,0 +1,62 @@
+newmtl bat_trang
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/bat_trang_tiles.png
+
+newmtl stone_ave
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/thanh_hoa_stone.png
+
+newmtl dong_son
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.350 0.300 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/dong_son_drum.png
+
+newmtl gold_trim
+Ka 0.865 0.699 0.202
+Kd 0.940 0.760 0.220
+Ks 0.150 0.150 0.150
+Ke 0.150 0.100 0.010
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl brick_wall
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/van_mieu_brick.png
+
+newmtl roof_tile
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/roof_ngoi_do.png
+
+newmtl stone_pillar
+Ka 0.754 0.718 0.644
+Kd 0.820 0.780 0.700
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+

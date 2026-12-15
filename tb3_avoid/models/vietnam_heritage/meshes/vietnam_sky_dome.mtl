@@ -1,0 +1,9 @@
+newmtl sky
+Ka 1.000 1.000 1.000
+Kd 0.250 0.250 0.250
+Ks 0.000 0.000 0.000
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/hanoi_sky_dome.png
+

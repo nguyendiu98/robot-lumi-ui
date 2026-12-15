@@ -1,0 +1,43 @@
+# Sơ đồ chân phần cứng (Hardware Pinout Configuration) Robot Lumi
+version: "2.2.0"
+platform: "Raspberry Pi 5 (RP1 I/O) / Backward-compatible with Pi 4B, Orange Pi 5, Jetson Nano"
+
+actuators:
+  head_pan_servo:
+    gpio_bcm: 12
+    pwm_freq_hz: 50
+    min_angle_deg: 0
+    max_angle_deg: 180
+    neutral_deg: 90
+    topic: "/robot/motor_cmd"
+  head_tilt_servo:
+    gpio_bcm: 13
+    pwm_freq_hz: 50
+    min_angle_deg: 45
+    max_angle_deg: 135
+    neutral_deg: 90
+    topic: "/robot/servo_cmd"
+
+audio_interfaces:
+  i2s_microphone:
+    module: "INMP441"
+    bck_gpio: 18
+    ws_gpio: 19
+    data_in_gpio: 20
+  i2s_amplifier:
+    module: "MAX98357A"
+    bck_gpio: 18
+    ws_gpio: 19
+    data_out_gpio: 21
+
+status_indicators:
+  network_led_gpio: 23
+  ros_active_led_gpio: 24
+  speech_active_led_gpio: 25
+
+power_telemetry:
+  i2c_bus: 1
+  ina219_address: "0x40"
+  max_voltage_v: 12.6
+  warning_temp_c: 68.0
+  critical_temp_c: 82.0

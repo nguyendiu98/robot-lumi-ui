@@ -1,0 +1,158 @@
+{
+  "audio_io": {
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "format": "PCM_16BIT",
+    "buffer_size_frames": 480,
+    "input_device_type": "I2S_INMP441",
+    "output_device_type": "I2S_MAX98357A"
+  },
+  "hardware": {
+    "audio_owner": "WEB_BROWSER",
+    "input_device_match": "ReSpeaker|Jabra|USB",
+    "output_device_match": "Speaker|Jabra|USB",
+    "capture_sample_rate_hz": 16000,
+    "playback_sample_rate_hz": 24000,
+    "highpass_cutoff_hz": 85,
+    "target_loudness_lufs": -16.0,
+    "anti_pop_fade_ms": [15, 25]
+  },
+  "vad_tuning": {
+    "mode": 3,
+    "energy_threshold_db": -38.0,
+    "speech_pad_ms": 180,
+    "silence_timeout_ms": 220,
+    "target_latency_budget_ms": 200
+  },
+  "acoustic_isolation": {
+    "music_guard_enabled": true,
+    "require_wake_word_during_music": true,
+    "mic_auto_gain_control": false,
+    "voice_band_hz": [250, 3400],
+    "bass_reject_cutoff_hz": 220,
+    "reject_virtual_loopback_devices": true
+  },
+  "earcons": {
+    "enabled": true,
+    "volume_gain_db": -6.0,
+    "filler_mode": "SPOKEN_WAV",
+    "filler_delay_ms": 1800
+  },
+  "dual_voice_code_switching": {
+    "enabled": true,
+    "segment_pause_ms": 160
+  },
+  "default_gender": "female",
+  "tts_engine_priority": [
+    "edge_neural",
+    "cloud_api",
+    "piper_offline",
+    "browser_native",
+    "fixed_wav"
+  ],
+  "stt_engine_priority_windows": [
+    "web_speech",
+    "faster_whisper_local",
+    "groq_whisper",
+    "openai_whisper"
+  ],
+  "stt_engine_priority_linux": [
+    "faster_whisper_local",
+    "groq_whisper",
+    "openai_whisper"
+  ],
+  "language_voices": {
+    "vi": {
+      "female_cloud": "vi-VN-HoaiMyNeural",
+      "male_cloud": "vi-VN-NamMinhNeural",
+      "vbee_female": "hn_female_ngochuyen",
+      "vbee_male": "sg_male_minhhoang",
+      "fpt_female": "banmai",
+      "fpt_male": "leminh",
+      "offline_model": "models/piper/vi_VN-vais1000-medium.onnx",
+      "fallback_wav_prefix": "vi"
+    },
+    "en": {
+      "female_cloud": "en-US-AriaNeural",
+      "female_academic": "en-GB-SoniaNeural",
+      "male_cloud": "en-US-GuyNeural",
+      "male_academic": "en-GB-RyanNeural",
+      "offline_model": "models/piper/en_US-lessac-medium.onnx",
+      "fallback_wav_prefix": "en"
+    },
+    "zh": {
+      "female_cloud": "zh-CN-XiaoxiaoNeural",
+      "male_cloud": "zh-CN-YunxiNeural",
+      "offline_model": "models/piper/zh_CN-huayan-medium.onnx",
+      "fallback_wav_prefix": "zh"
+    },
+    "ko": {
+      "female_cloud": "ko-KR-SunHiNeural",
+      "male_cloud": "ko-KR-InJoonNeural",
+      "offline_model": "models/melo/ko_KR-seoul-int8.onnx",
+      "fallback_wav_prefix": "ko"
+    },
+    "ja": {
+      "female_cloud": "ja-JP-NanamiNeural",
+      "male_cloud": "ja-JP-KeitaNeural",
+      "offline_model": "models/openjtalk/mei_normal.htsvoice",
+      "fallback_wav_prefix": "ja"
+    }
+  },
+  "styles": {
+    "qa": {
+      "preset": "STYLE_CONCIERGE",
+      "rate": 1.0,
+      "pitch_hz": 0,
+      "comma_pause_ms": 180,
+      "sentence_pause_ms": 320
+    },
+    "pronounce": {
+      "preset": "STYLE_TUTOR_CLEAR",
+      "rate": 0.85,
+      "slow_rate": 0.72,
+      "pitch_hz": 0,
+      "comma_pause_ms": 220,
+      "sentence_pause_ms": 380
+    },
+    "roleplay": {
+      "preset": "STYLE_ROLEPLAY_DYNAMIC",
+      "rate": 1.03,
+      "pitch_hz": 0,
+      "comma_pause_ms": 160,
+      "sentence_pause_ms": 280
+    },
+    "translate": {
+      "preset": "STYLE_TUTOR_CLEAR",
+      "rate": 0.94,
+      "pitch_hz": 0,
+      "comma_pause_ms": 200,
+      "sentence_pause_ms": 340
+    },
+    "alert": {
+      "preset": "STYLE_ALERT_AUTHORITY",
+      "rate": 0.95,
+      "pitch_hz": 0,
+      "target_loudness_lufs": -14.0,
+      "sentence_pause_ms": 250
+    }
+  },
+  "tts_engine": {
+    "provider": "edge_neural",
+    "speechify_fallback": false,
+    "prosody": {
+      "vi": { "voice_id_nam": "vi-VN-NamMinhNeural", "voice_id_nu": "vi-VN-HoaiMyNeural", "rate": "-2%", "pitch": "+0Hz" },
+      "en": { "voice_id_nam": "en-US-GuyNeural", "voice_id_nu": "en-US-AriaNeural", "rate": "-2%", "pitch": "+0Hz" },
+      "zh": { "voice_id_nam": "zh-CN-YunxiNeural", "voice_id_nu": "zh-CN-XiaoxiaoNeural", "rate": "-2%", "pitch": "+0Hz" },
+      "ko": { "voice_id_nam": "ko-KR-InJoonNeural", "voice_id_nu": "ko-KR-SunHiNeural", "rate": "-2%", "pitch": "+0Hz" },
+      "ja": { "voice_id_nam": "ja-JP-KeitaNeural", "voice_id_nu": "ja-JP-NanamiNeural", "rate": "-2%", "pitch": "+0Hz" }
+    }
+  },
+  "latency_budget_ms": {
+    "vad_detection": 200,
+    "stt_recognition": 450,
+    "nlp_inference": 450,
+    "tts_synthesis": 300,
+    "max_allowed_total": 1400
+  }
+}

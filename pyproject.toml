@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robot-lumi-ui"
+version = "10.0.0"
+description = "Robot LUMI Autonomous OS v10.0 - Modular Multilingual Embodied AI, Real-Time SSE HMI & ROS 2 Robotics Platform"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [ 
+
+    { name = "Robot Lumi Engineering Team" }
+]
+dependencies = [
+    "PyYAML>=6.0.1",
+    "python-dotenv>=1.0.0",
+    "requests>=2.31.0",
+    "aiohttp>=3.9.0",
+    "paho-mqtt>=1.6.1",
+    "psutil>=5.9.0",
+    "numpy>=1.24.0",
+    "opencv-python>=4.8.0",
+    "qdrant-client>=1.12.0",
+    "edge-tts>=6.1.9",
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+testpaths = ["tb3_avoid/test", "robot/src/lumi_core/test", "tests"]
+addopts = "--capture=sys"
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+norecursedirs = [
+    "scripts",
+    "build",
+    "install",
+    "log",
+    "logs",
+    ".git",
+    ".pytest_cache",
+    "__pycache__",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = [
+    ".git",
+    "__pycache__",
+    ".pytest_cache",
+    "build",
+    "install",
+    "log",
+    "logs",
+]
+
+[tool.black]
+line-length = 120
+target-version = ["py310"]
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+  | \.pytest_cache
+  | __pycache__
+  | build
+  | install
+)/
+'''

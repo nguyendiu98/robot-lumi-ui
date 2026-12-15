@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Robot Lumi OS v10.0 - Bảng Điều Khiển Robot AI & Gazebo Fortress 3D",
+  "short_name": "Robot Lumi",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "/dialogue_1on1.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090A0C",
+  "theme_color": "#090A0C",
+  "description": "Hệ điều hành Robot LUMI OS v10.0 tích hợp trợ lý AI 5 ngôn ngữ, mô phỏng 3D Gazebo Fortress (ROS 2 Humble), cảm biến LiDAR 360 độ và dẫn đường tự chủ.",
+  "icons": [
+    {
+      "src": "/assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

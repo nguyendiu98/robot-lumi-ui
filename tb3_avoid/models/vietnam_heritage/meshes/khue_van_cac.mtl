@@ -1,0 +1,70 @@
+newmtl stone
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/thanh_hoa_stone.png
+
+newmtl pier_ivory
+Ka 0.828 0.754 0.626
+Kd 0.900 0.820 0.680
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl vermilion
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/vermilion_wood.png
+
+newmtl roof_red
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/roof_ngoi_do.png
+
+newmtl roof_trim
+Ka 0.515 0.129 0.092
+Kd 0.560 0.140 0.100
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl gold
+Ka 0.902 0.736 0.202
+Kd 0.980 0.800 0.220
+Ks 0.400 0.350 0.150
+Ke 0.240 0.160 0.020
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl dark_win
+Ka 0.129 0.074 0.064
+Kd 0.140 0.080 0.070
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl plaque
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ke 0.200 0.140 0.040
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/khue_van_plaque.png
+

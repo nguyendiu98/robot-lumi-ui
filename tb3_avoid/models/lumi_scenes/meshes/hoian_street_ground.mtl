@@ -1,0 +1,35 @@
+newmtl cobble
+Ka 0.900 0.900 0.900
+Kd 1.000 1.000 1.000
+Ks 0.420 0.480 0.560
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/hoian_wet_cobble.png
+
+newmtl curb_blue
+Ka 0.198 0.270 0.360
+Kd 0.220 0.300 0.400
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl puddle_gold
+Ka 0.828 0.612 0.234
+Kd 0.920 0.680 0.260
+Ks 0.140 0.140 0.140
+Ke 0.320 0.220 0.080
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl puddle_teal
+Ka 0.216 0.648 0.666
+Kd 0.240 0.720 0.740
+Ks 0.140 0.140 0.140
+Ke 0.120 0.360 0.380
+Ns 28.0
+d 1.0
+illum 2
+

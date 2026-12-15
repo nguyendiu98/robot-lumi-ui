@@ -1,0 +1,28 @@
+newmtl red_wood
+Ka 0.738 0.126 0.090
+Kd 0.820 0.140 0.100
+Ks 0.140 0.140 0.140
+Ke 0.180 0.030 0.010
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl lan_glow
+Ka 0.900 0.558 0.126
+Kd 1.000 0.620 0.140
+Ks 0.140 0.140 0.140
+Ke 0.980 0.580 0.100
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl gold_water
+Ka 0.900 0.900 0.900
+Kd 1.000 1.000 1.000
+Ks 0.140 0.140 0.140
+Ke 0.240 0.120 0.020
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/mid_autumn_gold_river.png
+

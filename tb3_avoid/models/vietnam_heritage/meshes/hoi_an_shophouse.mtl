@@ -1,0 +1,88 @@
+newmtl ochre
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/hoi_an_ochre.png
+
+newmtl wood
+Ka 0.350 0.184 0.092
+Kd 0.380 0.200 0.100
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl roof_red
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/roof_ngoi_do.png
+
+newmtl roof_trim
+Ka 0.405 0.202 0.129
+Kd 0.440 0.220 0.140
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl gold
+Ka 0.902 0.736 0.202
+Kd 0.980 0.800 0.220
+Ks 0.150 0.150 0.150
+Ke 0.250 0.180 0.020
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl lan_red
+Ka 0.920 0.166 0.129
+Kd 1.000 0.180 0.140
+Ks 0.150 0.150 0.150
+Ke 0.850 0.140 0.080
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl lan_gold
+Ka 0.920 0.754 0.129
+Kd 1.000 0.820 0.140
+Ks 0.150 0.150 0.150
+Ke 0.880 0.650 0.080
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl lan_teal
+Ka 0.110 0.810 0.773
+Kd 0.120 0.880 0.840
+Ks 0.150 0.150 0.150
+Ke 0.080 0.650 0.620
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl lan_pink
+Ka 0.920 0.313 0.589
+Kd 1.000 0.340 0.640
+Ks 0.150 0.150 0.150
+Ke 0.850 0.220 0.480
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl lan_purple
+Ka 0.699 0.313 0.883
+Kd 0.760 0.340 0.960
+Ks 0.150 0.150 0.150
+Ke 0.580 0.200 0.780
+Ns 32.0
+d 1.0
+illum 2
+

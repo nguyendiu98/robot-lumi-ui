@@ -1,0 +1,25 @@
+newmtl moss_stone
+Ka 0.900 0.900 0.900
+Kd 1.000 1.000 1.000
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/moss_slate_ground.png
+
+newmtl jade_pond
+Ka 0.216 0.558 0.486
+Kd 0.240 0.620 0.540
+Ks 0.450 0.500 0.500
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl curb
+Ka 0.504 0.594 0.540
+Kd 0.560 0.660 0.600
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+

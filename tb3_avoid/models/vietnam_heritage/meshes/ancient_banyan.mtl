@@ -1,0 +1,17 @@
+newmtl bark
+Ka 0.386 0.276 0.184
+Kd 0.420 0.300 0.200
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl leaf
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/foliage_leaf.png
+

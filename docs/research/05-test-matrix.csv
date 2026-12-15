@@ -1,0 +1,21 @@
+test_id,category,language,input_text,expected_tier,expected_action,expected_expression,max_latency_ms
+LUMI-TC-001,meta_control,vi,nói ngắn thôi,META_CONTROL,SHORTEN,SPEAKING,1200
+LUMI-TC-002,meta_control,vi,dài quá nói ngắn lại,META_CONTROL,SHORTEN,SPEAKING,1200
+LUMI-TC-003,meta_control,vi,thôi hiểu rồi,META_CONTROL,PROCEED,PRAISING,1200
+LUMI-TC-004,meta_control,vi,Thôi, hiểu rồi.,META_CONTROL,PROCEED,PRAISING,1200
+LUMI-TC-005,meta_control,vi,thôi,META_CONTROL,STOP,IDLE,1000
+LUMI-TC-006,meta_control,vi,dừng lại ngay,META_CONTROL,STOP,IDLE,1000
+LUMI-TC-007,meta_control,vi,nói chậm lại chút,META_CONTROL,SLOW_DOWN,SPEAKING,1200
+LUMI-TC-008,meta_control,vi,nói nhanh lên,META_CONTROL,SPEED_UP,SPEAKING,1200
+LUMI-TC-009,meta_control,vi,nhắc lại câu vừa rồi,META_CONTROL,REPEAT,SPEAKING,1200
+LUMI-TC-010,meta_control,vi,đổi chủ đề khác đi,META_CONTROL,CHANGE_TOPIC,SPEAKING,1200
+LUMI-TC-011,discourse,vi,ừ,DISCOURSE_MARKER,CONTINUE,SPEAKING,1000
+LUMI-TC-012,discourse,vi,tiếp đi,DISCOURSE_MARKER,CONTINUE,SPEAKING,1000
+LUMI-TC-013,discourse,vi,ừ tiếp đi,DISCOURSE_MARKER,CONTINUE,SPEAKING,1000
+LUMI-TC-014,domain,vi,thư viện trường ở đâu,TASK_CONTENT,NONE,SPEAKING,1500
+LUMI-TC-015,domain,vi,cách đăng ký tín chỉ,TASK_CONTENT,NONE,SPEAKING,1500
+LUMI-TC-016,phonetics,en,I like to pla foo-ba,TASK_CONTENT,NONE,CONFUSED,1500
+LUMI-TC-017,phonetics,ja,kitte kite,TASK_CONTENT,NONE,CONFUSED,1500
+LUMI-TC-018,hardware,system,set_pan_-45,HARDWARE_GUARD,CLAMP_MIN,IDLE,100
+LUMI-TC-019,hardware,system,set_pan_220,HARDWARE_GUARD,CLAMP_MAX,IDLE,100
+LUMI-TC-020,hardware,system,set_slew_jump,HARDWARE_GUARD,SLEW_LIMIT,IDLE,150

@@ -1,0 +1,42 @@
+newmtl slate
+Ka 0.900 0.900 0.900
+Kd 1.000 1.000 1.000
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/slate_plaza.png
+
+newmtl hpc_navy
+Ka 0.108 0.252 0.468
+Kd 0.120 0.280 0.520
+Ks 0.250 0.280 0.340
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl accent_gold
+Ka 0.810 0.648 0.198
+Kd 0.900 0.720 0.220
+Ks 0.140 0.140 0.140
+Ke 0.120 0.080 0.010
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl wall_light
+Ka 0.774 0.801 0.837
+Kd 0.860 0.890 0.930
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl lawn
+Ka 0.324 0.522 0.306
+Kd 0.360 0.580 0.340
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+

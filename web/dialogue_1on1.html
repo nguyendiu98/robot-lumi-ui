@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-scene="obsidian-core" data-scene-intensity="vivid" data-surface-style="glass" data-scene-motion="on" data-contrast="standard" data-kiosk="false" data-fsm-state="BOOTING" data-view="overview">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Robot LUMI OS v10.0 - Bảng Điều Khiển Robot AI &amp; Mô Phỏng Gazebo Fortress 3D</title>
+  <meta name="description" content="Bảng điều khiển Robot LUMI OS v10.0 tích hợp hội thoại AI 5 ngôn ngữ, mô phỏng 3D Gazebo Fortress (ROS 2 Humble), cảm biến LiDAR 360 độ và điều hướng tự chủ.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#090A0C" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1F5F9" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://lumi-robot.vn/dialogue_1on1.html">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="Robot LUMI OS v10.0">
+  <meta property="og:title" content="Robot LUMI OS v10.0 - Bảng Điều Khiển Robot AI &amp; Gazebo Fortress 3D">
+  <meta property="og:description" content="Hệ điều hành Robot LUMI OS v10.0 hỗ trợ đàm thoại AI 5 ngôn ngữ, điều khiển Gazebo Fortress 3D thời gian thực, Radar LiDAR 360 độ và dẫn đường tự chủ.">
+  <meta property="og:url" content="https://lumi-robot.vn/dialogue_1on1.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Robot LUMI OS v10.0 - Bảng Điều Khiển Robot AI &amp; Gazebo Fortress 3D">
+  <meta name="twitter:description" content="Trạm điều khiển Robot AI đa ngôn ngữ và mô phỏng vật lý 3D Gazebo Fortress (ROS 2 Humble).">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Robot LUMI OS v10.0",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows, Ubuntu Linux, ROS 2 Humble",
+        "inLanguage": ["vi", "en", "zh", "ko", "ja"],
+        "url": "https://lumi-robot.vn/dialogue_1on1.html",
+        "description": "Bảng điều khiển Robot LUMI OS v10.0 tích hợp hội thoại AI 5 ngôn ngữ, trung tâm cảm biến LiDAR 360 độ, quang phổ micro FFT, mô phỏng 3D Gazebo Fortress và kho tri thức SQLite FTS5.",
+        "featureList": [
+          "Trung tâm Cảm biến LiDAR 360 độ và hiệu chuẩn ngưỡng an toàn",
+          "Phân tích quang phổ âm thanh Micro FFT thời gian thực",
+          "Giám sát tài nguyên phần cứng CPU, RAM, ổ đĩa và 9 phân hệ",
+          "Mô phỏng vật lý 3D thuần Gazebo Fortress (ROS 2 Humble)",
+          "Hội thoại AI 5 ngôn ngữ và kho tri thức SQLite WAL FTS5",
+          "Studio 10 phong cảnh giao diện Sáng và Tối chuẩn WCAG 2.2 AAA"
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Bảng điều khiển Robot LUMI", "item": "https://lumi-robot.vn/dialogue_1on1.html" },
+          { "@type": "ListItem", "position": 2, "name": "Trung tâm Cảm biến và Dữ liệu", "item": "https://lumi-robot.vn/dialogue_1on1.html?view=sensors" },
+          { "@type": "ListItem", "position": 3, "name": "Mô phỏng 3D Gazebo Fortress", "item": "https://lumi-robot.vn/dialogue_1on1.html?view=robotics" },
+          { "@type": "ListItem", "position": 4, "name": "Studio 10 Phong cảnh Sáng và Tối", "item": "https://lumi-robot.vn/dialogue_1on1.html?view=scenes" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/assets/css/lumi-design-system.css">
+</head>
+<body>
+  <div id="lumiSceneBackdrop" class="lumi-scene-backdrop" aria-hidden="true"></div>
+  <a class="lumi-skip-link" href="#mainWorkspace">Chuyển tới nội dung chính</a>
+  <div class="lumi-shell" id="lumiShell">
+    <!-- ZONE 0: HARDWARE E-STOP SAFETY INTERLOCK BANNER (HIDDEN UNTIL TRIGGERED) -->
+    <div id="globalEstopBanner" class="lumi-estop-banner" role="alert" hidden>
+      <span id="estopBannerText">Khóa an toàn khẩn cấp đang kích hoạt — Động cơ và micro đã được ngắt</span>
+      <button type="button" id="bannerUnlockEstopBtn" class="lumi-btn-outline-light">Mở khóa an toàn</button>
+    </div>
+
+    <!-- ZONE 1: FULL-HEIGHT EXECUTIVE OPERATIONS LAYOUT (SIDEBAR RAIL + MAIN CONSOLE) -->
+    <div class="lumi-workspace" id="lumiWorkspace" data-sidebar-collapsed="false" data-empty="true">
+
+      <!-- LEFT NAVIGATION RAIL (PURE TEXT BLACK-GREY ENTERPRISE SIDEBAR) -->
+      <aside id="workspaceSidebar" class="lumi-nav-sidebar lumi-admin-only" aria-label="Danh mục quản trị Robot LUMI">
+        <div class="lumi-nav-brand" id="brandGestureTarget" role="button" tabindex="0" aria-label="Robot LUMI">
+          <div class="lumi-nav-brand-title">Robot LUMI</div>
+          <div class="lumi-nav-brand-sub">Hệ thống quản lý Robot AI</div>
+        </div>
+
+        <nav class="lumi-nav-menu" aria-label="Điều hướng chính">
+          <button type="button" class="lumi-nav-item is-active" data-nav-view="overview" id="navOverviewBtn">
+            <span class="lumi-nav-ico" data-lumi-icon="overview" data-icon-size="15"></span>
+            <span class="lumi-nav-item-label">Tổng quan</span>
+          </button>
+          <button type="button" class="lumi-nav-item" data-nav-view="dialogue" id="navDialogueBtn">
+            <span class="lumi-nav-ico" data-lumi-icon="dialogue" data-icon-size="15"></span>
+            <span class="lumi-nav-item-label">Hội thoại AI</span>
+          </button>
+          <button type="button" class="lumi-nav-item" data-nav-view="robotics" id="sidebarOpen3dBtn" data-live="false">
+            <span class="lumi-nav-ico" data-lumi-icon="robot" data-icon-size="15"></span>
+            <span class="lumi-nav-item-label">Điều khiển Robot</span>
+            <span id="sidebarSim3dBadge" class="lumi-nav-meta" data-live="false">
+              <span id="sidebarSim3dText">Chờ</span>
+            </span>
+          </button>
+          <button type="button" class="lumi-nav-item" data-nav-view="sensors" id="navSensorsBtn">
+            <span class="lumi-nav-ico" data-lumi-icon="radar" data-icon-size="15"></span>
+            <span class="lumi-nav-item-label">Cảm biến &amp; Dữ liệu</span>
+            <span id="sidebarSensorsBadge" class="lumi-nav-meta">--/9</span>
+          </button>
+          <button type="button" class="lumi-nav-item" data-nav-view="activity" id="navActivityBtn">
+            <span class="lumi-nav-ico" data-lumi-icon="activity" data-icon-size="15"></span>
+            <span class="lumi-nav-item-label">Nhật ký hoạt động</span>
+            <span id="sidebarHistoryCount" class="lumi-nav-meta">0</span>
+          </button>
+          <button type="button" class="lumi-nav-item" data-nav-view="directory" id="navDirectoryBtn">
+            <span class="lumi-nav-ico" data-lumi-icon="directory" data-icon-size="15"></span>
+            <span class="lumi-nav-item-label">Danh bạ trường</span>
+          </button>
+          <button type="button" class="lumi-nav-item" data-nav-view="scenes" id="navScenesBtn">
+            <span class="lumi-nav-ico" data-lumi-icon="scene" data-icon-size="15"></span>
+            <span class="lumi-nav-item-label">Phong cảnh</span>
+            <span id="sidebarSceneBadge" class="lumi-nav-meta">Tối</span>
+          </button>
+          <button type="button" class="lumi-nav-item" id="sidebarSystemBtn">
+            <span class="lumi-nav-ico" data-lumi-icon="settings" data-icon-size="15"></span>
+            <span class="lumi-nav-item-label">Cài đặt &amp; Quản trị</span>
+          </button>
+        </nav>
+
+        <!-- Compact Acoustic & Session Quick Controls inside Sidebar -->
+        <div class="lumi-nav-section">
+          <div class="lumi-nav-section-head">
+            <span>Âm thanh và Lọc nhiễu</span>
+            <span id="acousticSourceBadge" class="lumi-acoustic-badge" data-cls="SILENCE">Yên tĩnh</span>
+          </div>
+          <button type="button" id="sidebarMicToggleBtn" class="lumi-mini-btn lumi-mic-sidebar-btn" data-mic-live="false" title="Bật hoặc tắt Micro nhận giọng nói">
+            <span id="sidebarMicIcon" class="lumi-nav-ico" data-lumi-icon="mic" data-icon-size="14"></span>
+            <span id="sidebarMicLabel">Bật Micro</span>
+          </button>
+          <div class="lumi-nav-mini-actions">
+            <button type="button" id="musicGuardToggleBtn" class="lumi-mini-btn" data-live="true" title="Bật hoặc tắt bộ lọc nhạc nền">Lọc nhạc: Bật</button>
+            <button type="button" id="sysAudioRefBtn" class="lumi-mini-btn" data-live="false" title="Đo âm thanh loa máy tính chống nhiễu">Đo loa máy</button>
+          </div>
+        </div>
+
+        <!-- Pinned System Version Card (Bottom-Left Executive Block) -->
+        <div class="lumi-nav-footer">
+          <div class="lumi-nav-footer-label">Phiên bản hệ thống</div>
+          <div class="lumi-nav-footer-ver">v10.0.0</div>
+          <div class="lumi-nav-footer-state">
+            <span class="lumi-status-dot is-safe" aria-hidden="true"></span>
+            <span>Trạng thái: <strong id="sidebarSysHealthText">Ổn định</strong></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT MAIN APPLICATION COLUMN (TOPBAR + CONTENT STAGE + PERSISTENT COMMAND BAR) -->
+      <div class="lumi-main-col">
+
+        <!-- ZONE 1B: CLEAN EXECUTIVE TOP HEADER BAR -->
+        <header class="lumi-topbar" role="banner">
+          <div class="lumi-topbar-left">
+            <button
+              type="button"
+              id="toggleSidebarBtn"
+              class="lumi-btn-flat lumi-admin-only"
+              aria-label="Thu gọn hoặc mở rộng thanh điều hướng"
+              aria-expanded="true"
+              title="Thu gọn hoặc mở rộng danh mục"
+            >
+              Danh mục
+            </button>
+
+            <span id="fsmBadge" class="lumi-fsm-badge" data-state="BOOTING" role="button" tabindex="0" aria-live="polite" title="Nhấn để bật hoặc tạm dừng Micro nhận giọng nói">
+              <span class="lumi-status-dot" aria-hidden="true"></span>
+              <span id="fsmBadgeLabel">Đang khởi động</span>
+            </span>
+          </div>
+
+          <div class="lumi-topbar-center">
+            <nav id="desktopModeTabs" class="lumi-segmented lumi-admin-only" role="tablist" aria-label="Chế độ tương tác">
+              <button type="button" class="lumi-seg-btn is-active" role="tab" aria-selected="true" data-mode="qa">
+                <span data-i18n="mode_qa">Hỏi đáp</span>
+              </button>
+              <button type="button" class="lumi-seg-btn" role="tab" aria-selected="false" data-mode="pronounce">
+                <span data-i18n="mode_pronounce">Phát âm</span>
+              </button>
+              <button type="button" class="lumi-seg-btn" role="tab" aria-selected="false" data-mode="roleplay">
+                <span data-i18n="mode_roleplay">Nhập vai</span>
+              </button>
+              <button type="button" class="lumi-seg-btn" role="tab" aria-selected="false" data-mode="translate">
+                <span data-i18n="mode_translate">Dịch thuật</span>
+              </button>
+            </nav>
+
+            <button type="button" id="kioskModeBtn" class="lumi-btn lumi-btn-flat" aria-haspopup="listbox" aria-expanded="false" hidden>
+              Hội thoại
+            </button>
+          </div>
+
+          <div class="lumi-topbar-right">
+            <button
+              type="button"
+              id="openCmdPaletteBtn"
+              class="lumi-btn-flat lumi-cmd-trigger lumi-admin-only lumi-wide-only"
+              title="Mở bảng lệnh nhanh (Ctrl+K)"
+            >
+              <span class="lumi-nav-ico" data-lumi-icon="search" data-icon-size="13"></span>
+              <span>Tìm nhanh</span>
+              <kbd class="lumi-kbd lumi-mono">Ctrl+K</kbd>
+            </button>
+
+            <button
+              type="button"
+              id="composerApiKeyBtn"
+              class="lumi-btn-flat lumi-model-pill lumi-admin-only"
+              data-live="false"
+              title="Cấu hình Model AI và Kết nối đám mây"
+            >
+              <span class="lumi-status-dot" aria-hidden="true"></span>
+              <span id="composerModelLabel">Lumi Tự chủ</span>
+            </button>
+
+            <button type="button" id="sceneQuickBtn" class="lumi-btn-flat lumi-scene-quick-btn lumi-admin-only" aria-haspopup="menu" aria-expanded="false" title="Chọn nhanh 10 phong cảnh Sáng và Tối">
+              <span id="sceneQuickSwatch" class="lumi-scene-quick-swatch" aria-hidden="true"></span>
+              <span id="sceneQuickLabel">Đêm Obsidian</span>
+            </button>
+            <button type="button" id="langMenuBtn" class="lumi-btn-flat lumi-mono" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn ngôn ngữ">VI</button>
+            <button type="button" id="estopBtn" class="lumi-btn lumi-btn-danger-hw" data-i18n="btn_estop">Dừng khẩn</button>
+          </div>
+        </header>
+
+        <main id="mainWorkspace" class="lumi-workspace-main" role="main">
+        <!-- VIEW A: EXECUTIVE OPERATIONS OVERVIEW DASHBOARD (DEFAULT DESKTOP VIEW) -->
+        <section id="overviewStage" class="lumi-overview-stage lumi-admin-only" aria-label="Bảng điều khiển tổng quan">
+          <div class="lumi-overview-inner">
+            <!-- Page Title + Live Real-Time Clock Strip -->
+            <div class="lumi-ov-header">
+              <div>
+                <h1 class="lumi-ov-title">Bảng điều khiển tổng quan</h1>
+                <p class="lumi-ov-subtitle">Theo dõi trạng thái, điều khiển và đối thoại trực tiếp với Robot LUMI trên một nền tảng thống nhất.</p>
+              </div>
+              <div class="lumi-ov-clock-pill">
+                <span class="lumi-ov-clock-label">Thời gian thực:</span>
+                <span id="ovClockVal" class="lumi-mono">--/--/---- --:--:--</span>
+                <span class="lumi-ov-sep" aria-hidden="true"></span>
+                <span id="ovSseStatusDot" class="lumi-status-dot is-warn" aria-hidden="true"></span>
+                <span id="ovSseStatusText" class="lumi-mono">Đang kết nối</span>
+                <span class="lumi-ov-sep" aria-hidden="true"></span>
+                <span class="lumi-status-dot is-safe" aria-hidden="true"></span>
+                <span id="ovLiveStateText" class="lumi-text-safe">Đang hoạt động</span>
+              </div>
+            </div>
+
+            <!-- FOCUSED SECTION SWITCHER: 3 NON-REDUNDANT SECTIONS -->
+            <nav class="lumi-section-tabs" role="tablist" aria-label="Mục nội dung Tổng quan" data-subtab-group="overview">
+              <button type="button" class="lumi-section-tab is-active" role="tab" aria-selected="true" data-subtab="status">Chỉ số &amp; Hoạt động</button>
+              <button type="button" class="lumi-section-tab" role="tab" aria-selected="false" data-subtab="signature">Siêu năng lực</button>
+              <button type="button" class="lumi-section-tab" role="tab" aria-selected="false" data-subtab="research">Thuật toán &amp; Thực nghiệm</button>
+            </nav>
+
+            <div class="lumi-subpane-stack" data-subpane-group="overview">
+              <!-- Mục 1: Chỉ số KPI, Trạng thái Robot & Nhiệm vụ gần đây (Gộp gọn tại 1 nơi) -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="status">
+                <div class="lumi-kpi-grid">
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Robot trực tuyến</div>
+                    <div class="lumi-kpi-value lumi-mono" id="kpiRobotOnline">1 / 1</div>
+                    <div class="lumi-kpi-sub lumi-text-safe" id="kpiRobotSub">100% sẵn sàng</div>
+                  </article>
+
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Mô hình AI đang chạy</div>
+                    <div class="lumi-kpi-value" id="kpiAiModel">Lumi Tự chủ</div>
+                    <div class="lumi-kpi-sub lumi-text-safe" id="kpiAiSub">Đang kiểm tra kết nối</div>
+                  </article>
+
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Năng lực hệ thống</div>
+                    <div class="lumi-kpi-value lumi-mono" id="kpiCapReady">-- / 9</div>
+                    <div class="lumi-kpi-sub" id="kpiCapSub">Tự giám sát liên tục</div>
+                  </article>
+
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Lượt xử lý AI hôm nay</div>
+                    <div class="lumi-kpi-value lumi-mono" id="kpiBudgetVal">0 / 500</div>
+                    <div class="lumi-kpi-sub" id="kpiBudgetSub">Kho tri thức: 49 mục</div>
+                  </article>
+                </div>
+
+                <article class="lumi-panel">
+                  <div class="lumi-panel-head">
+                    <h2 class="lumi-panel-title">Trạng thái Robot</h2>
+                    <button type="button" id="ovViewRobotBtn" class="lumi-link-btn">Xem chi tiết</button>
+                  </div>
+                  <div class="lumi-table-wrap">
+                    <table class="lumi-data-table">
+                      <thead>
+                        <tr>
+                          <th>Mã</th>
+                          <th>Tên Robot</th>
+                          <th>Trạng thái</th>
+                          <th>Nhiệm vụ hiện tại</th>
+                          <th>Thời gian chạy</th>
+                          <th>Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="lumi-mono lumi-col-nowrap">RBT-001</td>
+                          <td class="lumi-col-nowrap"><strong>LUMI-Alpha</strong></td>
+                          <td class="lumi-col-nowrap">
+                            <span class="lumi-inline-status" id="ovRobotStateCell">
+                              <span class="lumi-status-dot is-safe" aria-hidden="true"></span>
+                              <span id="ovRobotStateLabel">Đang hoạt động</span>
+                            </span>
+                          </td>
+                          <td class="lumi-col-desc" id="ovRobotTaskLabel">Sẵn sàng xử lý yêu cầu người dùng</td>
+                          <td class="lumi-mono lumi-col-nowrap" id="ovRobotUptimeLabel">--</td>
+                          <td class="lumi-col-nowrap">
+                            <button type="button" id="ovControlRobotBtn" class="lumi-table-btn">Điều khiển</button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+
+                <article class="lumi-panel">
+                  <div class="lumi-panel-head">
+                    <h2 class="lumi-panel-title">Nhiệm vụ gần đây</h2>
+                    <div style="display:flex;gap:12px;align-items:center;">
+                      <button type="button" id="ovViewLogsBtn" class="lumi-link-btn">Nhật ký đầy đủ</button>
+                      <button type="button" id="ovOpenChatBtn" class="lumi-link-btn">Mở hội thoại AI</button>
+                    </div>
+                  </div>
+                  <div class="lumi-table-wrap">
+                    <table class="lumi-data-table">
+                      <thead>
+                        <tr>
+                          <th>STT</th>
+                          <th>Tên nhiệm vụ</th>
+                          <th>Loại</th>
+                          <th>Thời gian</th>
+                          <th>Trạng thái</th>
+                          <th>Tiến độ</th>
+                          <th>Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody id="ovTasksBody">
+                        <tr>
+                          <td class="lumi-mono lumi-col-nowrap">1</td>
+                          <td class="lumi-col-desc">Khởi tạo lõi hội thoại và giọng nói 5 ngôn ngữ</td>
+                          <td class="lumi-col-nowrap">Hệ thống</td>
+                          <td class="lumi-mono lumi-col-nowrap">--:--</td>
+                          <td class="lumi-col-nowrap"><span class="lumi-inline-status"><span class="lumi-status-dot is-safe" aria-hidden="true"></span>Hoàn thành</span></td>
+                          <td class="lumi-col-nowrap">
+                            <div class="lumi-prog-cell">
+                              <span class="lumi-mono">100%</span>
+                              <span class="lumi-prog-track"><span class="lumi-prog-fill is-safe" style="width:100%"></span></span>
+                            </div>
+                          </td>
+                          <td class="lumi-col-nowrap"><button type="button" class="lumi-table-btn" data-ov-action="dialogue">Mở</button></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Mục 6: Siêu năng lực LUMI Hyper-Core (5 Động cơ đột phá) -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="signature" hidden>
+                <div class="lumi-subpane-grid-2">
+                  <!-- 1. Cộng hưởng Cảm xúc & Đa giác quan -->
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Cộng hưởng Cảm xúc &amp; Đa giác quan</h2>
+                      <button type="button" id="sigRefreshBtn" class="lumi-link-btn">Làm mới</button>
+                    </div>
+                    <div class="lumi-sig-eq-row">
+                      <span class="lumi-sig-led-swatch" id="sigLedSwatch" aria-hidden="true"></span>
+                      <div class="lumi-sig-eq-meta">
+                        <div class="lumi-sig-eq-state" id="sigEmotionLabel">Cân bằng / Sẵn sàng</div>
+                        <div class="lumi-sig-eq-sub lumi-mono" id="sigEmotionMeta">Biểu cảm: SPEAKING | Tốc độ đọc: 1.00x | Đèn: STEADY_CALM</div>
+                      </div>
+                    </div>
+                    <div id="sigProactiveCareBox" class="lumi-sig-care-box" hidden></div>
+                    <label class="lumi-check-row lumi-sig-toggle">
+                      <input type="checkbox" id="sigAutoGalaxyChk">
+                      <span>Tự đồng bộ bảng màu và nhịp Dải Ngân Hà theo cảm xúc người nói</span>
+                    </label>
+                  </article>
+
+                  <!-- 2. Cầu nối Phiên dịch 2 Chiều & Biên bản -->
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Cầu nối Phiên dịch 2 Chiều</h2>
+                      <span class="lumi-tag" id="sigBridgeStatusTag">Chưa bật</span>
+                    </div>
+                    <div class="lumi-sig-form-row">
+                      <select id="sigBridgeLangA" class="lumi-select" aria-label="Ngôn ngữ bên A">
+                        <option value="vi" selected>Tiếng Việt (VI)</option>
+                        <option value="en">Tiếng Anh (EN)</option>
+                        <option value="ko">Tiếng Hàn (KO)</option>
+                        <option value="ja">Tiếng Nhật (JA)</option>
+                        <option value="zh">Tiếng Trung (ZH)</option>
+                      </select>
+                      <select id="sigBridgeLangB" class="lumi-select" aria-label="Ngôn ngữ bên B">
+                        <option value="vi">Tiếng Việt (VI)</option>
+                        <option value="en">Tiếng Anh (EN)</option>
+                        <option value="ko" selected>Tiếng Hàn (KO)</option>
+                        <option value="ja">Tiếng Nhật (JA)</option>
+                        <option value="zh">Tiếng Trung (ZH)</option>
+                      </select>
+                    </div>
+                    <div class="lumi-sig-btn-row">
+                      <button type="button" id="sigBridgeStartBtn" class="lumi-btn lumi-btn-sm">Bật cầu nối</button>
+                      <button type="button" id="sigBridgeCloseBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Kết thúc</button>
+                      <button type="button" id="sigBridgeExportBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Tải biên bản (.md)</button>
+                    </div>
+                    <div id="sigBridgeSummary" class="lumi-sig-muted">Chọn cặp ngôn ngữ rồi bấm Bật cầu nối — hai bên nói tự nhiên, Lumi tự nhận diện và ghi biên bản song ngữ.</div>
+                  </article>
+                </div>
+
+                <div class="lumi-subpane-grid-2">
+                  <!-- 3. Điều phối Nhiệm vụ Đa bước Tự chủ -->
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Điều phối Nhiệm vụ Đa bước</h2>
+                      <span class="lumi-tag" id="sigMissionStatusTag">Sẵn sàng</span>
+                    </div>
+                    <div class="lumi-sig-btn-row">
+                      <button type="button" class="lumi-btn lumi-btn-sm lumi-btn-ghost" data-sig-mission-preset="Đón đoàn khách Nhật VIP">Đón đoàn Nhật VIP</button>
+                      <button type="button" class="lumi-btn lumi-btn-sm lumi-btn-ghost" data-sig-mission-preset="Tham quan 3 điểm di sản Văn Miếu">Tham quan Di sản</button>
+                      <button type="button" class="lumi-btn lumi-btn-sm lumi-btn-ghost" data-sig-mission-preset="Tuần tra an ninh khuôn viên HPC">Tuần tra An ninh</button>
+                    </div>
+                    <div id="sigMissionActiveBox" class="lumi-sig-mission-box">
+                      <div class="lumi-sig-muted">Chưa có nhiệm vụ đang chạy. Chọn kịch bản mẫu hoặc nói "Lên kế hoạch đón đoàn khách Nhật VIP".</div>
+                    </div>
+                    <div class="lumi-sig-btn-row">
+                      <button type="button" id="sigMissionNextBtn" class="lumi-btn lumi-btn-sm">Bước tiếp theo</button>
+                      <button type="button" id="sigMissionPauseBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Tạm dừng</button>
+                      <button type="button" id="sigMissionAbortBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Hủy nhiệm vụ</button>
+                    </div>
+                  </article>
+
+                  <!-- 4. Kịch bản Giọng nói (Embodied Routines) -->
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Kịch bản Giọng nói Tự động</h2>
+                      <span class="lumi-mono lumi-text-secondary" id="sigRoutineCount">0 kịch bản</span>
+                    </div>
+                    <div class="lumi-sig-form-col">
+                      <input type="text" id="sigRoutineTriggerInput" class="lumi-input" placeholder="Tên lệnh kích hoạt (vd: chế độ tập trung)">
+                      <div class="lumi-sig-form-row">
+                        <input type="text" id="sigRoutineSpecInput" class="lumi-input" placeholder="Hành động (vd: tắt nhạc, bật Pomodoro 25 phút, đổi cảnh Rừng Trúc Sương)">
+                        <button type="button" id="sigRoutineSaveBtn" class="lumi-btn lumi-btn-sm">Lưu lệnh</button>
+                      </div>
+                    </div>
+                    <div id="sigRoutineList" class="lumi-sig-list">
+                      <div class="lumi-sig-muted">Chưa có kịch bản nào. Bạn có thể tạo ngay tại đây hoặc dạy trực tiếp bằng giọng nói.</div>
+                    </div>
+                  </article>
+                </div>
+
+                <!-- 5. Tự học Tức thì & Dấu vết Tư duy Minh bạch -->
+                <div class="lumi-subpane-grid-2">
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Tự học Tức thì không cần khởi động lại</h2>
+                      <span class="lumi-mono lumi-text-secondary" id="sigFactsCount">0 mục</span>
+                    </div>
+                    <div class="lumi-sig-form-row">
+                      <input type="text" id="sigFactInput" class="lumi-input" placeholder="Dạy kiến thức mới (vd: Thư viện HPC hôm nay mở đến 22 giờ)">
+                      <button type="button" id="sigFactSaveBtn" class="lumi-btn lumi-btn-sm">Ghi nhớ</button>
+                    </div>
+                    <div id="sigFactsList" class="lumi-sig-list">
+                      <div class="lumi-sig-muted">Nói "Ghi nhận kiến thức: ..." hoặc "Sai rồi, ..." để dạy Lumi cập nhật tức thì.</div>
+                    </div>
+                  </article>
+
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Dấu vết Tư duy Minh bạch</h2>
+                      <span class="lumi-mono lumi-text-secondary">Thời gian thực</span>
+                    </div>
+                    <div class="lumi-table-wrap">
+                      <table class="lumi-data-table">
+                        <thead>
+                          <tr>
+                            <th>Giờ</th>
+                            <th>Ngôn ngữ</th>
+                            <th>Động cơ xử lý</th>
+                            <th>Cảm xúc</th>
+                            <th>Độ trễ</th>
+                          </tr>
+                        </thead>
+                        <tbody id="sigTraceBody">
+                          <tr>
+                            <td colspan="5" class="lumi-text-secondary">Chưa có lượt xử lý nào trong phiên này.</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </article>
+                </div>
+              </div>
+
+              <!-- Mục 7: Thuật toán Lõi Robotics & Đo kiểm Thực nghiệm Đồ án (v12.0) -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="research" hidden>
+                <div class="lumi-subpane-grid-2">
+                  <!-- 1. Lập kế hoạch đường đi A* & Vật cản động 2D -->
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Hoạch định Đường đi A* &amp; An toàn DWA</h2>
+                      <span class="lumi-tag" id="resAstarStatusTag">A* Octile 8 hướng</span>
+                    </div>
+                    <div class="lumi-sig-form-row">
+                      <select id="resAstarWorldSel" class="lumi-select" aria-label="Bản đồ 2D">
+                        <option value="hpc" selected>Khuôn viên Trường HPC</option>
+                        <option value="vietnam">Di sản Việt Nam (Văn Miếu)</option>
+                      </select>
+                      <select id="resAstarStartSel" class="lumi-select" aria-label="Điểm xuất phát"></select>
+                      <select id="resAstarGoalSel" class="lumi-select" aria-label="Điểm đích"></select>
+                    </div>
+                    <div class="lumi-sig-btn-row">
+                      <button type="button" id="resAstarPlanBtn" class="lumi-btn lumi-btn-sm">Tính quỹ đạo A*</button>
+                      <button type="button" id="resAstarClearObsBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Xóa vật cản động</button>
+                      <button type="button" id="resAstarSend3dBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Gửi Robot 3D</button>
+                    </div>
+                    <div id="resAstarMapWrap" class="lumi-res-map-box" title="Nhấp chuột lên bản đồ để đặt vật cản động và xem A* tự tìm đường tránh"></div>
+                    <div id="resAstarMetrics" class="lumi-res-metrics-strip lumi-mono">Nhấp trực tiếp lên bản đồ để thả vật cản động và kiểm chứng thuật toán tránh vật cản A*.</div>
+                  </article>
+
+                  <!-- 2. Hybrid RAG (Qdrant Vector DB + Gemini Embedding + Okapi BM25 RRF) -->
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Hybrid RAG (Qdrant + BM25 RRF)</h2>
+                      <span class="lumi-mono lumi-text-secondary" id="resRagStatsBadge">-- chunks</span>
+                    </div>
+                    <div class="lumi-sig-form-row">
+                      <div id="resRagVectorMeta" class="lumi-res-metrics-strip lumi-mono" style="flex:1 1 auto;">Qdrant Vector DB: đang kiểm tra trạng thái...</div>
+                      <button type="button" id="resRagReindexBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Đồng bộ Qdrant</button>
+                    </div>
+                    <div class="lumi-sig-form-row">
+                      <input type="text" id="resRagQueryInput" class="lumi-input" placeholder="Thử hỏi đồng nghĩa (vd: chỗ khám bệnh khi bị ốm, nơi đóng học phí...)">
+                      <button type="button" id="resRagSearchBtn" class="lumi-btn lumi-btn-sm">Truy vấn</button>
+                    </div>
+                    <div id="resRagResults" class="lumi-sig-list">
+                      <div class="lumi-sig-muted">Nhập câu hỏi để kiểm tra xếp hạng kết hợp Qdrant Dense Vector (gemini-embedding-001) + Okapi BM25 RRF kèm mã trích dẫn.</div>
+                    </div>
+                    <div class="lumi-res-divider"></div>
+                    <div class="lumi-sig-form-col">
+                      <input type="text" id="resRagDocTitle" class="lumi-input" placeholder="Tiêu đề tài liệu đồ án mới (vd: Quy chế Đào tạo HPC 2026)">
+                      <div class="lumi-sig-form-row">
+                        <input type="text" id="resRagDocContent" class="lumi-input" placeholder="Dán nội dung văn bản cần nạp chỉ mục RAG tức thì...">
+                        <button type="button" id="resRagIngestBtn" class="lumi-btn lumi-btn-sm">Nạp tài liệu</button>
+                      </div>
+                    </div>
+                    <div id="resRagCustomDocs" class="lumi-sig-list"></div>
+                  </article>
+                </div>
+
+                <div class="lumi-subpane-grid-2">
+                  <!-- 3. Phòng Lab Phát âm Học thuật (WER / CER / Alignment) -->
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Phân tích Phát âm Học thuật (WER / CER)</h2>
+                      <span class="lumi-mono lumi-text-secondary" id="resPronSummaryBadge">0 phiên</span>
+                    </div>
+                    <div class="lumi-sig-form-col">
+                      <div class="lumi-sig-form-row">
+                        <select id="resPronLangSel" class="lumi-select" aria-label="Ngôn ngữ chấm âm">
+                          <option value="en" selected>Tiếng Anh (EN)</option>
+                          <option value="vi">Tiếng Việt (VI)</option>
+                          <option value="ko">Tiếng Hàn (KO)</option>
+                          <option value="ja">Tiếng Nhật (JA)</option>
+                          <option value="zh">Tiếng Trung (ZH)</option>
+                        </select>
+                        <button type="button" id="resPronEvalBtn" class="lumi-btn lumi-btn-sm">Chấm WER / CER</button>
+                      </div>
+                      <input type="text" id="resPronTargetInput" class="lumi-input" value="Comfortable and thoroughly professional" placeholder="Câu mẫu chuẩn">
+                      <input type="text" id="resPronSpokenInput" class="lumi-input" value="Comfortable and professional" placeholder="Câu người học phát âm thực tế">
+                    </div>
+                    <div id="resPronResultBox" class="lumi-sig-mission-box">
+                      <div class="lumi-sig-muted">Nhấn Chấm WER / CER để phân tích độ sai lệch từng từ (OK / SUB / DEL / INS) và gợi ý chỉnh khẩu hình âm vị.</div>
+                    </div>
+                  </article>
+
+                  <!-- 4. Đo kiểm Thực nghiệm Khoa học (Chương 4 Đồ án) -->
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Đo kiểm Thực nghiệm Khoa học (Chương 4)</h2>
+                      <span class="lumi-tag" id="resEvalBadge">Chưa đo</span>
+                    </div>
+                    <div class="lumi-sig-btn-row">
+                      <button type="button" id="resEvalRunBtn" class="lumi-btn lumi-btn-sm">Chạy Thực nghiệm</button>
+                      <button type="button" id="resEvalMdBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Tải Báo cáo (.md)</button>
+                      <button type="button" id="resEvalCsvBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Tải Số liệu (.csv)</button>
+                    </div>
+                    <div id="resEvalKpiGrid" class="lumi-res-eval-kpis">
+                      <div class="lumi-sig-muted">Chạy bộ đo thực nghiệm thật để tính Ma trận nhầm lẫn 5 ngôn ngữ, RAG Recall@1/MRR, độ tối ưu A* và phân vị độ trễ P50/P95/P99.</div>
+                    </div>
+                    <div id="resEvalMatrixWrap" class="lumi-table-wrap"></div>
+                  </article>
+                </div>
+
+                <div class="lumi-subpane-grid-2">
+                  <!-- 5. Mô phỏng Digital Twin Động học & Bộ điều khiển PID Vòng kín (20Hz) -->
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Digital Twin Động học &amp; PID Vòng kín (20Hz)</h2>
+                      <span class="lumi-tag" id="resPidGradeTag">Sẵn sàng</span>
+                    </div>
+                    <div class="lumi-sig-form-row">
+                      <input type="number" id="resPidKpvInput" class="lumi-input lumi-mono" step="0.1" min="0.2" max="5" value="1.1" aria-label="Hệ số Kp tuyến tính" title="Kp tuyến tính">
+                      <input type="number" id="resPidKpwInput" class="lumi-input lumi-mono" step="0.2" min="0.4" max="8" value="2.6" aria-label="Hệ số Kp góc quay" title="Kp góc quay">
+                      <input type="number" id="resPidKdwInput" class="lumi-input lumi-mono" step="0.05" min="0" max="2" value="0.24" aria-label="Hệ số Kd chống dao động" title="Kd chống dao động">
+                      <button type="button" id="resPidRunBtn" class="lumi-btn lumi-btn-sm">Chạy PID</button>
+                    </div>
+                    <div id="resPidChartWrap" class="lumi-res-map-box" title="So sánh quỹ đạo tham chiếu A* (nét đứt) và quỹ đạo bám PID thực tế 20Hz (nét liền)"></div>
+                    <div id="resPidMetrics" class="lumi-res-metrics-strip lumi-mono">Nhấn Chạy PID để mô phỏng bám quỹ đạo A* ở 20Hz, đo sai số CTE, RPM hai bánh và tiêu thụ năng lượng pin Wh.</div>
+                  </article>
+
+                  <!-- 6. Hộp Đen Kiểm toán Toàn vẹn Chuỗi băm SHA-256 (Flight Recorder) -->
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h2 class="lumi-panel-title">Hộp Đen An toàn Chuỗi băm SHA-256</h2>
+                      <span class="lumi-tag" id="resFlightBadge">Chưa kiểm tra</span>
+                    </div>
+                    <div class="lumi-sig-btn-row">
+                      <button type="button" id="resFlightVerifyBtn" class="lumi-btn lumi-btn-sm">Xác minh SHA-256</button>
+                      <button type="button" id="resFlightCsvBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Tải Audit (.csv)</button>
+                    </div>
+                    <div id="resFlightSummary" class="lumi-sig-muted">Mỗi sự kiện an toàn E-STOP, dẫn đường 3D và nạp tri thức đều được liên kết mật mã SHA-256 chống chỉnh sửa trái phép.</div>
+                    <div class="lumi-table-wrap">
+                      <table class="lumi-data-table">
+                        <thead>
+                          <tr>
+                            <th>#</th>
+                            <th>Thời gian</th>
+                            <th>Sự kiện</th>
+                            <th>Mức độ</th>
+                            <th>SHA-256</th>
+                          </tr>
+                        </thead>
+                        <tbody id="resFlightBody">
+                          <tr>
+                            <td colspan="5" class="lumi-text-secondary">Chưa có bản ghi hộp đen nào.</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW C: FULL-CANVAS PURE GAZEBO FORTRESS 3D & SENSOR STUDIO (v10.0) -->
+        <section id="roboticsStage" class="lumi-robotics-stage lumi-admin-only" aria-label="Trung tâm Điều khiển Gazebo Fortress 3D và Cảm biến" hidden>
+          <div class="lumi-robotics-inner">
+            <div class="lumi-ov-header">
+              <div>
+                <h2 class="lumi-ov-title">Trung tâm Điều khiển Gazebo Fortress 3D &amp; Cảm biến</h2>
+                <p class="lumi-ov-subtitle">Giám sát thuần Gazebo Fortress (GPU), Radar LiDAR 360 độ, bản đồ tọa độ 2D, camera mắt robot, 18 biểu cảm 3D và 8 chế độ tự chủ thời gian thực.</p>
+              </div>
+              <div class="lumi-studio-header-actions">
+                <span id="studioConnBadge" class="lumi-studio-pill lumi-mono" data-live="false">Chờ mô phỏng 3D</span>
+                <span id="studioBridgeBadge" class="lumi-studio-pill lumi-mono" data-live="false" title="Cầu nối ROS 2 (:9090)">Cầu nối 3D</span>
+                <span id="studioFoxgloveBadge" class="lumi-studio-pill lumi-mono" data-live="false" title="Trực quan Foxglove (:8765)">Trực quan 3D</span>
+                <button type="button" id="studioLaunchGazeboBtn" class="lumi-btn lumi-btn-sm">Khởi chạy Gazebo 3D</button>
+                <button type="button" id="studioGuidedTourBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Tham quan tự động</button>
+              </div>
+            </div>
+
+            <!-- World Synced Status & Live Telemetry Strip -->
+            <div class="lumi-studio-toolbar">
+              <span id="studioSyncedScenePill" class="lumi-studio-pill" data-live="true" title="Tự động khớp 1-1 với phong cảnh đang chọn">Cảnh 3D: Đồng bộ tự động</span>
+              <div class="lumi-segmented" role="group" aria-label="Bản đồ 3D mở rộng">
+                <button type="button" class="lumi-seg-btn" data-studio-world="vietnam">Di sản Việt Nam</button>
+                <button type="button" class="lumi-seg-btn" data-studio-world="hpc">Sảnh HPC</button>
+              </div>
+              <div class="lumi-studio-live-strip lumi-mono">
+                <span>Vị trí: <strong id="studioPoseVal">Chờ định vị</strong></span>
+                <span>Vận tốc: <strong id="studioVelVal">0.00 m/s</strong></span>
+                <span>Trước: <strong id="studioFrontVal">--</strong></span>
+                <span>Trái: <strong id="studioLeftVal">--</strong></span>
+                <span>Phải: <strong id="studioRightVal">--</strong></span>
+                <span>An toàn: <strong id="studioAlertVal">Sẵn sàng</strong></span>
+              </div>
+            </div>
+
+            <!-- FOCUSED SECTION SWITCHER FOR ROBOTICS 3D -->
+            <nav class="lumi-section-tabs" role="tablist" aria-label="Mục điều khiển Robot 3D" data-subtab-group="robotics">
+              <button type="button" class="lumi-section-tab is-active" role="tab" aria-selected="true" data-subtab="drive">Điều khiển &amp; Camera</button>
+              <button type="button" class="lumi-section-tab" role="tab" aria-selected="false" data-subtab="map">Radar, Bản đồ 2D &amp; Vật thể</button>
+              <button type="button" class="lumi-section-tab" role="tab" aria-selected="false" data-subtab="behavior">Biểu cảm &amp; Tự chủ</button>
+              <button type="button" class="lumi-section-tab" role="tab" aria-selected="false" data-subtab="hardware">Phần cứng ROS 2 thật</button>
+            </nav>
+
+            <div class="lumi-subpane-stack" data-subpane-group="robotics">
+              <!-- Mục 1: Điều khiển Vi sai & Camera Mắt Robot (Mặc định hiển thị) -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="drive">
+                <div class="lumi-subpane-grid-2">
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h3 class="lumi-panel-title">Điều khiển Vi sai &amp; Quỹ đạo</h3>
+                      <button type="button" id="studioWasdToggleBtn" class="lumi-mini-btn" aria-pressed="false">Bật lái WASD</button>
+                    </div>
+                    <div class="lumi-dpad-wrap">
+                      <div class="lumi-dpad">
+                        <span></span>
+                        <button type="button" class="lumi-dpad-btn" data-studio-move="forward">Tiến</button>
+                        <span></span>
+                        <button type="button" class="lumi-dpad-btn" data-studio-move="left">Trái</button>
+                        <button type="button" class="lumi-dpad-btn is-stop" data-studio-move="stop">Dừng</button>
+                        <button type="button" class="lumi-dpad-btn" data-studio-move="right">Phải</button>
+                        <span></span>
+                        <button type="button" class="lumi-dpad-btn" data-studio-move="backward">Lùi</button>
+                        <span></span>
+                      </div>
+                      <div class="lumi-studio-maneuvers">
+                        <div class="lumi-dist-row">
+                          <button type="button" class="lumi-mini-btn" data-studio-dist="0.8">0.8m</button>
+                          <button type="button" class="lumi-mini-btn is-active" data-studio-dist="1.5">1.5m</button>
+                          <button type="button" class="lumi-mini-btn" data-studio-dist="2.5">2.5m</button>
+                        </div>
+                        <button type="button" class="lumi-mini-btn" data-studio-move="turn_around">Quay đầu 180°</button>
+                        <button type="button" class="lumi-mini-btn" data-studio-move="return_home">Về gốc (0, 0)</button>
+                        <button type="button" class="lumi-mini-btn" data-studio-move="pattern_square">Đi hình vuông</button>
+                        <button type="button" class="lumi-mini-btn" data-studio-move="spin_360">Xoay quét 360°</button>
+                        <button type="button" id="studioEstopBtn" class="lumi-mini-btn is-danger">Dừng khẩn</button>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h3 class="lumi-panel-title">Camera Mắt Robot 3D</h3>
+                      <span class="lumi-mono lumi-text-muted" title="/camera/image_raw">Luồng trực tiếp</span>
+                    </div>
+                    <div class="lumi-studio-cam-box">
+                      <img id="studioCamImg" class="lumi-studio-cam-img" alt="Khung hình Camera mắt Robot 3D" hidden>
+                      <div id="studioCamEmpty" class="lumi-studio-cam-empty">
+                        Camera 3D đang ở chế độ chờ. Khởi chạy Gazebo Fortress để hiển thị khung hình trực tiếp.
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+
+              <!-- Mục 2: Radar LiDAR 360, Bản đồ Điểm dừng 2D & Vật thể nhận diện -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="map" hidden>
+                <div class="lumi-subpane-grid-2">
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h3 class="lumi-panel-title">Radar LiDAR 360°</h3>
+                      <span class="lumi-mono lumi-text-muted">Phạm vi 5m</span>
+                    </div>
+                    <div id="studioRadarSvg" class="lumi-studio-svg-center"></div>
+                    <div id="studioSummaryVal" class="lumi-studio-caption">Nhấn Khởi chạy Gazebo 3D để đọc cảm biến LiDAR &amp; Camera trực tiếp.</div>
+                  </article>
+
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h3 class="lumi-panel-title">Bản đồ Điểm dừng 2D</h3>
+                      <span class="lumi-mono lumi-text-muted">Tọa độ &amp; Điểm đến</span>
+                    </div>
+                    <div id="studioMapSvg" class="lumi-studio-svg-center"></div>
+                    <div id="studioStationList" class="lumi-station-list"></div>
+                  </article>
+                </div>
+
+                <article class="lumi-panel">
+                  <div class="lumi-panel-head">
+                    <h3 class="lumi-panel-title">Vật thể &amp; Chướng ngại nhận diện (LiDAR + Camera)</h3>
+                  </div>
+                  <div class="lumi-table-wrap">
+                    <table class="lumi-data-table">
+                      <thead>
+                        <tr>
+                          <th>Đối tượng</th>
+                          <th>Phân loại</th>
+                          <th>Khoảng cách</th>
+                          <th>Vị trí / Mức an toàn</th>
+                        </tr>
+                      </thead>
+                      <tbody id="studioObjectsBody">
+                        <tr><td colspan="4" class="lumi-text-muted">Chưa có dữ liệu cảm biến trực tiếp.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Mục 4: 18 Biểu cảm & 8 Chế độ Tự chủ -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="behavior" hidden>
+                <article class="lumi-panel">
+                  <div class="lumi-panel-head">
+                    <h3 class="lumi-panel-title">18 Biểu cảm Khuôn mặt 3D &amp; Vòng 12 LED</h3>
+                  </div>
+                  <div class="lumi-expr-studio-row">
+                    <div id="studioLedRingSvg" class="lumi-studio-led-box"></div>
+                    <div id="studioExprGrid" class="lumi-chip-grid"></div>
+                  </div>
+                </article>
+
+                <article class="lumi-panel">
+                  <div class="lumi-panel-head">
+                    <h3 class="lumi-panel-title">8 Chế độ Tự chủ Thông minh</h3>
+                  </div>
+                  <div id="studioSmartModeGrid" class="lumi-mode-card-grid"></div>
+                </article>
+              </div>
+
+              <!-- Mục 5: Kết nối & Điều khiển Trực tiếp Phần cứng Robot ROS 2 thật (v14.0) -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="hardware" hidden>
+                <div class="lumi-subpane-grid-2">
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h3 class="lumi-panel-title">Cầu nối Phần cứng ROS 2 thật (RFC-6455)</h3>
+                      <span id="hwRosConnBadge" class="lumi-studio-pill lumi-mono" data-live="false">Chưa kết nối</span>
+                    </div>
+                    <div class="lumi-sig-form-row">
+                      <input type="text" id="hwRosHostInput" class="lumi-input" value="127.0.0.1" placeholder="IP Robot ROS 2 (vd: 192.168.1.50)" aria-label="Địa chỉ IP Robot ROS 2">
+                      <input type="number" id="hwRosPortInput" class="lumi-input" value="9090" min="1" max="65535" aria-label="Cổng rosbridge" style="max-width:110px">
+                    </div>
+                    <div class="lumi-sig-btn-row">
+                      <button type="button" id="hwRosConnectBtn" class="lumi-btn lumi-btn-sm">Kết nối Robot thật</button>
+                      <button type="button" id="hwRosDisconnectBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Ngắt &amp; Phanh</button>
+                      <button type="button" id="hwRosRefreshBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Quét Topic</button>
+                    </div>
+                    <div id="hwRosMetaLine" class="lumi-studio-caption lumi-mono">Đích: ws://127.0.0.1:9090 | Gửi: 0 | Nhận: 0</div>
+                    <div id="hwRosTopicsList" class="lumi-chip-grid">
+                      <span class="lumi-sig-muted">Chưa có topic — chạy <code>bash scripts/start_real_ros2_robot.sh</code> trên Raspberry Pi / Jetson rồi nhập IP vào ô trên.</span>
+                    </div>
+                  </article>
+
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h3 class="lumi-panel-title">Dữ liệu Cảm biến Live (Trung thực 100%)</h3>
+                      <span id="hwRosTopicsBadge" class="lumi-studio-pill lumi-mono" data-live="false">0 topic</span>
+                    </div>
+                    <div class="lumi-sig-list">
+                      <div class="lumi-sens-sys-row">
+                        <span class="lumi-sys-key">Định vị /odom</span>
+                        <span class="lumi-sys-val lumi-mono" id="hwRosOdomVal">--</span>
+                      </div>
+                      <div class="lumi-sens-sys-row">
+                        <span class="lumi-sys-key">LiDAR 5 vùng /scan</span>
+                        <span class="lumi-sys-val lumi-mono" id="hwRosLidarVal">--</span>
+                      </div>
+                      <div class="lumi-sens-sys-row">
+                        <span class="lumi-sys-key">Pin /battery_state</span>
+                        <span class="lumi-sys-val lumi-mono" id="hwRosBatteryVal">--</span>
+                      </div>
+                      <div class="lumi-sens-sys-row">
+                        <span class="lumi-sys-key">Board HAL /lumi/hardware_status</span>
+                        <span class="lumi-sys-val lumi-mono" id="hwRosHalVal">--</span>
+                      </div>
+                    </div>
+                    <div id="hwRosErrorNote" class="lumi-sig-muted">Chế độ chờ: không tự tạo số liệu giả khi chưa kết nối robot thật.</div>
+                  </article>
+                </div>
+
+                <div class="lumi-subpane-grid-2">
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h3 class="lumi-panel-title">Phát lệnh /cmd_vel (Twist) &amp; Nav2 /goal_pose</h3>
+                      <span class="lumi-tag">Tự phanh 0.8s</span>
+                    </div>
+                    <div class="lumi-dpad-wrap">
+                      <div class="lumi-dpad">
+                        <span></span>
+                        <button type="button" class="lumi-dpad-btn" data-hw-vel="forward">Tiến</button>
+                        <span></span>
+                        <button type="button" class="lumi-dpad-btn" data-hw-vel="left">Trái</button>
+                        <button type="button" class="lumi-dpad-btn is-stop" data-hw-vel="stop">Dừng</button>
+                        <button type="button" class="lumi-dpad-btn" data-hw-vel="right">Phải</button>
+                        <span></span>
+                        <button type="button" class="lumi-dpad-btn" data-hw-vel="backward">Lùi</button>
+                        <span></span>
+                      </div>
+                      <div class="lumi-studio-maneuvers">
+                        <div class="lumi-sig-form-row">
+                          <input type="number" id="hwNavXInput" class="lumi-input" value="1.5" step="0.1" aria-label="Tọa độ đích X (m)" placeholder="X (m)">
+                          <input type="number" id="hwNavYInput" class="lumi-input" value="0.0" step="0.1" aria-label="Tọa độ đích Y (m)" placeholder="Y (m)">
+                        </div>
+                        <button type="button" id="hwNavSendBtn" class="lumi-btn lumi-btn-sm">Gửi Nav2 /goal_pose</button>
+                        <button type="button" id="hwEstopBtn" class="lumi-mini-btn is-danger">Dừng khẩn E-STOP</button>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="lumi-panel">
+                    <div class="lumi-panel-head">
+                      <h3 class="lumi-panel-title">Servo Đầu Pan / Tilt (GPIO 12 / 13 PWM)</h3>
+                      <span id="hwServoAnglesVal" class="lumi-studio-pill lumi-mono" data-live="false">Pan 90° | Tilt 90°</span>
+                    </div>
+                    <div class="lumi-sens-calib-row">
+                      <label class="lumi-sens-slider-field" for="hwServoPanRange">
+                        <span>Góc ngang Pan (15° - 165°): <strong id="hwServoPanLbl" class="lumi-mono">90°</strong></span>
+                        <input type="range" id="hwServoPanRange" min="15" max="165" step="1" value="90">
+                      </label>
+                      <label class="lumi-sens-slider-field" for="hwServoTiltRange">
+                        <span>Góc gật Tilt (30° - 120°): <strong id="hwServoTiltLbl" class="lumi-mono">90°</strong></span>
+                        <input type="range" id="hwServoTiltRange" min="30" max="120" step="1" value="90">
+                      </label>
+                    </div>
+                    <div class="lumi-sig-btn-row">
+                      <button type="button" id="hwServoSendBtn" class="lumi-btn lumi-btn-sm">Gửi góc Servo</button>
+                      <button type="button" id="hwServoCenterBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Về chính giữa (90°)</button>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW D: DEDICATED SENSORS & LIVE DATA ANALYTICS CENTER (v10.2 SEO & BALANCED GRID) -->
+        <section id="sensorsStage" class="lumi-robotics-stage lumi-admin-only" aria-labelledby="sensorsPageTitle" hidden>
+          <div class="lumi-robotics-inner">
+            <nav class="lumi-breadcrumb" aria-label="Đường dẫn trang">
+              <button type="button" id="sensBreadHomeBtn" class="lumi-breadcrumb-link">Bảng điều khiển</button>
+              <span class="lumi-breadcrumb-sep" aria-hidden="true">/</span>
+              <span aria-current="page">Trung tâm Cảm biến &amp; Dữ liệu</span>
+            </nav>
+
+            <div class="lumi-sens-header">
+              <div class="lumi-sens-header-copy">
+                <h2 id="sensorsPageTitle" class="lumi-ov-title">Trung tâm Cảm biến &amp; Dữ liệu Thời gian thực</h2>
+                <p class="lumi-ov-subtitle">Giám sát trực tiếp LiDAR 5 vùng, phổ âm thanh micro, thị giác camera, tài nguyên phần cứng máy chủ và kho tri thức HPC.</p>
+              </div>
+              <div class="lumi-sens-header-actions" role="toolbar" aria-label="Thao tác dữ liệu cảm biến">
+                <span id="sensLastUpdatedBadge" class="lumi-studio-pill lumi-mono" data-live="true">
+                  <time id="sensLastUpdatedTime" datetime="">Đang đo trực tiếp</time>
+                </span>
+                <button type="button" id="sensRefreshBtn" class="lumi-btn lumi-btn-sm">Quét lại cảm biến</button>
+                <button type="button" id="sensExportJsonBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Xuất JSON</button>
+                <a href="/api/data/export_kb" class="lumi-btn lumi-btn-sm lumi-btn-ghost" download="lumi_campus_kb.csv" aria-label="Tải kho tri thức HPC định dạng CSV">Tải Tri thức CSV</a>
+              </div>
+            </div>
+
+            <!-- FOCUSED SECTION SWITCHER FOR SENSORS & DATA -->
+            <nav class="lumi-section-tabs" role="tablist" aria-label="Mục Cảm biến và Dữ liệu" data-subtab-group="sensors">
+              <button type="button" class="lumi-section-tab is-active" role="tab" aria-selected="true" data-subtab="lidar">Tổng quan &amp; LiDAR</button>
+              <button type="button" class="lumi-section-tab" role="tab" aria-selected="false" data-subtab="av">Âm thanh &amp; Thị giác</button>
+              <button type="button" class="lumi-section-tab" role="tab" aria-selected="false" data-subtab="system">Phần cứng &amp; 9 Phân hệ</button>
+              <button type="button" class="lumi-section-tab" role="tab" aria-selected="false" data-subtab="datastore">Kho tri thức &amp; Đo lường</button>
+            </nav>
+
+            <div class="lumi-subpane-stack" data-subpane-group="sensors">
+              <!-- Mục 1: KPI Cảm biến & LiDAR 360 (Mặc định hiển thị) -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="lidar">
+                <section class="lumi-kpi-grid" aria-label="Chỉ số cảm biến tổng quan">
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Cảm biến &amp; Phân hệ sẵn sàng</div>
+                    <div class="lumi-kpi-value lumi-mono" id="sensKpiCap">-- / 9</div>
+                    <div class="lumi-kpi-sub lumi-text-safe" id="sensKpiCapSub">Đang quét phần cứng...</div>
+                  </article>
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Cự ly LiDAR gần nhất</div>
+                    <div class="lumi-kpi-value lumi-mono" id="sensKpiLidar">-- m</div>
+                    <div class="lumi-kpi-sub" id="sensKpiLidarSub">Chế độ chờ Gazebo 3D</div>
+                  </article>
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Âm thanh Micro</div>
+                    <div class="lumi-kpi-value lumi-mono" id="sensKpiAudio">-- dB</div>
+                    <div class="lumi-kpi-sub" id="sensKpiAudioSub">Yên tĩnh</div>
+                  </article>
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Kho Tri thức &amp; Dữ liệu</div>
+                    <div class="lumi-kpi-value lumi-mono" id="sensKpiData">-- mục</div>
+                    <div class="lumi-kpi-sub" id="sensKpiDataSub">Đang đồng bộ dữ liệu...</div>
+                  </article>
+                </section>
+
+                <article class="lumi-panel lumi-sens-card">
+                  <div class="lumi-panel-head">
+                    <h3 class="lumi-panel-title">Cảm biến LiDAR 360° &amp; Ngưỡng An toàn</h3>
+                    <span id="sensLidarAlertBadge" class="lumi-studio-pill lumi-mono" data-live="false">Chờ tín hiệu</span>
+                  </div>
+                  <div class="lumi-sens-lidar-layout">
+                    <figure class="lumi-sens-figure">
+                      <div id="sensRadarSvg" class="lumi-studio-svg-center"></div>
+                      <figcaption class="lumi-sr-only">Biểu đồ radar cực LiDAR 360 độ 5 vùng khoảng cách</figcaption>
+                    </figure>
+                    <div class="lumi-sens-sectors">
+                      <div class="lumi-sens-sys-row">
+                        <span class="lumi-sys-key">Phía trước (0°)</span>
+                        <span class="lumi-sys-val lumi-mono" id="sensDistFront">-- m</span>
+                        <span class="lumi-prog-track"><span class="lumi-prog-fill is-safe" id="sensBarFront" style="width:0%"></span></span>
+                      </div>
+                      <div class="lumi-sens-sys-row">
+                        <span class="lumi-sys-key">Chéo trái (+45°)</span>
+                        <span class="lumi-sys-val lumi-mono" id="sensDistFrontLeft">-- m</span>
+                        <span class="lumi-prog-track"><span class="lumi-prog-fill is-safe" id="sensBarFrontLeft" style="width:0%"></span></span>
+                      </div>
+                      <div class="lumi-sens-sys-row">
+                        <span class="lumi-sys-key">Bên trái (+90°)</span>
+                        <span class="lumi-sys-val lumi-mono" id="sensDistLeft">-- m</span>
+                        <span class="lumi-prog-track"><span class="lumi-prog-fill is-safe" id="sensBarLeft" style="width:0%"></span></span>
+                      </div>
+                      <div class="lumi-sens-sys-row">
+                        <span class="lumi-sys-key">Chéo phải (-45°)</span>
+                        <span class="lumi-sys-val lumi-mono" id="sensDistFrontRight">-- m</span>
+                        <span class="lumi-prog-track"><span class="lumi-prog-fill is-safe" id="sensBarFrontRight" style="width:0%"></span></span>
+                      </div>
+                      <div class="lumi-sens-sys-row">
+                        <span class="lumi-sys-key">Bên phải (-90°)</span>
+                        <span class="lumi-sys-val lumi-mono" id="sensDistRight">-- m</span>
+                        <span class="lumi-prog-track"><span class="lumi-prog-fill is-safe" id="sensBarRight" style="width:0%"></span></span>
+                      </div>
+                      <div class="lumi-sens-pose-note lumi-mono" id="sensLidarPoseLine">Tọa độ: (0.00, 0.00) · Cầu nối: --</div>
+                    </div>
+                  </div>
+                  <div class="lumi-sens-calib-row">
+                    <label class="lumi-sens-slider-field" for="sensSafeDistInput">
+                      <span>Ngưỡng cảnh báo: <strong id="sensSafeDistVal" class="lumi-mono">0.65m</strong></span>
+                      <input type="range" id="sensSafeDistInput" min="0.35" max="1.50" step="0.05" value="0.65">
+                    </label>
+                    <label class="lumi-sens-slider-field" for="sensStopDistInput">
+                      <span>Ngưỡng dừng khẩn: <strong id="sensStopDistVal" class="lumi-mono">0.35m</strong></span>
+                      <input type="range" id="sensStopDistInput" min="0.20" max="0.90" step="0.05" value="0.35">
+                    </label>
+                    <button type="button" id="sensApplyArbiterBtn" class="lumi-btn lumi-btn-sm">Áp dụng ngưỡng</button>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Mục 2: Âm thanh Micro & Thị giác Camera -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="av" hidden>
+                <div class="lumi-sens-grid-2">
+                  <article class="lumi-panel lumi-sens-card">
+                    <div class="lumi-panel-head">
+                      <h3 class="lumi-panel-title">Phổ Âm thanh Micro (16 dải tần)</h3>
+                      <span id="sensAcousticClassBadge" class="lumi-acoustic-badge" data-cls="SILENCE">Yên tĩnh</span>
+                    </div>
+                    <figure class="lumi-sens-figure">
+                      <div id="sensAudioSpectrumSvg" class="lumi-sens-spectrum-box"></div>
+                      <figcaption class="lumi-sr-only">Phổ tần âm thanh micro 16 dải từ 60Hz đến 12kHz theo thời gian thực</figcaption>
+                    </figure>
+                    <div class="lumi-sens-metric-chips lumi-mono">
+                      <span>Cường độ: <strong id="sensAudioRmsVal">0.000</strong></span>
+                      <span>Giọng nói: <strong id="sensAudioVocalVal">0%</strong></span>
+                      <span>Âm trầm: <strong id="sensAudioBassVal">0%</strong></span>
+                      <span>Độ rõ tiếng: <strong id="sensAudioSnrVal">1.0x</strong></span>
+                      <span>Đã lọc nhạc: <strong id="sensAudioBlockedVal">0</strong></span>
+                    </div>
+                    <div class="lumi-sens-audio-ctrl">
+                      <select id="sensMicSelect" class="lumi-sens-select" aria-label="Chọn thiết bị Micro đầu vào">
+                        <option value="">Micro mặc định hệ thống</option>
+                      </select>
+                      <button type="button" id="sensRefreshMicBtn" class="lumi-mini-btn">Dò lại Micro</button>
+                      <button type="button" id="sensToggleMicTestBtn" class="lumi-mini-btn">Bật đo Micro</button>
+                    </div>
+                  </article>
+
+                  <article class="lumi-panel lumi-sens-card">
+                    <div class="lumi-panel-head">
+                      <h3 class="lumi-panel-title">Thị giác Camera &amp; Bám khuôn mặt</h3>
+                      <div class="lumi-sens-btn-pair">
+                        <button type="button" id="sensToggleCamBtn" class="lumi-mini-btn">Mở Camera kiểm tra</button>
+                        <button type="button" id="sensCamAskBtn" class="lumi-mini-btn">Đếm người (AI)</button>
+                        <button type="button" id="sensToggleFaceTrackBtn" class="lumi-mini-btn" data-live="false">Bám khuôn mặt</button>
+                      </div>
+                    </div>
+                    <div class="lumi-sens-vision-row">
+                      <div class="lumi-sens-cam-box">
+                        <video id="sensCamVideo" class="lumi-studio-cam-img" autoplay playsinline muted hidden></video>
+                        <img id="sensGazeboCamImg" class="lumi-studio-cam-img" alt="Khung hình Camera mắt Robot 3D" hidden>
+                        <div id="sensCamEmpty" class="lumi-studio-cam-empty">
+                          Camera đang chờ. Nhấn "Mở Camera kiểm tra" để thu khung hình trực tiếp hoặc khởi chạy Gazebo Fortress 3D.
+                        </div>
+                      </div>
+                      <figure class="lumi-sens-tracker-card">
+                        <div id="sensFaceTrackerSvg" class="lumi-studio-svg-center"></div>
+                        <figcaption class="lumi-sens-tracker-meta lumi-mono" id="sensVisionMetaVal">
+                          <span>Pan 90° · Tilt 85°</span>
+                          <span>Chế độ chờ</span>
+                        </figcaption>
+                      </figure>
+                    </div>
+                    <div id="sensCamResult" class="lumi-sens-cam-result lumi-mono" hidden></div>
+                  </article>
+                </div>
+              </div>
+
+              <!-- Mục 3: Tài nguyên Phần cứng Trạm Biên & Trạng thái 9 Phân hệ -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="system" hidden>
+                <article class="lumi-panel lumi-sens-card">
+                  <div class="lumi-panel-head">
+                    <h3 class="lumi-panel-title">Tài nguyên Phần cứng Trạm Biên</h3>
+                    <span class="lumi-mono lumi-text-muted lumi-nowrap" id="sensHostPlatformVal">--</span>
+                  </div>
+                  <div class="lumi-sys-metrics">
+                    <div class="lumi-sens-sys-row">
+                      <span class="lumi-sys-key">CPU hệ thống</span>
+                      <span class="lumi-sys-val lumi-mono" id="sensHostCpuVal">--%</span>
+                      <span class="lumi-prog-track"><span class="lumi-prog-fill" id="sensHostCpuBar" style="width:0%"></span></span>
+                    </div>
+                    <div class="lumi-sens-sys-row">
+                      <span class="lumi-sys-key">Bộ nhớ RAM</span>
+                      <span class="lumi-sys-val lumi-mono" id="sensHostRamVal">--</span>
+                      <span class="lumi-prog-track"><span class="lumi-prog-fill" id="sensHostRamBar" style="width:0%"></span></span>
+                    </div>
+                    <div class="lumi-sens-sys-row">
+                      <span class="lumi-sys-key">Ổ lưu trữ</span>
+                      <span class="lumi-sys-val lumi-mono" id="sensHostDiskVal">--</span>
+                      <span class="lumi-prog-track"><span class="lumi-prog-fill" id="sensHostDiskBar" style="width:0%"></span></span>
+                    </div>
+                    <div class="lumi-sys-row lumi-sys-row-plain">
+                      <span class="lumi-sys-key">Thời gian hoạt động</span>
+                      <span class="lumi-sys-val lumi-mono" id="sensHostUptimeVal">--</span>
+                    </div>
+                  </div>
+                  <div class="lumi-spark-grid">
+                    <figure class="lumi-spark-item">
+                      <figcaption class="lumi-spark-head"><span>Xu hướng CPU</span></figcaption>
+                      <div id="sensSparkCpu" class="lumi-spark-wrap"></div>
+                    </figure>
+                    <figure class="lumi-spark-item">
+                      <figcaption class="lumi-spark-head"><span>Xu hướng RAM</span></figcaption>
+                      <div id="sensSparkRam" class="lumi-spark-wrap"></div>
+                    </figure>
+                    <figure class="lumi-spark-item">
+                      <figcaption class="lumi-spark-head"><span>Độ trễ AI</span><span id="sensHostLatVal" class="lumi-mono">-- ms</span></figcaption>
+                      <div id="sensSparkLatency" class="lumi-spark-wrap"></div>
+                    </figure>
+                  </div>
+                </article>
+
+                <section class="lumi-panel" aria-labelledby="sensCapHeading">
+                  <div class="lumi-panel-head">
+                    <h3 id="sensCapHeading" class="lumi-panel-title">Trạng thái 9 Phân hệ Phần cứng &amp; Kết nối</h3>
+                    <span class="lumi-mono lumi-text-muted lumi-nowrap" id="sensBridgeInfoVal">Tự động kết nối</span>
+                  </div>
+                  <div id="sensCapabilitiesGrid" class="lumi-sens-cap-grid" role="list" aria-label="Danh sách 9 phân hệ phần cứng"></div>
+                </section>
+              </div>
+
+              <!-- Mục 5: Kho Tri thức & Lịch sử Hoạt động -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="datastore" hidden>
+                <section class="lumi-panel" aria-labelledby="sensDataHeading">
+                  <div class="lumi-panel-head">
+                    <h3 id="sensDataHeading" class="lumi-panel-title">Kho Tri thức &amp; Lịch sử Hoạt động</h3>
+                    <span class="lumi-mono lumi-text-muted lumi-nowrap" id="sensDbModeVal">Ổn định</span>
+                  </div>
+                  <div class="lumi-sens-data-grid-6" id="sensDataStatsGrid"></div>
+                  <div class="lumi-table-wrap" style="margin-top:12px;">
+                    <table class="lumi-data-table">
+                      <caption class="lumi-sr-only">Bảng lịch sử đo lường lượt hội thoại AI và độ trễ xử lý gần nhất</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Ngôn ngữ</th>
+                          <th scope="col">Nguồn xử lý</th>
+                          <th scope="col">Độ trễ</th>
+                          <th scope="col">Nội dung gần nhất</th>
+                        </tr>
+                      </thead>
+                      <tbody id="sensRecentTurnsBody">
+                        <tr><td colspan="4" class="lumi-text-muted">Chưa có lượt đo hội thoại mới trong phiên này.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW E: DEDICATED ACTIVITY LOGS & SESSION HISTORY CENTER (v10.1) -->
+        <section id="activityStage" class="lumi-robotics-stage lumi-admin-only" aria-label="Trung tâm Nhật ký Hoạt động và Lịch sử Phiên" hidden>
+          <div class="lumi-robotics-inner">
+            <div class="lumi-ov-header">
+              <div>
+                <h2 class="lumi-ov-title">Trung tâm Nhật ký Hoạt động &amp; Lịch sử Phiên</h2>
+                <p class="lumi-ov-subtitle">Theo dõi toàn bộ sự kiện thời gian thực (Hội thoại AI, Điều khiển Gazebo 3D, Cảm biến, Hệ thống) và quản lý các phiên đàm thoại đã lưu.</p>
+              </div>
+              <div class="lumi-studio-header-actions">
+                <button type="button" id="actRefreshBtn" class="lumi-btn lumi-btn-sm">Làm mới</button>
+                <button type="button" id="actExportJsonBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Xuất Nhật ký JSON</button>
+              </div>
+            </div>
+
+            <!-- FOCUSED SECTION SWITCHER FOR ACTIVITY CENTER -->
+            <nav class="lumi-section-tabs" role="tablist" aria-label="Mục Nhật ký và Lịch sử" data-subtab-group="activity">
+              <button type="button" class="lumi-section-tab is-active" role="tab" aria-selected="true" data-subtab="events">Nhật ký sự kiện trực tiếp</button>
+              <button type="button" class="lumi-section-tab" role="tab" aria-selected="false" data-subtab="sessions">Phiên đàm thoại đã lưu</button>
+            </nav>
+
+            <div class="lumi-subpane-stack" data-subpane-group="activity">
+              <!-- Mục 1: Chỉ số & Nhật ký sự kiện trực tiếp (Mặc định hiển thị) -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="events">
+                <div class="lumi-kpi-grid">
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Sự kiện hệ thống ghi nhận</div>
+                    <div class="lumi-kpi-value lumi-mono" id="actKpiTotal">0</div>
+                    <div class="lumi-kpi-sub">Cập nhật thời gian thực</div>
+                  </article>
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Tổng lượt hội thoại AI</div>
+                    <div class="lumi-kpi-value lumi-mono" id="actKpiTurns">0</div>
+                    <div class="lumi-kpi-sub" id="actKpiPassRate">Tỷ lệ đạt chuẩn &lt; 1.5s</div>
+                  </article>
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Tốc độ phản hồi trung bình</div>
+                    <div class="lumi-kpi-value lumi-mono" id="actKpiLatency">-- ms</div>
+                    <div class="lumi-kpi-sub">Đo trực tiếp trên máy chủ</div>
+                  </article>
+                  <article class="lumi-kpi-card">
+                    <div class="lumi-kpi-label">Phiên hội thoại lưu cục bộ</div>
+                    <div class="lumi-kpi-value lumi-mono" id="actKpiSessions">0</div>
+                    <div class="lumi-kpi-sub">Có thể mở lại bất cứ lúc nào</div>
+                  </article>
+                </div>
+
+                <div class="lumi-studio-toolbar">
+                  <div class="lumi-segmented" role="group" aria-label="Lọc loại sự kiện">
+                    <button type="button" class="lumi-seg-btn is-active" data-act-cat="">Tất cả</button>
+                    <button type="button" class="lumi-seg-btn" data-act-cat="dialogue">Hội thoại</button>
+                    <button type="button" class="lumi-seg-btn" data-act-cat="robotics">Robotics 3D</button>
+                    <button type="button" class="lumi-seg-btn" data-act-cat="sensors">Cảm biến</button>
+                    <button type="button" class="lumi-seg-btn" data-act-cat="system">Hệ thống</button>
+                  </div>
+                  <input type="search" id="actSearchInput" class="lumi-inline-search" placeholder="Tìm theo nội dung, phân loại hoặc trạng thái..." aria-label="Tìm kiếm nhật ký hoạt động">
+                </div>
+
+                <article class="lumi-panel">
+                  <div class="lumi-panel-head">
+                    <h3 class="lumi-panel-title">Nhật ký sự kiện máy chủ trực tiếp</h3>
+                    <span id="actFilterCountLabel" class="lumi-mono lumi-text-muted">0 mục</span>
+                  </div>
+                  <div class="lumi-table-wrap">
+                    <table class="lumi-data-table">
+                      <thead>
+                        <tr>
+                          <th>Thời gian</th>
+                          <th>Phân loại</th>
+                          <th>Nội dung sự kiện</th>
+                          <th>Trạng thái</th>
+                        </tr>
+                      </thead>
+                      <tbody id="actFullTableBody">
+                        <tr><td colspan="4" class="lumi-text-muted">Đang tải nhật ký hoạt động...</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Mục 2: Phiên đàm thoại đã lưu -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="sessions" hidden>
+                <article class="lumi-panel">
+                  <div class="lumi-panel-head">
+                    <h3 class="lumi-panel-title">Phiên đàm thoại đã lưu</h3>
+                    <button type="button" id="actClearSessionsBtn" class="lumi-mini-btn">Xóa lịch sử</button>
+                  </div>
+                  <div id="actSavedSessionsList" class="lumi-sens-session-list"></div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW F: DEDICATED CAMPUS DIRECTORY & 3D LANDMARKS CENTER (v10.1) -->
+        <section id="directoryStage" class="lumi-robotics-stage lumi-admin-only" aria-label="Danh bạ Khuôn viên HPC và Điểm mốc 3D" hidden>
+          <div class="lumi-robotics-inner">
+            <div class="lumi-ov-header">
+              <div>
+                <h2 class="lumi-ov-title">Danh bạ Khuôn viên HPC &amp; Điểm mốc Dẫn đường 3D</h2>
+                <p class="lumi-ov-subtitle">Tra cứu nhanh vị trí tòa nhà, giờ làm việc phòng ban HPC và ra lệnh dẫn đường trực tiếp tới Robot LUMI trong Gazebo Fortress 3D.</p>
+              </div>
+              <div class="lumi-studio-header-actions">
+                <span id="dirTotalBadge" class="lumi-studio-pill lumi-mono" data-live="true">0 địa điểm</span>
+                <button type="button" id="dirOpenGazeboBtn" class="lumi-btn lumi-btn-sm">Mở Gazebo 3D</button>
+              </div>
+            </div>
+
+            <div class="lumi-studio-toolbar">
+              <div class="lumi-segmented" role="group" aria-label="Lọc nhóm phòng ban">
+                <button type="button" class="lumi-seg-btn is-active" data-dir-cat="all">Tất cả</button>
+                <button type="button" class="lumi-seg-btn" data-dir-cat="admin">Học vụ &amp; Hành chính</button>
+                <button type="button" class="lumi-seg-btn" data-dir-cat="academic">Học tập &amp; Lab AI</button>
+                <button type="button" class="lumi-seg-btn" data-dir-cat="service">Tiện ích sinh viên</button>
+              </div>
+              <input type="search" id="dirPageSearchInput" class="lumi-inline-search" placeholder="Tìm phòng ban, tòa nhà (vd: A2-102, Thư viện, Lab AI)..." aria-label="Tìm phòng ban HPC">
+            </div>
+
+            <div id="dirPageGrid" class="lumi-dir-page-grid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW G: DEDICATED 10-SCENE LIGHT & DARK STUDIO & APPEARANCE SETTINGS (v10.2) -->
+        <section id="scenesStage" class="lumi-robotics-stage lumi-admin-only" aria-labelledby="scenesPageTitle" hidden>
+          <div class="lumi-robotics-inner">
+            <nav class="lumi-breadcrumb" aria-label="Đường dẫn trang">
+              <button type="button" id="sceneBreadHomeBtn" class="lumi-breadcrumb-link">Bảng điều khiển</button>
+              <span class="lumi-breadcrumb-sep" aria-hidden="true">/</span>
+              <span aria-current="page">Studio Phong cảnh &amp; Giao diện</span>
+            </nav>
+
+            <header class="lumi-sens-header lumi-admin-only">
+              <div class="lumi-sens-header-copy">
+                <h2 id="scenesPageTitle" class="lumi-ov-title">Studio 10 Phong cảnh Sáng &amp; Tối</h2>
+                <p class="lumi-ov-subtitle">Lựa chọn 5 phong cảnh Sáng và 5 phong cảnh Tối nghệ thuật (Trung thu ban đêm, Đêm Hội An, Cực quang, Bình minh Hồ Tây, Xuân Hoa Đào...) với độ tương phản rõ nét dễ đọc.</p>
+              </div>
+              <div class="lumi-sens-header-actions" role="toolbar" aria-label="Điều khiển nhanh phong cảnh">
+                <span id="sceneActiveBadge" class="lumi-studio-pill lumi-mono" data-live="true">Nền tối · Đêm Obsidian</span>
+                <span id="sceneSchedulePill" class="lumi-studio-pill lumi-mono" data-live="false">Chọn thủ công</span>
+                <button type="button" id="sceneOpenFullscreenBtn" class="lumi-btn lumi-btn-sm">Xem toàn cảnh</button>
+              </div>
+            </header>
+
+            <!-- FOCUSED SECTION SWITCHER FOR SCENE STUDIO -->
+            <nav class="lumi-section-tabs" role="tablist" aria-label="Mục Studio Phong cảnh" data-subtab-group="scenes">
+              <button type="button" class="lumi-section-tab is-active" role="tab" aria-selected="true" data-subtab="gallery">Thư viện 10 Phong cảnh</button>
+              <button type="button" class="lumi-section-tab" role="tab" aria-selected="false" data-subtab="settings">Thiết lập &amp; Lịch tự động</button>
+            </nav>
+
+            <div class="lumi-subpane-stack" data-subpane-group="scenes">
+              <!-- Mục 1: Thư viện 10 Phong cảnh (Mặc định hiển thị) -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="gallery">
+                <div class="lumi-studio-toolbar">
+                  <div class="lumi-segmented" role="group" aria-label="Lọc phong cảnh theo chế độ sáng tối">
+                    <button type="button" class="lumi-seg-btn is-active" data-scene-filter="all" aria-pressed="true">Tất cả (10)</button>
+                    <button type="button" class="lumi-seg-btn" data-scene-filter="light" aria-pressed="false">Phong cảnh Sáng (5)</button>
+                    <button type="button" class="lumi-seg-btn" data-scene-filter="dark" aria-pressed="false">Phong cảnh Tối (5)</button>
+                  </div>
+                  <span class="lumi-text-muted" style="font-size:12.5px;">Bấm vào bất kỳ phong cảnh nào để áp dụng ngay tức thì không cần tải lại trang.</span>
+                </div>
+
+                <div id="sceneGalleryGrid" class="lumi-scene-gallery-grid lumi-scene-gallery-wide" role="list" aria-label="Thư viện 10 phong cảnh Sáng và Tối"></div>
+              </div>
+
+              <!-- Mục 2: Thiết lập hiển thị & Lịch tự động Sáng / Tối -->
+              <div class="lumi-subpane" role="tabpanel" data-subpane="settings" hidden>
+                <aside class="lumi-scene-settings-panel lumi-scene-settings-focused" aria-label="Cấu hình thiết lập hiển thị phong cảnh">
+                  <div class="lumi-panel-head" style="margin-bottom:0;">
+                    <h3 class="lumi-panel-title">Cấu hình Thiết lập Phong cảnh</h3>
+                  </div>
+
+                  <div class="lumi-scene-setting-block">
+                    <div class="lumi-scene-setting-label">Độ nổi bật phong cảnh nền</div>
+                    <div class="lumi-segmented lumi-scene-seg-full" role="group" aria-label="Độ nổi bật phong cảnh nền">
+                      <button type="button" class="lumi-seg-btn" data-scene-intensity-opt="off" aria-pressed="false">Tắt nền</button>
+                      <button type="button" class="lumi-seg-btn" data-scene-intensity-opt="subtle" aria-pressed="false">Tinh tế</button>
+                      <button type="button" class="lumi-seg-btn is-active" data-scene-intensity-opt="vivid" aria-pressed="true">Rõ nét</button>
+                    </div>
+                  </div>
+
+                  <div class="lumi-scene-setting-block">
+                    <div class="lumi-scene-setting-label">Chất liệu bề mặt thẻ giao diện</div>
+                    <div class="lumi-segmented lumi-scene-seg-2" role="group" aria-label="Chất liệu bề mặt thẻ">
+                      <button type="button" class="lumi-seg-btn" data-surface-style-opt="solid" aria-pressed="false">Đục chuẩn</button>
+                      <button type="button" class="lumi-seg-btn is-active" data-surface-style-opt="glass" aria-pressed="true">Kính mờ</button>
+                    </div>
+                  </div>
+
+                  <div class="lumi-scene-setting-block">
+                    <div class="lumi-scene-setting-label">Hiệu ứng &amp; Hiển thị</div>
+                    <label class="lumi-scene-toggle-row">
+                      <input type="checkbox" id="sceneMotionChk" checked>
+                      <span>
+                        Chuyển động phong cảnh nhẹ
+                        <span class="lumi-scene-toggle-sub">Đèn lồng bay, hoa đào rơi, cực quang uốn lượn, sao lấp lánh</span>
+                      </span>
+                    </label>
+                    <label class="lumi-scene-toggle-row">
+                      <input type="checkbox" id="sceneSyncKioskChk" checked>
+                      <span>
+                        Đồng bộ sang màn hình Kiosk
+                        <span class="lumi-scene-toggle-sub">Tự áp dụng phong cảnh đã lưu cho trạm Kiosk 5 ngôn ngữ</span>
+                      </span>
+                    </label>
+                    <label class="lumi-scene-toggle-row">
+                      <input type="checkbox" id="sceneSunlightChk">
+                      <span>
+                        Chế độ tương phản cao chống chói
+                        <span class="lumi-scene-toggle-sub">Ưu tiên chữ đen nền trắng tuyệt đối khi đặt ngoài trời nắng gắt</span>
+                      </span>
+                    </label>
+                  </div>
+
+                  <div class="lumi-scene-setting-block">
+                    <div class="lumi-scene-setting-label">Cấu hình Dải Ngân Hà WebGL (60fps)</div>
+                    <div class="lumi-galaxy-palette-grid" role="group" aria-label="Bảng màu thiên văn Dải Ngân Hà">
+                      <button type="button" class="lumi-galaxy-palette-btn is-active" data-galaxy-palette="classic" aria-pressed="true">
+                        <span class="lumi-galaxy-swatch" style="background:linear-gradient(135deg,#fde68a,#60a5fa);" aria-hidden="true"></span>
+                        <span>Ngân Hà Cổ Điển</span>
+                      </button>
+                      <button type="button" class="lumi-galaxy-palette-btn" data-galaxy-palette="arctic" aria-pressed="false">
+                        <span class="lumi-galaxy-swatch" style="background:linear-gradient(135deg,#a5f3fc,#2563eb);" aria-hidden="true"></span>
+                        <span>Đêm Bắc Cực</span>
+                      </button>
+                      <button type="button" class="lumi-galaxy-palette-btn" data-galaxy-palette="violet" aria-pressed="false">
+                        <span class="lumi-galaxy-swatch" style="background:linear-gradient(135deg,#f0abfc,#6366f1);" aria-hidden="true"></span>
+                        <span>Tinh Vân Tím</span>
+                      </button>
+                      <button type="button" class="lumi-galaxy-palette-btn" data-galaxy-palette="gold" aria-pressed="false">
+                        <span class="lumi-galaxy-swatch" style="background:linear-gradient(135deg,#fcd34d,#d97706);" aria-hidden="true"></span>
+                        <span>Ánh Vàng Vũ Trụ</span>
+                      </button>
+                    </div>
+                    <div class="lumi-field">
+                      <div class="lumi-galaxy-slider-head">
+                        <label for="sceneGalaxySpeedInput">Tốc độ chuyển động</label>
+                        <span id="sceneGalaxySpeedVal" class="lumi-mono">1.0x</span>
+                      </div>
+                      <input type="range" id="sceneGalaxySpeedInput" min="0.2" max="2.5" step="0.1" value="1.0">
+                    </div>
+                    <div class="lumi-field">
+                      <div class="lumi-galaxy-slider-head">
+                        <label for="sceneGalaxyBrightInput">Độ sáng sao</label>
+                        <span id="sceneGalaxyBrightVal" class="lumi-mono">100%</span>
+                      </div>
+                      <input type="range" id="sceneGalaxyBrightInput" min="0.4" max="1.6" step="0.05" value="1.0">
+                    </div>
+                  </div>
+
+                  <div class="lumi-scene-setting-block">
+                    <div class="lumi-scene-setting-label">Lịch tự động Sáng / Tối theo giờ</div>
+                    <label class="lumi-scene-toggle-row">
+                      <input type="checkbox" id="sceneAutoScheduleChk">
+                      <span>
+                        Tự động đổi phong cảnh Ban ngày và Ban đêm
+                        <span class="lumi-scene-toggle-sub">Tự chuyển sang cảnh Sáng vào buổi sáng và cảnh Tối khi trời tối</span>
+                      </span>
+                    </label>
+
+                    <div id="sceneScheduleFields" class="lumi-scene-schedule-fields is-dimmed">
+                      <div class="lumi-field">
+                        <label for="sceneDaySelect">Phong cảnh Ban ngày mặc định (Sáng)</label>
+                        <select id="sceneDaySelect"></select>
+                      </div>
+                      <div class="lumi-field">
+                        <label for="sceneNightSelect">Phong cảnh Ban đêm mặc định (Tối)</label>
+                        <select id="sceneNightSelect"></select>
+                      </div>
+                      <div class="lumi-scene-hour-row">
+                        <div class="lumi-field">
+                          <label for="sceneDayHourInput">Giờ bật Sáng</label>
+                          <input type="number" id="sceneDayHourInput" min="4" max="11" step="1" value="6">
+                        </div>
+                        <div class="lumi-field">
+                          <label for="sceneNightHourInput">Giờ bật Tối</label>
+                          <input type="number" id="sceneNightHourInput" min="16" max="22" step="1" value="18">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="lumi-scene-settings-actions">
+                    <button type="button" id="sceneSaveServerBtn" class="lumi-btn lumi-btn-sm">Lưu cấu hình lên máy chủ</button>
+                    <div class="lumi-scene-settings-actions-row">
+                      <button type="button" id="sceneResetDefaultsBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Khôi phục mặc định</button>
+                      <a href="/kiosk.html" target="_blank" rel="noopener" class="lumi-btn lumi-btn-sm lumi-btn-ghost" style="text-align:center;">Mở thử Kiosk</a>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW B: FOCUSED AI DIALOGUE & VOICE CONSOLE -->
+        <div id="activeThreadBar" class="lumi-thread-bar lumi-admin-only" hidden>
+          <span class="lumi-thread-tag">Hội thoại trực tiếp</span>
+          <span id="activeThreadTitle" class="lumi-thread-title"></span>
+          <button type="button" id="backToOverviewBtn" class="lumi-mini-btn">Về tổng quan</button>
+        </div>
+
+        <section class="lumi-stage" id="dialogueStage" aria-label="Hội thoại AI đa ngôn ngữ" hidden>
+          <div class="lumi-stream-wrap is-welcome" id="streamWrap">
+            <!-- Contextual Mode Bar (Shown ONLY in Translate / Roleplay / Pronounce modes) -->
+            <div id="modeContextBar" class="lumi-mode-bar" hidden></div>
+
+            <!-- CLEAN TYPOGRAPHIC WELCOME STAGE (ZERO GRAPHICS / ZERO CARTOON VISOR) -->
+            <section class="lumi-welcome-hero" id="welcomeHero" aria-label="Trạng thái sẵn sàng Robot LUMI">
+              <div class="lumi-hero-card">
+                <div class="lumi-hero-meta">
+                  <span>Trợ lý hội thoại AI đa ngôn ngữ</span>
+                  <span id="heroTelemetryTag" class="lumi-mono">5 ngôn ngữ · Trực tuyến</span>
+                </div>
+                <h2 class="lumi-welcome-title" id="heroTitle">Robot LUMI sẵn sàng tiếp nhận yêu cầu.</h2>
+                <p class="lumi-welcome-subtitle" id="heroSubtitle">
+                  Hỏi đáp tin tức thời gian thực, mở nhạc MP3, điều khiển mô phỏng 3D, luyện phát âm hoặc tra cứu thông tin ngay bên dưới.
+                </p>
+              </div>
+
+              <!-- 2x2 Clean Text Starter Grid -->
+              <div class="lumi-bento-starters" id="quickChips" aria-label="Tác vụ gợi ý nhanh"></div>
+            </section>
+
+            <!-- Precision Conversation Transcript -->
+            <section id="chatStream" class="lumi-chat-stream" role="log" aria-live="polite" aria-label="Nội dung hội thoại"></section>
+          </div>
+        </section>
+        </main>
+
+        <!-- Live Interim Speech Bar (Visible across Overview, Gazebo 3D & Dialogue views) -->
+        <div id="interimBar" class="lumi-interim-bar" role="status" aria-live="polite" hidden></div>
+
+        <!-- Hidden compatibility hooks for sidebar recent history & camera preview -->
+        <div hidden aria-hidden="true">
+          <div id="sidebarHistoryList"></div>
+          <img id="sidebarCamImg" alt="">
+          <div id="sidebarVisorPanel">
+            <span id="sidebarExprVal"></span>
+            <span id="sidebarModeVal"></span>
+          </div>
+          <button type="button" id="sidebarNewChatBtn">Phiên mới</button>
+        </div>
+
+        <!-- Smart Auto-Scroll Pill -->
+        <button type="button" id="newReplyPill" class="lumi-new-reply-pill" hidden>
+          Có phản hồi mới - Cuộn xuống
+        </button>
+
+        <!-- Minimal Inline MP3 Audio Bar (Hidden until music plays — Zero Video UI) -->
+        <div id="mp3PlayerBar" class="lumi-mp3-bar" role="region" aria-label="Thanh phát nhạc MP3" hidden>
+          <div class="lumi-mp3-meta">
+            <span id="mp3TrackState" class="lumi-mp3-badge" data-state="loading">MP3</span>
+            <span id="mp3TrackTitle" class="lumi-mp3-title">Đang tải luồng âm thanh...</span>
+          </div>
+          <audio id="lumiMp3Audio" class="lumi-mp3-audio" controls preload="auto"></audio>
+          <div class="lumi-mp3-actions">
+            <button type="button" id="mp3NextBtn" class="lumi-mini-btn" title="Chuyển sang bài tiếp theo">Đổi bài</button>
+            <button type="button" id="mp3CloseBtn" class="lumi-mini-btn" title="Tắt nhạc và ẩn thanh MP3">Tắt</button>
+          </div>
+        </div>
+
+        <!-- ZONE 3: CLEAN EXECUTIVE COMMAND & DIALOGUE BAR -->
+        <footer class="lumi-composer-zone" id="composerZone" role="contentinfo">
+          <div class="lumi-audio-meter-track" aria-hidden="true">
+            <div id="audioMeterFill" class="lumi-audio-meter-fill" data-active="false"></div>
+          </div>
+
+          <!-- Collapsible Live Media Dock (HIDDEN until image attached or real camera running) -->
+          <div id="liveMediaDock" class="lumi-media-dock" hidden>
+            <div class="lumi-media-preview-wrap">
+              <video id="cameraVideo" class="lumi-media-video" autoplay playsinline muted hidden></video>
+              <img id="attachedImageThumb" class="lumi-media-thumb" alt="Ảnh đính kèm hỏi đáp" hidden>
+              <div>
+                <div id="mediaDockLabel" style="font-size:13px;font-weight:600;">Phương tiện đang mở</div>
+                <div id="mediaDockSub" style="font-size:12px;color:var(--text-muted);">Chụp khung hình thật để hỏi Lumi</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" id="captureFrameBtn" class="lumi-btn lumi-btn-sm" hidden>Chụp khung hình</button>
+              <button type="button" id="clearMediaBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Đóng</button>
+            </div>
+          </div>
+
+          <form id="composerForm" class="lumi-composer-card" autocomplete="off">
+            <input type="file" id="imageFileInput" accept="image/*" hidden>
+
+            <div class="lumi-composer-input-row">
+              <textarea
+                id="chatInput"
+                class="lumi-input-field"
+                rows="1"
+                placeholder="Nhập câu hỏi, yêu cầu mở nhạc hoặc lệnh điều khiển Robot LUMI..."
+                aria-label="Nhập câu hỏi hoặc lệnh"
+              ></textarea>
+            </div>
+
+            <div class="lumi-composer-toolbar">
+              <div class="lumi-composer-tools-left">
+                <button
+                  type="button"
+                  id="composerPlusBtn"
+                  class="lumi-btn-flat lumi-admin-only"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-label="Đính kèm và công cụ"
+                >
+                  Đính kèm và công cụ
+                </button>
+
+                <button
+                  type="button"
+                  id="composerMicToggleBtn"
+                  class="lumi-btn-flat lumi-mic-toggle-btn lumi-admin-only"
+                  data-mic-live="false"
+                  aria-pressed="false"
+                  title="Bật hoặc tắt Micro nhận giọng nói"
+                >
+                  <span id="composerMicIcon" class="lumi-nav-ico" data-lumi-icon="mic" data-icon-size="14"></span>
+                  <span id="composerMicLabel">Bật Micro</span>
+                </button>
+
+                <button type="button" id="newSessionBtn" class="lumi-btn-flat" data-i18n="btn_new_session">Phiên mới</button>
+              </div>
+
+              <div class="lumi-composer-tools-right">
+                <!-- SINGLE PRIMARY CTA IN VIEWPORT -->
+                <button type="submit" id="primaryCtaBtn" class="lumi-btn lumi-btn-primary">
+                  Bắt đầu nghe
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="lumi-composer-status">
+            <span id="runtimeMetaText">Nhấn Enter để gửi, giữ Shift và Enter để xuống dòng</span>
+            <span id="sessionMetaText" class="lumi-mono">Sẵn sàng</span>
+          </div>
+        </footer>
+      </div>
+
+      <!-- Click-away Backdrop for Slide-Over Bay on Tablet/Kiosk -->
+      <div id="drawerBackdrop" class="lumi-drawer-backdrop" hidden></div>
+
+      <!-- RIGHT SLIDE-OVER / SPLIT CONTEXTUAL PANEL (HIDDEN BY DEFAULT) -->
+      <aside id="contextualDrawer" class="lumi-drawer" data-open="false" aria-label="Bảng thông tin mở rộng" hidden>
+        <div class="lumi-drawer-head">
+          <div class="lumi-drawer-head-left">
+            <span class="lumi-drawer-badge" id="drawerBadge">Thông tin</span>
+            <h2 id="drawerTitle" class="lumi-drawer-title">Danh bạ phòng ban</h2>
+          </div>
+          <button type="button" id="closeDrawerBtn" class="lumi-btn-flat">Đóng</button>
+        </div>
+        <div id="drawerBody" class="lumi-drawer-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- TOOLS & ATTACH POPOVER -->
+  <div id="composerPlusPopover" class="lumi-popover" role="menu" aria-label="Đính kèm và công cụ" hidden>
+    <div class="lumi-popover-eyebrow">Đính kèm phương tiện</div>
+    <button type="button" id="attachBtn" class="lumi-popover-item" role="menuitem">
+      <span data-i18n="btn_attach">Đính kèm hình ảnh</span>
+    </button>
+    <button type="button" id="cameraToggleBtn" class="lumi-popover-item" role="menuitem" hidden>
+      <span>Mở camera trực tiếp</span>
+    </button>
+  </div>
+
+  <!-- QUICK 10-SCENE ATMOSPHERE SWITCHER POPOVER -->
+  <div id="sceneQuickPopover" class="lumi-popover lumi-scene-popover" role="menu" aria-label="Chọn nhanh 10 phong cảnh Sáng và Tối" hidden>
+    <div id="sceneQuickList"></div>
+    <div class="lumi-scene-pop-footer">
+      <button type="button" id="openSceneStudioFromPopBtn" class="lumi-popover-item">
+        <span>Thiết lập 10 phong cảnh chi tiết</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- COMPACT LANGUAGE MENU POPOVER -->
+  <div id="langMenuPopover" class="lumi-popover" role="listbox" aria-label="Ngôn ngữ hội thoại" hidden>
+    <div class="lumi-popover-eyebrow">Chọn ngôn ngữ</div>
+    <button type="button" class="lumi-popover-item is-active" role="option" aria-selected="true" data-lang-opt="vi">
+      <span>Tiếng Việt</span>
+    </button>
+    <button type="button" class="lumi-popover-item" role="option" aria-selected="false" data-lang-opt="en">
+      <span>English</span>
+    </button>
+    <button type="button" class="lumi-popover-item" role="option" aria-selected="false" data-lang-opt="zh">
+      <span>Tiếng Trung</span>
+    </button>
+    <button type="button" class="lumi-popover-item" role="option" aria-selected="false" data-lang-opt="ko">
+      <span>Tiếng Hàn</span>
+    </button>
+    <button type="button" class="lumi-popover-item" role="option" aria-selected="false" data-lang-opt="ja">
+      <span>Tiếng Nhật</span>
+    </button>
+  </div>
+
+  <!-- KIOSK MODE SWITCHER POPOVER -->
+  <div id="modeMenuPopover" class="lumi-popover" role="listbox" aria-label="Chế độ tương tác" hidden>
+    <div class="lumi-popover-eyebrow">Chọn chế độ</div>
+    <button type="button" class="lumi-popover-item is-active" role="option" aria-selected="true" data-mode-opt="qa">
+      <span>Hỏi đáp và điều khiển 3D</span>
+    </button>
+    <button type="button" class="lumi-popover-item" role="option" aria-selected="false" data-mode-opt="pronounce">
+      <span>Luyện phát âm</span>
+    </button>
+    <button type="button" class="lumi-popover-item" role="option" aria-selected="false" data-mode-opt="roleplay">
+      <span>Nhập vai giao tiếp</span>
+    </button>
+    <button type="button" class="lumi-popover-item" role="option" aria-selected="false" data-mode-opt="translate">
+      <span>Phiên dịch 5 ngôn ngữ</span>
+    </button>
+  </div>
+
+  <!-- ADMIN & API KEY STUDIO MODAL (HIDDEN BY DEFAULT) -->
+  <div id="adminModalBackdrop" class="lumi-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" hidden>
+    <div class="lumi-modal">
+      <div class="lumi-modal-header">
+        <div class="lumi-modal-title-wrap">
+          <h2 id="adminModalTitle" class="lumi-modal-title">Quản trị hệ thống, Model AI và Giọng nói</h2>
+        </div>
+        <div class="lumi-modal-header-actions">
+          <span id="adminTokenControls" class="lumi-token-controls">
+            <span id="adminAuthBadge" class="lumi-tag lumi-tag-warn">Chưa xác thực</span>
+            <input type="password" id="adminTokenInput" placeholder="Nhập mã xác thực quản trị" class="lumi-inline-input" autocomplete="off">
+            <button type="button" id="toggleAdminTokenBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Hiện</button>
+            <button type="button" id="verifyTokenBtn" class="lumi-btn lumi-btn-sm">Xác thực</button>
+            <button type="button" id="logoutAdminTokenBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost" hidden>Đăng xuất</button>
+          </span>
+          <button type="button" id="closeAdminModalBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Đóng</button>
+        </div>
+      </div>
+
+      <div class="lumi-modal-body">
+        <nav class="lumi-modal-rail" aria-label="Danh mục quản trị">
+          <button type="button" class="lumi-rail-item is-active" data-admin-tab="tuning">Tinh chỉnh vận hành</button>
+          <button type="button" class="lumi-rail-item" data-admin-tab="audio">Giọng đọc &amp; Micro</button>
+          <button type="button" class="lumi-rail-item" data-admin-tab="providers">Model AI và Khóa kết nối</button>
+          <button type="button" class="lumi-rail-item" data-admin-tab="training">Huấn luyện và Duyệt lỗi</button>
+          <button type="button" class="lumi-rail-item" data-admin-tab="configs">Tệp cấu hình</button>
+          <button type="button" class="lumi-rail-item" data-admin-tab="diagnostics">Chẩn đoán hệ thống</button>
+        </nav>
+
+        <section id="adminModalContent" class="lumi-modal-content" aria-live="polite"></section>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE MODAL (Ctrl+K / Cmd+K - HIDDEN BY DEFAULT) -->
+  <div id="cmdPaletteBackdrop" class="lumi-modal-backdrop lumi-cmd-backdrop" role="dialog" aria-modal="true" aria-label="Bảng lệnh nhanh Robot LUMI" hidden>
+    <div class="lumi-cmd-modal">
+      <div class="lumi-cmd-head">
+        <span class="lumi-nav-ico" data-lumi-icon="search" data-icon-size="16"></span>
+        <input type="text" id="cmdPaletteInput" class="lumi-cmd-input" placeholder="Tìm nhanh màn hình, chế độ 3D, ngôn ngữ, cài đặt AI..." autocomplete="off">
+        <button type="button" id="closeCmdPaletteBtn" class="lumi-mini-btn">ESC</button>
+      </div>
+      <div id="cmdPaletteList" class="lumi-cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN 100% SCENIC ARTWORK GALLERY OVERLAY (HIDDEN BY DEFAULT) -->
+  <div id="sceneFullscreenOverlay" class="lumi-scene-fs-overlay" role="dialog" aria-modal="true" aria-label="Xem toàn cảnh phong cảnh 100%" hidden>
+    <div id="sceneFsArtwork" class="lumi-scene-fs-artwork"></div>
+    <div class="lumi-scene-fs-dock">
+      <div class="lumi-scene-fs-info">
+        <div class="lumi-scene-fs-title-row">
+          <span id="sceneFsIndex" class="lumi-studio-pill lumi-mono">1 / 10</span>
+          <strong id="sceneFsTitle" class="lumi-scene-fs-title">Trung thu Ban đêm</strong>
+        </div>
+        <div id="sceneFsSubtitle" class="lumi-scene-fs-sub"></div>
+      </div>
+      <div class="lumi-scene-fs-actions">
+        <button type="button" id="sceneFsPrevBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Trước</button>
+        <button type="button" id="sceneFsNextBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Sau</button>
+        <button type="button" id="sceneFsApplyBtn" class="lumi-btn lumi-btn-sm">Áp dụng phong cảnh này</button>
+        <button type="button" id="sceneFsCloseBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Đóng (ESC)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div id="toastStack" class="lumi-toast-stack" aria-live="polite"></div>
+
+  <script src="/assets/js/lumi-icons.js"></script>
+  <script src="/assets/js/lumi-charts.js"></script>
+  <script src="/assets/js/lumi-sse.js"></script>
+  <script src="/assets/js/lumi-ui-store.js"></script>
+  <script src="/assets/js/lumi-autonomous.js"></script>
+  <script src="/assets/js/lumi-robotics-studio.js"></script>
+  <script src="/assets/js/lumi-sensors-hub.js"></script>
+  <script src="/assets/js/lumi-galaxy-webgl.js"></script>
+  <script src="/assets/js/lumi-scenes.js"></script>
+  <script src="/assets/js/lumi-app.js"></script>
+</body>
+</html>

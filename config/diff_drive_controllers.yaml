@@ -1,0 +1,99 @@
+# ==============================================================================
+# CẤU HÌNH BỘ ĐIỀU KHIỂN THỜI GIAN THỰC (ROS 2 CONTROL ROLLING STANDARD)
+# Tương thích: ROS 2 Rolling / Humble
+# Phần cứng: Robot Lumi (Xe 2 bánh vi sai + Cụm xoay Pan/Tilt + GPIO Sensors)
+# ==============================================================================
+
+controller_manager:
+  ros__parameters:
+    update_rate: 50  # 50 Hz cho chu trình điều khiển thời gian thực
+
+    # 1. Broadcaster đọc trạng thái tất cả các khớp xuất topic /joint_states
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    # 2. Bộ điều khiển xe 2 bánh vi sai chuẩn của ros2_controllers
+    diff_drive_base_controller:
+      type: diff_drive_controller/DiffDriveController
+
+    # 3. Bộ điều khiển vị trí góc quay cổ & đầu (Pan/Tilt)
+    head_position_controller:
+      type: position_controllers/JointGroupPositionController
+
+    # 4. Broadcaster giám sát tín hiệu GPIO cảm biến an toàn và pin
+    gpio_broadcaster:
+      type: gpio_controllers/GpioBroadcaster
+
+    # 5. Broadcaster xuất dữ liệu cảm biến quán tính IMU lên topic /imu/data
+    imu_sensor_broadcaster:
+      type: imu_sensor_broadcaster/IMUSensorBroadcaster
+
+diff_drive_base_controller:
+  ros__parameters:
+    left_wheel_names: ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+
+    # Kích thước cơ khí chính xác từ thiết kế Robot Lumi
+    wheel_separation: 0.280   # Khoảng cách giữa 2 tâm bánh xe (280 mm)
+    wheel_radius: 0.0425      # Bán kính bánh xe (phi 85 mm -> r = 42.5 mm)
+
+    wheel_separation_multiplier: 1.0
+    left_wheel_radius_multiplier: 1.0
+    right_wheel_radius_multiplier: 1.0
+
+    publish_rate: 50.0
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    pose_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.03]
+    twist_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.03]
+
+    open_loop: false
+    enable_odom_tf: false    # Tắt TF trực tiếp vì ekf_filter_node (ekf.yaml) chịu trách nhiệm phát odom -> base_footprint
+
+    cmd_vel_timeout: 0.5     # Tự động phanh xe khi mất tín hiệu điều khiển > 500ms
+    use_stamped_vel: false    # Nhận Twist thông thường từ Web UI và Nav2
+    velocity_rolling_window_size: 10  # Bộ lọc cửa sổ trượt giảm nhiễu đo lường
+
+    # Giới hạn động học vận tốc và gia tốc cho chuyển động thẳng (Linear X)
+    linear:
+      x:
+        has_velocity_limits: true
+        max_velocity: 0.35        # m/s (Tốc độ an toàn tối đa cho robot khuôn viên)
+        min_velocity: -0.20       # m/s (Tốc độ lùi)
+        has_acceleration_limits: true
+        max_acceleration: 0.8     # m/s^2 (Gia tốc mượt mà, chống rung lắc cảm biến)
+        min_acceleration: -1.5    # m/s^2 (Phanh dừng nhanh khi khẩn cấp)
+        has_jerk_limits: true
+        max_jerk: 2.5             # m/s^3
+
+    # Giới hạn động học góc quay (Angular Z)
+    angular:
+      z:
+        has_velocity_limits: true
+        max_velocity: 1.5         # rad/s (~86 độ/s)
+        min_velocity: -1.5
+        has_acceleration_limits: true
+        max_acceleration: 3.0     # rad/s^2
+        min_acceleration: -3.0
+        has_jerk_limits: true
+        max_jerk: 6.0             # rad/s^3
+
+head_position_controller:
+  ros__parameters:
+    joints:
+      - head_pan_joint
+      - head_tilt_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+
+gpio_broadcaster:
+  ros__parameters:
+    gpios:
+      - lumi_sensors
+
+imu_sensor_broadcaster:
+  ros__parameters:
+    sensor_name: "lumi_imu"
+    frame_id: "imu_link"

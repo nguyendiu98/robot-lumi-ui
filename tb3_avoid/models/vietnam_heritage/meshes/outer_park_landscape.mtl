@@ -1,0 +1,90 @@
+newmtl park_grass
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/park_lawn_grass.png
+
+newmtl stone
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/thanh_hoa_stone.png
+
+newmtl bat_trang
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/bat_trang_tiles.png
+
+newmtl water
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.450 0.500 0.500
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/jade_water.png
+
+newmtl vermilion
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/vermilion_wood.png
+
+newmtl gold
+Ka 0.874 0.718 0.221
+Kd 0.950 0.780 0.240
+Ks 0.150 0.150 0.150
+Ke 0.140 0.100 0.010
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl terrace
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/rice_terrace.png
+
+newmtl lotus_pink
+Ka 0.920 0.423 0.662
+Kd 1.000 0.460 0.720
+Ks 0.150 0.150 0.150
+Ke 0.240 0.080 0.160
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl leaf
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/foliage_leaf.png
+
+newmtl blossom
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/blossom_canopy.png
+

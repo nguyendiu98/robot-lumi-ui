@@ -1,0 +1,70 @@
+newmtl bark
+Ka 0.368 0.258 0.166
+Kd 0.400 0.280 0.180
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl leaf
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/foliage_leaf.png
+
+newmtl willow_leaf
+Ka 0.515 0.810 0.405
+Kd 0.560 0.880 0.440
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/foliage_leaf.png
+
+newmtl blossom
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/blossom_canopy.png
+
+newmtl stone
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/thanh_hoa_stone.png
+
+newmtl glow
+Ka 0.920 0.810 0.331
+Kd 1.000 0.880 0.360
+Ks 0.150 0.150 0.150
+Ke 0.950 0.720 0.180
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl roof_red
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/roof_ngoi_do.png
+
+newmtl roof_trim
+Ka 0.442 0.138 0.092
+Kd 0.480 0.150 0.100
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+

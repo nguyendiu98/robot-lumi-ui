@@ -1,0 +1,79 @@
+newmtl stone
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/thanh_hoa_stone.png
+
+newmtl water
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.450 0.500 0.500
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/jade_water.png
+
+newmtl vermilion
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/vermilion_wood.png
+
+newmtl dark_wood
+Ka 0.331 0.184 0.110
+Kd 0.360 0.200 0.120
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl roof_red
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/roof_ngoi_do.png
+
+newmtl roof_trim
+Ka 0.442 0.129 0.092
+Kd 0.480 0.140 0.100
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl gold
+Ka 0.902 0.736 0.202
+Kd 0.980 0.800 0.220
+Ks 0.150 0.150 0.150
+Ke 0.240 0.160 0.020
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl lotus_pink
+Ka 0.920 0.442 0.662
+Kd 1.000 0.480 0.720
+Ks 0.150 0.150 0.150
+Ke 0.250 0.080 0.160
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl leaf
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/foliage_leaf.png
+

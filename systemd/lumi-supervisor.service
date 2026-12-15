@@ -1,0 +1,20 @@
+[Unit]
+Description=Robot Lumi Autonomous OS Zero-Touch Supervisor (v10.0)
+After=network-online.target sound.target graphical-session.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/robot-lumi-ui
+Environment=PYTHONUNBUFFERED=1
+Environment=LUMI_AUDIO_OWNER=WEB_BROWSER
+Environment=LUMI_SERVER_HOST=127.0.0.1
+Environment=LUMI_SERVER_PORT=8085
+ExecStart=/usr/bin/python3 /opt/robot-lumi-ui/main.py --autonomous
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

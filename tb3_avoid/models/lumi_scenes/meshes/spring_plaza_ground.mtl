@@ -1,0 +1,34 @@
+newmtl tile
+Ka 0.900 0.900 0.900
+Kd 1.000 1.000 1.000
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/spring_terracotta.png
+
+newmtl crimson
+Ka 0.684 0.108 0.180
+Kd 0.760 0.120 0.200
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl gold
+Ka 0.882 0.702 0.180
+Kd 0.980 0.780 0.200
+Ks 0.140 0.140 0.140
+Ke 0.180 0.120 0.020
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl lawn
+Ka 0.414 0.594 0.378
+Kd 0.460 0.660 0.420
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+

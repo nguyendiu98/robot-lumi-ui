@@ -1,0 +1,22 @@
+{
+  "startup_listen_mode": "AUTO_FREE",
+  "wake_words": "lumi, ban lumi, hey lumi, lumi oi",
+  "followup_window_sec": 25,
+  "mic_rms_threshold_db": -38,
+  "music_guard_enabled": true,
+  "require_wake_word_during_music": true,
+  "mic_auto_gain_control": false,
+  "utterance_debounce_ms": 650,
+  "echo_cooldown_ms": 450,
+  "echo_similarity_pct": 70,
+  "filler_audio_delay_ms": 1800,
+  "tts_speaking_rate": 1.0,
+  "tts_volume_pct": 95,
+  "privacy_reset_sec": 180,
+  "kb_match_threshold": 0.85,
+  "history_context_turns": 8,
+  "ai_persona_style": "adaptive",
+  "daily_cloud_llm_limit": 500,
+  "nav_max_linear_vel": 0.22,
+  "obstacle_stop_dist_m": 0.45
+}

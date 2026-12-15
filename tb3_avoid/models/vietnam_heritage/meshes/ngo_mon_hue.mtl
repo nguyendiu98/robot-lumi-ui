@@ -1,0 +1,45 @@
+newmtl stone
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/thanh_hoa_stone.png
+
+newmtl vermilion
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/vermilion_wood.png
+
+newmtl roof_gold
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.350 0.300 0.100
+Ke 0.140 0.100 0.010
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/roof_hoang_luu_ly.png
+
+newmtl gold_trim
+Ka 0.865 0.681 0.129
+Kd 0.940 0.740 0.140
+Ks 0.150 0.150 0.150
+Ke 0.180 0.120 0.010
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl dark_arch
+Ka 0.184 0.147 0.129
+Kd 0.200 0.160 0.140
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+

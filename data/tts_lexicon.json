@@ -1,0 +1,56 @@
+{
+  "vi": {
+    "HPC": "Trường Cao đẳng Công nghệ Bách khoa Hà Nội",
+    "CNTT": "Công nghệ Thông tin",
+    "P.QLĐT": "Phòng Quản lý Đào tạo",
+    "QLĐT": "Quản lý Đào tạo",
+    "CTSV": "Công tác Sinh viên",
+    "P.CTSV": "Phòng Công tác Sinh viên",
+    "KTX": "ký túc xá",
+    "CS1": "cơ sở một",
+    "CS2": "cơ sở hai",
+    "BGH": "Ban Giám hiệu",
+    "GDQP": "Giáo dục Quốc phòng",
+    "TOEIC": "Tô ích",
+    "IELTS": "Ai eo",
+    "ROS 2": "Rốt hai",
+    "Wi-Fi": "Quai phai",
+    "AI": "trí tuệ nhân tạo A I",
+    "TTS": "tổng hợp giọng nói",
+    "STT": "nhận dạng giọng nói",
+    "E-Stop": "dừng khẩn cấp",
+    "LiDAR": "ra đa la de",
+    "Gazebo": "Ga dê bô",
+    "Foxglove": "Phốc gờ lốp",
+    "RViz2": "Rờ vít hai",
+    "3D": "ba đê",
+    "HUD": "màn hình hiển thị",
+    "API": "A P I",
+    "LLM": "mô hình ngôn ngữ lớn",
+    "BMS": "quản lý pin",
+    "m/s": "mét trên giây"
+  },
+  "en": {
+    "HPC": "Hanoi Polytechnic College of Technology",
+    "CNTT": "Information Technology",
+    "KTX": "Student Dormitory",
+    "CTSV": "Student Affairs Office",
+    "ROS 2": "ROS two",
+    "E-Stop": "emergency stop"
+  },
+  "zh": {
+    "HPC": "河内百科技术大专学院",
+    "KTX": "学生宿舍",
+    "AI": "人工智能"
+  },
+  "ko": {
+    "HPC": "하노이 백과기술전문대학",
+    "KTX": "학생 기숙사",
+    "AI": "인공지능"
+  },
+  "ja": {
+    "HPC": "ハノイ百科技術短期大学",
+    "KTX": "学生寮",
+    "AI": "人工知能"
+  }
+}

@@ -1,0 +1,49 @@
+# Cấu hình chuẩn tham số các node của Robot Lumi (tài liệu 03 & 06)
+heartbeat_node:
+  ros__parameters:
+    period_s: 1.0
+    label: core
+
+state_manager_node:
+  ros__parameters:
+    thinking_timeout_s: 20.0
+    listening_timeout_s: 20.0
+    error_hold_s: 6.0
+    speaking_timeout_s: 65.0
+
+audio_capture_node:
+  ros__parameters:
+    sample_rate: 16000
+    frame_ms: 30
+    vad_mode: 2
+    max_audio_files: 50        # Giới hạn số file WAV đầu vào lưu trong bộ nhớ đệm
+    max_audio_age_s: 1800.0    # Giới hạn thời gian lưu tối đa (giây) tránh đầy bộ nhớ đệm /dev/shm
+
+stt_node:
+  ros__parameters:
+    stt_provider: cloud        # 'cloud' (Groq/OpenAI Whisper API) hoặc 'whisper' (cục bộ)
+
+dialogue_node:
+  ros__parameters:
+    llm_provider: cloud         # 'cloud' kết nối trực tiếp 9Router LLM Proxy đang chạy trên máy
+    history_turns: 4
+    session_idle_s: 60.0
+
+tts_node:
+  ros__parameters:
+    tts_provider: cloud        # 'cloud' (Google Cloud/OpenAI TTS) hoặc 'edge'
+    max_audio_files: 50        # Giới hạn số file WAV đầu ra lưu trong bộ nhớ đệm
+    max_audio_age_s: 1800.0    # Giới hạn thời gian lưu tối đa (giây) tránh đầy bộ nhớ đệm /dev/shm
+
+player_node:
+  ros__parameters:
+    device: default            # Tên thiết bị âm thanh hoặc plughw:<card>,<device>
+    timeout_s: 60.0
+
+mqtt_bridge_node:
+  ros__parameters:
+    robot_id: lumi-01
+    mqtt_host: localhost
+    mqtt_port: 1883
+    mqtt_user: lumi-01
+    mqtt_password: ""          # Đặt qua biến môi trường MQTT_PASSWORD trong robot/.env

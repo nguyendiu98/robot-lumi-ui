@@ -1,0 +1,84 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Caches and Environments
+.pytest_cache/
+.coverage
+htmlcov/
+.venv
+venv/
+ENV/
+env/
+
+# Environment & Secret Credentials (TUYET DOI KHONG COMMIT LEN GIT)
+.env
+.env.*
+*.env
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Mosquitto & secret passwd files
+infra/mosquitto/passwd
+server/mosquitto/passwd
+**/passwd
+!**/passwd.example
+
+# Node & Build artifacts
+node_modules/
+.next/
+out/
+build/
+dist/
+*.egg-info/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ROS 2 Build Artefacts
+install/
+log/
+
+# Logs
+logs/*
+!logs/.gitkeep
+*.log
+launcher.log
+
+# Runtime Data & Databases
+data/tts_cache/
+data/cache/
+data/runtime/
+data/backups/
+data/kiosk_browser_profile/
+data/qdrant_db/
+data/.cam_*
+data/.sim3d_*
+data/sim3d_cmd_inbox.jsonl
+data/sim3d_front_cam.jpg
+data/sim3d_state.json
+data/*.db*
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3-journal
+
+# IDE & OS Generated
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary & Archives
+*.tmp
+*.bak
+*.zip
+*.tar.gz
+*.rar

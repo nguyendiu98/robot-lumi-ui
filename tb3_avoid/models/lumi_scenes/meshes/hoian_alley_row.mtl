@@ -1,0 +1,89 @@
+newmtl ochre
+Ka 0.828 0.666 0.252
+Kd 0.920 0.740 0.280
+Ks 0.140 0.140 0.140
+Ke 0.140 0.100 0.020
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl teal_shutter
+Ka 0.900 0.900 0.900
+Kd 1.000 1.000 1.000
+Ks 0.140 0.140 0.140
+Ke 0.050 0.160 0.170
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/hoian_teal_shutter.png
+
+newmtl bougain
+Ka 0.900 0.900 0.900
+Kd 1.000 1.000 1.000
+Ks 0.140 0.140 0.140
+Ke 0.240 0.040 0.120
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/hoian_bougainvillea.png
+
+newmtl wood
+Ka 0.270 0.162 0.108
+Kd 0.300 0.180 0.120
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl win_amber
+Ka 0.900 0.756 0.378
+Kd 1.000 0.840 0.420
+Ks 0.140 0.140 0.140
+Ke 0.880 0.660 0.220
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl roof_slate
+Ka 0.216 0.234 0.306
+Kd 0.240 0.260 0.340
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl roof_trim
+Ka 0.144 0.162 0.216
+Kd 0.160 0.180 0.240
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl lan_teal
+Ka 0.144 0.792 0.774
+Kd 0.160 0.880 0.860
+Ks 0.140 0.140 0.140
+Ke 0.140 0.840 0.820
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl lan_rose
+Ka 0.900 0.306 0.576
+Kd 1.000 0.340 0.640
+Ks 0.140 0.140 0.140
+Ke 0.940 0.260 0.560
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl lan_gold
+Ka 0.900 0.756 0.198
+Kd 1.000 0.840 0.220
+Ks 0.140 0.140 0.140
+Ke 0.960 0.760 0.160
+Ns 28.0
+d 1.0
+illum 2
+

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-contrast="standard">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Robot LUMI OS v10.0 / HPC - Trạm Kiosk Tự Phục Vụ 5 Ngôn Ngữ</title>
+  <meta name="description" content="Trạm Kiosk tự phục vụ Robot LUMI OS v10.0 tại Trường Cao đẳng Công nghệ Bách khoa Hà Nội (HPC): hỏi đáp AI 5 ngôn ngữ, dẫn đường khuôn viên và bảo vệ riêng tư tự động.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#090A0C">
+  <link rel="canonical" href="https://lumi-robot.vn/kiosk.html">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="Robot LUMI OS v10.0">
+  <meta property="og:title" content="Robot LUMI OS v10.0 - Trạm Kiosk Tự Phục Vụ 5 Ngôn Ngữ HPC">
+  <meta property="og:description" content="Trạm Kiosk màn hình cảm ứng Robot LUMI hỗ trợ sinh viên và khách thăm 5 ngôn ngữ (Việt, Anh, Trung, Hàn, Nhật).">
+  <meta property="og:url" content="https://lumi-robot.vn/kiosk.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Robot LUMI OS v10.0 - Trạm Kiosk Tự Phục Vụ 5 Ngôn Ngữ HPC">
+  <meta name="twitter:description" content="Trạm Kiosk Robot AI đa ngôn ngữ tự phục vụ tại khuôn viên HPC.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Robot LUMI OS v10.0 Kiosk",
+    "applicationCategory": "EducationalApplication",
+    "inLanguage": ["vi", "en", "zh", "ko", "ja"],
+    "url": "https://lumi-robot.vn/kiosk.html",
+    "description": "Trạm Kiosk tự phục vụ 5 ngôn ngữ tích hợp Robot LUMI AI tại khuôn viên Trường Cao đẳng Công nghệ Bách khoa Hà Nội (HPC)."
+  }
+  </script>
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/assets/css/lumi-design-system.css">
+  <style>
+    .kiosk-viewport {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+    /* Minimal 40px Public Kiosk Privacy Strip (LUMI-MASTER-SPEC-2026-V9.0 Section 3.5.3) */
+    .kiosk-strip {
+      flex: 0 0 40px;
+      height: 40px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .kiosk-strip-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--accent-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kiosk-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .kiosk-strip-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .kiosk-timer {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .kiosk-timer[data-warn="true"] {
+      color: var(--status-warn);
+    }
+    .kiosk-strip-btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 11px;
+      min-height: 28px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow-xs);
+    }
+    .kiosk-strip-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+    .kiosk-strip-btn[aria-pressed="true"] {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--text-primary);
+    }
+    .kiosk-privacy-track {
+      flex: 0 0 3px;
+      height: 3px;
+      width: 100%;
+      background: var(--border-hairline);
+      overflow: hidden;
+    }
+    .kiosk-privacy-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent-primary);
+      transform-origin: left;
+      transition: transform 1s linear, background-color 0.25s ease;
+    }
+    .kiosk-privacy-fill[data-warn="true"] {
+      background: var(--status-warn);
+    }
+    .kiosk-iframe {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: var(--bg-canvas);
+    }
+    .kiosk-privacy-banner {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 13px 20px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      max-width: min(92vw, 720px);
+    }
+    .kiosk-privacy-banner .lumi-btn {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--bg-surface);
+    }
+    .kiosk-privacy-banner .lumi-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+    .kiosk-lang-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .kiosk-lang-btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      min-height: 26px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .kiosk-lang-btn.is-active {
+      background: var(--accent-primary);
+      color: var(--on-accent);
+      border-color: var(--accent-primary);
+    }
+    @media (max-height: 640px) {
+      .kiosk-strip {
+        flex: 0 0 34px;
+        height: 34px;
+        padding: 0 12px;
+      }
+      .kiosk-strip-btn {
+        min-height: 24px;
+        padding: 2px 8px;
+      }
+    }
+  </style>
+</head>
+<body class="kiosk-mode">
+  <div class="kiosk-viewport">
+    <!-- 40px Kiosk Public Privacy Strip -->
+    <header class="kiosk-strip" role="banner" aria-label="Thanh riêng tư Kiosk">
+      <h1 class="kiosk-strip-title">Robot LUMI · Trạm hỗ trợ sinh viên &amp; khách thăm trường HPC</h1>
+      <div class="kiosk-strip-right">
+        <div class="kiosk-lang-bar" role="group" aria-label="Chọn nhanh 5 ngôn ngữ">
+          <button type="button" class="kiosk-lang-btn is-active" data-kiosk-lang="vi">VI</button>
+          <button type="button" class="kiosk-lang-btn" data-kiosk-lang="en">EN</button>
+          <button type="button" class="kiosk-lang-btn" data-kiosk-lang="zh">ZH</button>
+          <button type="button" class="kiosk-lang-btn" data-kiosk-lang="ko">KO</button>
+          <button type="button" class="kiosk-lang-btn" data-kiosk-lang="ja">JA</button>
+        </div>
+        <span id="kioskTimerLabel" class="kiosk-timer" data-warn="false">Tự xóa riêng tư sau: 180s</span>
+        <button type="button" id="kioskSunlightBtn" class="kiosk-strip-btn" aria-pressed="false">Chống chói</button>
+        <button type="button" id="kioskEndSessionBtn" class="kiosk-strip-btn">Kết thúc &amp; Xóa phiên</button>
+      </div>
+    </header>
+
+    <div class="kiosk-privacy-track" aria-hidden="true">
+      <div id="privacyProgressFill" class="kiosk-privacy-fill" data-warn="false"></div>
+    </div>
+
+    <main class="kiosk-main" role="main">
+      <iframe
+        id="kioskVoiceFrame"
+        class="kiosk-iframe"
+        src="/dialogue_1on1.html?kiosk=1&autonomous=1"
+        title="Trạm Trợ lý Tự hành Robot Lumi HPC"
+        allow="microphone; camera; autoplay"
+      ></iframe>
+    </main>
+  </div>
+
+  <!-- Soft 15-Second Privacy Warning Banner (Non-jarring bottom overlay) -->
+  <div id="privacyWarningBanner" class="kiosk-privacy-banner" role="status" aria-live="polite" hidden>
+    <span id="privacyWarnText">Phiên làm việc sẽ tự động làm mới sau 15 giây để bảo vệ quyền riêng tư - Chạm để tiếp tục.</span>
+    <button type="button" id="extendSessionBtn" class="lumi-btn lumi-btn-sm">Tiếp tục</button>
+    <button type="button" id="resetNowBtn" class="lumi-btn lumi-btn-sm">Xóa ngay</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let privacyLimitSec = 180;
+      let remainingSec = privacyLimitSec;
+      let wakeLockSentinel = null;
+      let sunlightOn = false;
+      let frameBusy = false;
+
+      const iframe = document.getElementById('kioskVoiceFrame');
+      const timerEl = document.getElementById('kioskTimerLabel');
+      const sunlightBtn = document.getElementById('kioskSunlightBtn');
+      const endBtn = document.getElementById('kioskEndSessionBtn');
+      const fillEl = document.getElementById('privacyProgressFill');
+      const warnBanner = document.getElementById('privacyWarningBanner');
+      const warnText = document.getElementById('privacyWarnText');
+      const extendBtn = document.getElementById('extendSessionBtn');
+      const resetNowBtn = document.getElementById('resetNowBtn');
+
+      document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+
+      async function requestWakeLock() {
+        if (!navigator.wakeLock || !navigator.wakeLock.request) return;
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', function () {
+            wakeLockSentinel = null;
+          });
+        } catch (_e) {}
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          requestWakeLock();
+        }
+      });
+
+      function postToFrame(payload) {
+        try {
+          if (iframe && iframe.contentWindow) {
+            iframe.contentWindow.postMessage(payload, window.location.origin);
+          }
+        } catch (_e) {}
+      }
+
+      function updateCountdownView() {
+        const ratio = Math.max(0, Math.min(1, remainingSec / Math.max(1, privacyLimitSec)));
+        const isWarn = remainingSec <= 15;
+        if (timerEl) {
+          timerEl.textContent = 'Tự xóa riêng tư sau: ' + remainingSec + 's';
+          timerEl.setAttribute('data-warn', isWarn ? 'true' : 'false');
+        }
+        if (fillEl) {
+          fillEl.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+          fillEl.setAttribute('data-warn', isWarn ? 'true' : 'false');
+        }
+        if (isWarn && remainingSec > 0) {
+          warnBanner.hidden = false;
+          warnText.textContent = 'Phiên làm việc sẽ tự động làm mới sau ' + remainingSec + ' giây để bảo vệ quyền riêng tư - Chạm để tiếp tục.';
+        } else {
+          warnBanner.hidden = true;
+        }
+        postToFrame({
+          type: 'LUMI_KIOSK_COUNTDOWN',
+          remainingSec: remainingSec,
+          limitSec: privacyLimitSec
+        });
+      }
+
+      function markActivity() {
+        remainingSec = privacyLimitSec;
+        updateCountdownView();
+      }
+
+      function resetPrivacySession() {
+        remainingSec = privacyLimitSec;
+        warnBanner.hidden = true;
+        updateCountdownView();
+        postToFrame({ type: 'LUMI_KIOSK_PRIVACY_RESET' });
+      }
+
+      if (sunlightBtn) {
+        sunlightBtn.addEventListener('click', function () {
+          sunlightOn = !sunlightOn;
+          const mode = sunlightOn ? 'sunlight' : 'standard';
+          const nextTheme = sunlightOn ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', nextTheme);
+          document.documentElement.setAttribute('data-contrast', mode);
+          sunlightBtn.setAttribute('aria-pressed', sunlightOn ? 'true' : 'false');
+          sunlightBtn.textContent = sunlightOn ? 'Tắt chống chói' : 'Chống chói';
+          postToFrame({ type: 'LUMI_SET_CONTRAST', contrast: mode, theme: nextTheme });
+        });
+      }
+
+      if (endBtn) endBtn.addEventListener('click', resetPrivacySession);
+      if (extendBtn) extendBtn.addEventListener('click', markActivity);
+      if (resetNowBtn) resetNowBtn.addEventListener('click', resetPrivacySession);
+
+      document.querySelectorAll('[data-kiosk-lang]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const lang = btn.getAttribute('data-kiosk-lang') || 'vi';
+          document.querySelectorAll('[data-kiosk-lang]').forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+          });
+          markActivity();
+          postToFrame({ type: 'LUMI_KIOSK_SET_LANG', lang: lang });
+        });
+      });
+
+      fetch('/api/config/tuning')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          const sec = d && d.tuning && Number(d.tuning.privacy_reset_sec);
+          if (sec && sec >= 30) {
+            privacyLimitSec = sec;
+            remainingSec = sec;
+            updateCountdownView();
+          }
+        })
+        .catch(function () {});
+
+      window.addEventListener('message', function (ev) {
+        if (ev.origin !== window.location.origin) return;
+        const msg = ev.data || {};
+        if (msg.type === 'LUMI_USER_ACTIVITY') {
+          markActivity();
+        } else if (msg.type === 'LUMI_KIOSK_BUSY') {
+          frameBusy = Boolean(msg.busy);
+          if (frameBusy) markActivity();
+        } else if (msg.type === 'LUMI_SCENE_SYNC') {
+          if (msg.theme) document.documentElement.setAttribute('data-theme', msg.theme);
+          if (msg.sceneId) document.documentElement.setAttribute('data-scene', msg.sceneId);
+          if (msg.contrast) document.documentElement.setAttribute('data-contrast', msg.contrast);
+        }
+      });
+
+      ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+        window.addEventListener(evt, markActivity, { passive: true });
+      });
+
+      const countdownId = setInterval(function () {
+        if (document.visibilityState === 'hidden' || frameBusy) return;
+        remainingSec -= 1;
+        if (remainingSec <= 0) {
+          resetPrivacySession();
+        } else {
+          updateCountdownView();
+        }
+      }, 1000);
+
+      window.addEventListener('beforeunload', function () {
+        clearInterval(countdownId);
+        if (wakeLockSentinel && wakeLockSentinel.release) {
+          try { wakeLockSentinel.release(); } catch (_e) {}
+        }
+      });
+
+      updateCountdownView();
+      requestWakeLock();
+    })();
+  </script>
+</body>
+</html>

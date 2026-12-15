@@ -1,0 +1,16 @@
+{
+  "scene_id": "obsidian-core",
+  "intensity": "vivid",
+  "surface_style": "glass",
+  "motion": true,
+  "auto_schedule": false,
+  "day_scene_id": "spring-blossom",
+  "night_scene_id": "obsidian-core",
+  "day_start_hour": 6,
+  "night_start_hour": 18,
+  "contrast": "standard",
+  "sync_kiosk": true,
+  "galaxy_palette": "classic",
+  "galaxy_speed": 1.0,
+  "galaxy_brightness": 1.0
+}

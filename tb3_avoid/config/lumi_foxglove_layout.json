@@ -1,0 +1,51 @@
+{
+  "configById": {
+    "3D!lumi_main": {
+      "cameraState": {
+        "perspective": true,
+        "distance": 8.5,
+        "phi": 58,
+        "thetaOffset": 45,
+        "targetOffset": [0, 0, 0.5]
+      },
+      "followMode": "follow-pose",
+      "followTf": "base_footprint",
+      "scene": {
+        "enableStats": false,
+        "backgroundColor": "#0f172a"
+      },
+      "topics": {
+        "/scan": { "visible": true, "colorMode": "colormap", "pointSize": 4 },
+        "/trajectory_history": { "visible": true },
+        "/robot_hud": { "visible": true }
+      }
+    },
+    "Image!lumi_cam": {
+      "imageMode": {
+        "imageTopic": "/camera/image_raw"
+      }
+    },
+    "Plot!lumi_vel": {
+      "paths": [
+        { "value": "/odom.twist.twist.linear.x", "enabled": true, "label": "Linear v (m/s)" },
+        { "value": "/odom.twist.twist.angular.z", "enabled": true, "label": "Angular w (rad/s)" }
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": {
+    "first": "3D!lumi_main",
+    "second": {
+      "first": "Image!lumi_cam",
+      "second": "Plot!lumi_vel",
+      "direction": "column",
+      "splitPercentage": 55
+    },
+    "direction": "row",
+    "splitPercentage": 66
+  }
+}

@@ -1,0 +1,36 @@
+newmtl stone
+Ka 0.846 0.756 0.648
+Kd 0.940 0.840 0.720
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/spring_terracotta.png
+
+newmtl water
+Ka 0.900 0.900 0.900
+Kd 1.000 1.000 1.000
+Ks 0.550 0.480 0.350
+Ke 0.120 0.080 0.030
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/sunrise_water.png
+
+newmtl curb
+Ka 0.738 0.612 0.486
+Kd 0.820 0.680 0.540
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl gold
+Ka 0.882 0.702 0.252
+Kd 0.980 0.780 0.280
+Ks 0.140 0.140 0.140
+Ke 0.240 0.140 0.020
+Ns 28.0
+d 1.0
+illum 2
+

@@ -1,0 +1,42 @@
+newmtl silk_white
+Ka 0.883 0.883 0.902
+Kd 0.960 0.960 0.980
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl ao_dai
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/ao_dai_brocade.png
+
+newmtl skin
+Ka 0.865 0.718 0.589
+Kd 0.940 0.780 0.640
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl hair
+Ka 0.129 0.110 0.110
+Kd 0.140 0.120 0.120
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+
+newmtl non_la
+Ka 0.920 0.920 0.920
+Kd 1.000 1.000 1.000
+Ks 0.150 0.150 0.150
+Ns 32.0
+d 1.0
+illum 2
+map_Kd ../textures/non_la_weave.png
+

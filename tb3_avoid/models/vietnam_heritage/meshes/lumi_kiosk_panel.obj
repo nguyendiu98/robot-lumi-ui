@@ -1,0 +1,15 @@
+# Robot Lumi Vietnam Heritage 3D Asset: lumi_kiosk_panel
+mtllib lumi_kiosk_panel.mtl
+v 0.0000 -0.1220 -0.0800
+v 0.0000 0.1220 -0.0800
+v 0.0000 0.1220 0.0800
+v 0.0000 -0.1220 0.0800
+vt 0.0000 0.0000
+vt 1.0000 0.0000
+vt 1.0000 1.0000
+vt 0.0000 1.0000
+vn 1.0000 0.0000 0.0000
+g kiosk_ui
+usemtl kiosk_ui
+f 1/1/1 2/2/1 3/3/1
+f 1/1/1 3/3/1 4/4/1

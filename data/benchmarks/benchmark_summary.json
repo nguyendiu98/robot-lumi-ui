@@ -1,0 +1,1795 @@
+{
+  "summary": {
+    "total_cases": 100,
+    "passed_cases": 97,
+    "pass_rate_pct": 97.0,
+    "latency_stats_ms": {
+      "avg": 58.85,
+      "p50": 26.7,
+      "p90": 32.63,
+      "p99": 3611.1,
+      "min": 4.78,
+      "max": 3611.1
+    },
+    "category_stats": {
+      "academic_affairs": {
+        "total": 30,
+        "passed": 29,
+        "pass_rate_pct": 96.67,
+        "avg_lat_ms": 24.68
+      },
+      "campus_concierge": {
+        "total": 20,
+        "passed": 20,
+        "pass_rate_pct": 100.0,
+        "avg_lat_ms": 24.52
+      },
+      "language_learning": {
+        "total": 30,
+        "passed": 29,
+        "pass_rate_pct": 96.67,
+        "avg_lat_ms": 20.55
+      },
+      "noise_edge_adversarial": {
+        "total": 20,
+        "passed": 19,
+        "pass_rate_pct": 95.0,
+        "avg_lat_ms": 201.89
+      }
+    },
+    "tts_benchmark": [
+      {
+        "lang": "vi",
+        "bytes": 27504,
+        "latency_ms": 1352.38,
+        "status": "OK"
+      },
+      {
+        "lang": "en",
+        "bytes": 33552,
+        "latency_ms": 3031.84,
+        "status": "OK"
+      },
+      {
+        "lang": "zh",
+        "bytes": 23328,
+        "latency_ms": 2506.55,
+        "status": "OK"
+      }
+    ]
+  },
+  "details": [
+    {
+      "id": "TC-001",
+      "category": "academic_affairs",
+      "input": "Làm thế nào để đăng ký tín chỉ học phần vậy Lumi?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về thủ tục Đăng ký tín chỉ: Bạn đăng nhập vào Cổng thông tin đào tạo (portal.university.edu.vn). Mỗi kỳ có 3 đợt đăng ký: Đợt 1 (Đăng ký theo kế hoạch lớp chuẩn), Đợt 2 (Đăng ký học vượt, học ghép, cải thiện điểm), và Đợt 3 (Hiệu chỉnh, hủy bớt môn). Nếu gặp lỗi trùng lịch hoặc lớp hết chỗ, bạn hãy làm đơn kiến nghị trực tuyến gửi Phòng Đào tạo (A2-102) trước tuần thứ 2 của học kỳ nhé!",
+      "returned_intent": "student_affairs_credits",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 43.27,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tín chỉ",
+        "cổng",
+        "đăng ký"
+      ]
+    },
+    {
+      "id": "TC-002",
+      "category": "academic_affairs",
+      "input": "dang ky tin chi o dau",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về thủ tục Đăng ký tín chỉ: Bạn đăng nhập vào Cổng thông tin đào tạo (portal.university.edu.vn). Mỗi kỳ có 3 đợt đăng ký: Đợt 1 (Đăng ký theo kế hoạch lớp chuẩn), Đợt 2 (Đăng ký học vượt, học ghép, cải thiện điểm), và Đợt 3 (Hiệu chỉnh, hủy bớt môn). Nếu gặp lỗi trùng lịch hoặc lớp hết chỗ, bạn hãy làm đơn kiến nghị trực tuyến gửi Phòng Đào tạo (A2-102) trước tuần thứ 2 của học kỳ nhé!",
+      "returned_intent": "student_affairs_credits",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 30.45,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tín chỉ",
+        "đăng ký"
+      ]
+    },
+    {
+      "id": "TC-003",
+      "category": "academic_affairs",
+      "input": "Em bị trễ hạn đăng ký môn học thì phải làm sao?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về thủ tục Đăng ký tín chỉ: Bạn đăng nhập vào Cổng thông tin đào tạo (portal.university.edu.vn). Mỗi kỳ có 3 đợt đăng ký: Đợt 1 (Đăng ký theo kế hoạch lớp chuẩn), Đợt 2 (Đăng ký học vượt, học ghép, cải thiện điểm), và Đợt 3 (Hiệu chỉnh, hủy bớt môn). Nếu gặp lỗi trùng lịch hoặc lớp hết chỗ, bạn hãy làm đơn kiến nghị trực tuyến gửi Phòng Đào tạo (A2-102) trước tuần thứ 2 của học kỳ nhé!",
+      "returned_intent": "student_affairs_credits",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 31.21,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "phòng đào tạo"
+      ]
+    },
+    {
+      "id": "TC-004",
+      "category": "academic_affairs",
+      "input": "Một kỳ được đăng ký tối đa bao nhiêu tín chỉ?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về thủ tục Đăng ký tín chỉ: Bạn đăng nhập vào Cổng thông tin đào tạo (portal.university.edu.vn). Mỗi kỳ có 3 đợt đăng ký: Đợt 1 (Đăng ký theo kế hoạch lớp chuẩn), Đợt 2 (Đăng ký học vượt, học ghép, cải thiện điểm), và Đợt 3 (Hiệu chỉnh, hủy bớt môn). Nếu gặp lỗi trùng lịch hoặc lớp hết chỗ, bạn hãy làm đơn kiến nghị trực tuyến gửi Phòng Đào tạo (A2-102) trước tuần thứ 2 của học kỳ nhé!",
+      "returned_intent": "student_affairs_credits",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 28.53,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tối đa",
+        "tín chỉ"
+      ]
+    },
+    {
+      "id": "TC-005",
+      "category": "academic_affairs",
+      "input": "Hạn nộp học phí học kỳ này là khi nào vậy robot?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Học phí và Học bổng: Học phí được nộp trực tuyến qua cổng thanh toán VNPAY, Viettel Money hoặc chuyển khoản ngân hàng theo đúng Cú pháp [MãSV_HọTên]. Hạn nộp thường vào tuần thứ 4 của học kỳ. Nếu thuộc diện chính sách, bạn nộp hồ sơ xin Miễn giảm học phí tại Phòng CTSV (A2-208) trong 2 tuần đầu kỳ. Nhà trường luôn xét duyệt Học bổng khuyến khích học tập (loại Xuất sắc, Giỏi, Khá) tự động dựa trên kết quả rèn luyện và GPA mỗi kỳ!",
+      "returned_intent": "student_affairs_tuition",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 18.8,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "học phí",
+        "ngân hàng"
+      ]
+    },
+    {
+      "id": "TC-006",
+      "category": "academic_affairs",
+      "input": "nop hoc phi qua dau duoc",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Học phí và Học bổng: Học phí được nộp trực tuyến qua cổng thanh toán VNPAY, Viettel Money hoặc chuyển khoản ngân hàng theo đúng Cú pháp [MãSV_HọTên]. Hạn nộp thường vào tuần thứ 4 của học kỳ. Nếu thuộc diện chính sách, bạn nộp hồ sơ xin Miễn giảm học phí tại Phòng CTSV (A2-208) trong 2 tuần đầu kỳ. Nhà trường luôn xét duyệt Học bổng khuyến khích học tập (loại Xuất sắc, Giỏi, Khá) tự động dựa trên kết quả rèn luyện và GPA mỗi kỳ!",
+      "returned_intent": "student_affairs_tuition",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 29.19,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "học phí",
+        "chuyển khoản"
+      ]
+    },
+    {
+      "id": "TC-007",
+      "category": "academic_affairs",
+      "input": "Nếu em nộp học phí muộn thì có bị cấm thi không?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Học phí và Học bổng: Học phí được nộp trực tuyến qua cổng thanh toán VNPAY, Viettel Money hoặc chuyển khoản ngân hàng theo đúng Cú pháp [MãSV_HọTên]. Hạn nộp thường vào tuần thứ 4 của học kỳ. Nếu thuộc diện chính sách, bạn nộp hồ sơ xin Miễn giảm học phí tại Phòng CTSV (A2-208) trong 2 tuần đầu kỳ. Nhà trường luôn xét duyệt Học bổng khuyến khích học tập (loại Xuất sắc, Giỏi, Khá) tự động dựa trên kết quả rèn luyện và GPA mỗi kỳ!",
+      "returned_intent": "student_affairs_tuition",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 29.77,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "học phí",
+        "thi"
+      ]
+    },
+    {
+      "id": "TC-008",
+      "category": "academic_affairs",
+      "input": "Điều kiện để nhận học bổng khuyến khích học tập là gì?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Học phí và Học bổng: Học phí được nộp trực tuyến qua cổng thanh toán VNPAY, Viettel Money hoặc chuyển khoản ngân hàng theo đúng Cú pháp [MãSV_HọTên]. Hạn nộp thường vào tuần thứ 4 của học kỳ. Nếu thuộc diện chính sách, bạn nộp hồ sơ xin Miễn giảm học phí tại Phòng CTSV (A2-208) trong 2 tuần đầu kỳ. Nhà trường luôn xét duyệt Học bổng khuyến khích học tập (loại Xuất sắc, Giỏi, Khá) tự động dựa trên kết quả rèn luyện và GPA mỗi kỳ!",
+      "returned_intent": "student_affairs_tuition",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 9.08,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "học bổng"
+      ]
+    },
+    {
+      "id": "TC-009",
+      "category": "academic_affairs",
+      "input": "Em muốn xin giấy xác nhận sinh viên để vay vốn ngân hàng chính sách",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về việc cấp Giấy chứng nhận và Thủ tục hành chính: Bạn không cần phải xếp hàng trực tiếp đâu! Hãy vào app sinh viên hoặc web portal, chọn mục 'Đăng ký dịch vụ một cửa'. Bạn có thể yêu cầu: Giấy chứng nhận sinh viên tạm hoãn nghĩa vụ quân sự, Bảng điểm học tập, Giấy vay vốn ngân hàng, hoặc cấp lại Thẻ sinh viên. Bản điện tử có chữ ký số sẽ gửi qua email trong 4 giờ, hoặc bạn có thể nhận bản cứng tại phòng A2-102 sau 24 giờ.",
+      "returned_intent": "student_affairs_paperwork",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 19.74,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "xác nhận sinh viên",
+        "một cửa"
+      ]
+    },
+    {
+      "id": "TC-010",
+      "category": "academic_affairs",
+      "input": "xin giay hoan nghia vu quan su o dau",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về việc cấp Giấy chứng nhận và Thủ tục hành chính: Bạn không cần phải xếp hàng trực tiếp đâu! Hãy vào app sinh viên hoặc web portal, chọn mục 'Đăng ký dịch vụ một cửa'. Bạn có thể yêu cầu: Giấy chứng nhận sinh viên tạm hoãn nghĩa vụ quân sự, Bảng điểm học tập, Giấy vay vốn ngân hàng, hoặc cấp lại Thẻ sinh viên. Bản điện tử có chữ ký số sẽ gửi qua email trong 4 giờ, hoặc bạn có thể nhận bản cứng tại phòng A2-102 sau 24 giờ.",
+      "returned_intent": "student_affairs_paperwork",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 29.87,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "nghĩa vụ quân sự",
+        "giấy"
+      ]
+    },
+    {
+      "id": "TC-011",
+      "category": "academic_affairs",
+      "input": "Làm lại thẻ sinh viên bị mất mất bao lâu?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về việc cấp Giấy chứng nhận và Thủ tục hành chính: Bạn không cần phải xếp hàng trực tiếp đâu! Hãy vào app sinh viên hoặc web portal, chọn mục 'Đăng ký dịch vụ một cửa'. Bạn có thể yêu cầu: Giấy chứng nhận sinh viên tạm hoãn nghĩa vụ quân sự, Bảng điểm học tập, Giấy vay vốn ngân hàng, hoặc cấp lại Thẻ sinh viên. Bản điện tử có chữ ký số sẽ gửi qua email trong 4 giờ, hoặc bạn có thể nhận bản cứng tại phòng A2-102 sau 24 giờ.",
+      "returned_intent": "student_affairs_paperwork",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 31.84,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "thẻ sinh viên"
+      ]
+    },
+    {
+      "id": "TC-012",
+      "category": "academic_affairs",
+      "input": "Bảng điểm tạm thời xin ở phòng nào?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về việc cấp Giấy chứng nhận và Thủ tục hành chính: Bạn không cần phải xếp hàng trực tiếp đâu! Hãy vào app sinh viên hoặc web portal, chọn mục 'Đăng ký dịch vụ một cửa'. Bạn có thể yêu cầu: Giấy chứng nhận sinh viên tạm hoãn nghĩa vụ quân sự, Bảng điểm học tập, Giấy vay vốn ngân hàng, hoặc cấp lại Thẻ sinh viên. Bản điện tử có chữ ký số sẽ gửi qua email trong 4 giờ, hoặc bạn có thể nhận bản cứng tại phòng A2-102 sau 24 giờ.",
+      "returned_intent": "student_affairs_paperwork",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 31.74,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "bảng điểm"
+      ]
+    },
+    {
+      "id": "TC-013",
+      "category": "academic_affairs",
+      "input": "Chuẩn đầu ra tiếng Anh để xét tốt nghiệp là bao nhiêu điểm TOEIC?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Chuẩn đầu ra Ngoại ngữ & Tin học để xét tốt nghiệp: - Khối ngành Kỹ thuật / Công nghệ: Yêu cầu chứng chỉ quốc tế TOEIC 600+ (hoặc IELTS 5.5+) và MOS Expert. - Khối ngành Ngôn ngữ & Kinh tế: Yêu cầu TOEIC 750+, IELTS 6.5+, hoặc Topik cấp 4 (tiếng Hàn), JLPT N2 (tiếng Nhật), HSK cấp 5 (tiếng Trung). Bạn cần nộp chứng chỉ để đối soát trước đợt xét tốt nghiệp ít nhất 30 ngày nhé!",
+      "returned_intent": "student_affairs_graduation",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 29.11,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "chuẩn đầu ra",
+        "tiếng Anh",
+        "tốt nghiệp"
+      ]
+    },
+    {
+      "id": "TC-014",
+      "category": "academic_affairs",
+      "input": "Dieu kien xet tot nghiep ra truong la gi",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Chuẩn đầu ra Ngoại ngữ & Tin học để xét tốt nghiệp: - Khối ngành Kỹ thuật / Công nghệ: Yêu cầu chứng chỉ quốc tế TOEIC 600+ (hoặc IELTS 5.5+) và MOS Expert. - Khối ngành Ngôn ngữ & Kinh tế: Yêu cầu TOEIC 750+, IELTS 6.5+, hoặc Topik cấp 4 (tiếng Hàn), JLPT N2 (tiếng Nhật), HSK cấp 5 (tiếng Trung). Bạn cần nộp chứng chỉ để đối soát trước đợt xét tốt nghiệp ít nhất 30 ngày nhé!",
+      "returned_intent": "student_affairs_graduation",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 30.8,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tốt nghiệp"
+      ]
+    },
+    {
+      "id": "TC-015",
+      "category": "academic_affairs",
+      "input": "Chứng chỉ Giáo dục Quốc phòng và Tin học có bắt buộc để nhận bằng không?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Chuẩn đầu ra Ngoại ngữ & Tin học để xét tốt nghiệp: - Khối ngành Kỹ thuật / Công nghệ: Yêu cầu chứng chỉ quốc tế TOEIC 600+ (hoặc IELTS 5.5+) và MOS Expert. - Khối ngành Ngôn ngữ & Kinh tế: Yêu cầu TOEIC 750+, IELTS 6.5+, hoặc Topik cấp 4 (tiếng Hàn), JLPT N2 (tiếng Nhật), HSK cấp 5 (tiếng Trung). Bạn cần nộp chứng chỉ để đối soát trước đợt xét tốt nghiệp ít nhất 30 ngày nhé!",
+      "returned_intent": "student_affairs_graduation",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 28.67,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "quốc phòng",
+        "tin học"
+      ]
+    },
+    {
+      "id": "TC-016",
+      "category": "academic_affairs",
+      "input": "Điểm rèn luyện dưới 50 thì có được xét tốt nghiệp không robot?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Chuẩn đầu ra Ngoại ngữ & Tin học để xét tốt nghiệp: - Khối ngành Kỹ thuật / Công nghệ: Yêu cầu chứng chỉ quốc tế TOEIC 600+ (hoặc IELTS 5.5+) và MOS Expert. - Khối ngành Ngôn ngữ & Kinh tế: Yêu cầu TOEIC 750+, IELTS 6.5+, hoặc Topik cấp 4 (tiếng Hàn), JLPT N2 (tiếng Nhật), HSK cấp 5 (tiếng Trung). Bạn cần nộp chứng chỉ để đối soát trước đợt xét tốt nghiệp ít nhất 30 ngày nhé!",
+      "returned_intent": "student_affairs_graduation",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 17.03,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "rèn luyện",
+        "tốt nghiệp"
+      ]
+    },
+    {
+      "id": "TC-017",
+      "category": "academic_affairs",
+      "input": "Quy trình xin bảo lưu kết quả học tập 1 năm",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Lịch thi và Quy chế thi cử: Lịch thi chính thức sẽ được công bố trên portal trước kỳ thi 3 tuần. Khi đi thi, bạn bắt buộc phải mang Thẻ sinh viên hoặc CCCD gắn chip. Nếu điểm thi dưới 4.0 (thang 10), học phần sẽ bị điểm F và bạn phải đăng ký học lại ở học kỳ phụ hoặc kỳ tiếp theo. Tuyệt đối không mang điện thoại vào phòng thi kẻo bị đình chỉ thi nhé!",
+      "returned_intent": "student_affairs_exams",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 30.86,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "bảo lưu"
+      ]
+    },
+    {
+      "id": "TC-018",
+      "category": "academic_affairs",
+      "input": "Cảnh cáo học vụ mức 1 và mức 2 là thế nào?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Lịch thi và Quy chế thi cử: Lịch thi chính thức sẽ được công bố trên portal trước kỳ thi 3 tuần. Khi đi thi, bạn bắt buộc phải mang Thẻ sinh viên hoặc CCCD gắn chip. Nếu điểm thi dưới 4.0 (thang 10), học phần sẽ bị điểm F và bạn phải đăng ký học lại ở học kỳ phụ hoặc kỳ tiếp theo. Tuyệt đối không mang điện thoại vào phòng thi kẻo bị đình chỉ thi nhé!",
+      "returned_intent": "student_affairs_exams",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 8.98,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "học vụ",
+        "điểm"
+      ]
+    },
+    {
+      "id": "TC-019",
+      "category": "academic_affairs",
+      "input": "Làm sao để đăng ký học cải thiện điểm D lên điểm A?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về thủ tục Đăng ký tín chỉ: Bạn đăng nhập vào Cổng thông tin đào tạo (portal.university.edu.vn). Mỗi kỳ có 3 đợt đăng ký: Đợt 1 (Đăng ký theo kế hoạch lớp chuẩn), Đợt 2 (Đăng ký học vượt, học ghép, cải thiện điểm), và Đợt 3 (Hiệu chỉnh, hủy bớt môn). Nếu gặp lỗi trùng lịch hoặc lớp hết chỗ, bạn hãy làm đơn kiến nghị trực tuyến gửi Phòng Đào tạo (A2-102) trước tuần thứ 2 của học kỳ nhé!",
+      "returned_intent": "student_affairs_credits",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 20.6,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "cải thiện",
+        "tín chỉ"
+      ]
+    },
+    {
+      "id": "TC-020",
+      "category": "academic_affairs",
+      "input": "Em muốn chuyển ngành học từ CNTT sang Tự động hóa được không?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Lịch thi và Quy chế thi cử: Lịch thi chính thức sẽ được công bố trên portal trước kỳ thi 3 tuần. Khi đi thi, bạn bắt buộc phải mang Thẻ sinh viên hoặc CCCD gắn chip. Nếu điểm thi dưới 4.0 (thang 10), học phần sẽ bị điểm F và bạn phải đăng ký học lại ở học kỳ phụ hoặc kỳ tiếp theo. Tuyệt đối không mang điện thoại vào phòng thi kẻo bị đình chỉ thi nhé!",
+      "returned_intent": "student_affairs_exams",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 28.44,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "chuyển ngành"
+      ]
+    },
+    {
+      "id": "TC-021",
+      "category": "academic_affairs",
+      "input": "Thủ tục đăng ký làm khóa luận tốt nghiệp",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Chuẩn đầu ra Ngoại ngữ & Tin học để xét tốt nghiệp: - Khối ngành Kỹ thuật / Công nghệ: Yêu cầu chứng chỉ quốc tế TOEIC 600+ (hoặc IELTS 5.5+) và MOS Expert. - Khối ngành Ngôn ngữ & Kinh tế: Yêu cầu TOEIC 750+, IELTS 6.5+, hoặc Topik cấp 4 (tiếng Hàn), JLPT N2 (tiếng Nhật), HSK cấp 5 (tiếng Trung). Bạn cần nộp chứng chỉ để đối soát trước đợt xét tốt nghiệp ít nhất 30 ngày nhé!",
+      "returned_intent": "student_affairs_graduation",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 20.08,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "khóa luận",
+        "tốt nghiệp"
+      ]
+    },
+    {
+      "id": "TC-022",
+      "category": "academic_affairs",
+      "input": "Lịch thi học kỳ xem ở đâu vậy Lumi?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Lịch thi và Quy chế thi cử: Lịch thi chính thức sẽ được công bố trên portal trước kỳ thi 3 tuần. Khi đi thi, bạn bắt buộc phải mang Thẻ sinh viên hoặc CCCD gắn chip. Nếu điểm thi dưới 4.0 (thang 10), học phần sẽ bị điểm F và bạn phải đăng ký học lại ở học kỳ phụ hoặc kỳ tiếp theo. Tuyệt đối không mang điện thoại vào phòng thi kẻo bị đình chỉ thi nhé!",
+      "returned_intent": "student_affairs_exams",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 12.72,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "lịch thi"
+      ]
+    },
+    {
+      "id": "TC-023",
+      "category": "academic_affairs",
+      "input": "Phúc khảo bài thi kết thúc học phần nộp đơn ở đâu?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Lịch thi và Quy chế thi cử: Lịch thi chính thức sẽ được công bố trên portal trước kỳ thi 3 tuần. Khi đi thi, bạn bắt buộc phải mang Thẻ sinh viên hoặc CCCD gắn chip. Nếu điểm thi dưới 4.0 (thang 10), học phần sẽ bị điểm F và bạn phải đăng ký học lại ở học kỳ phụ hoặc kỳ tiếp theo. Tuyệt đối không mang điện thoại vào phòng thi kẻo bị đình chỉ thi nhé!",
+      "returned_intent": "student_affairs_exams",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 11.05,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "phúc khảo"
+      ]
+    },
+    {
+      "id": "TC-024",
+      "category": "academic_affairs",
+      "input": "Nộp chứng chỉ IELTS để quy đổi điểm tiếng Anh",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Chuẩn đầu ra Ngoại ngữ & Tin học để xét tốt nghiệp: - Khối ngành Kỹ thuật / Công nghệ: Yêu cầu chứng chỉ quốc tế TOEIC 600+ (hoặc IELTS 5.5+) và MOS Expert. - Khối ngành Ngôn ngữ & Kinh tế: Yêu cầu TOEIC 750+, IELTS 6.5+, hoặc Topik cấp 4 (tiếng Hàn), JLPT N2 (tiếng Nhật), HSK cấp 5 (tiếng Trung). Bạn cần nộp chứng chỉ để đối soát trước đợt xét tốt nghiệp ít nhất 30 ngày nhé!",
+      "returned_intent": "student_affairs_graduation",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 16.97,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "chứng chỉ",
+        "quy đổi"
+      ]
+    },
+    {
+      "id": "TC-025",
+      "category": "academic_affairs",
+      "input": "Học kỳ hè có bắt buộc phải học không?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Lịch thi và Quy chế thi cử: Lịch thi chính thức sẽ được công bố trên portal trước kỳ thi 3 tuần. Khi đi thi, bạn bắt buộc phải mang Thẻ sinh viên hoặc CCCD gắn chip. Nếu điểm thi dưới 4.0 (thang 10), học phần sẽ bị điểm F và bạn phải đăng ký học lại ở học kỳ phụ hoặc kỳ tiếp theo. Tuyệt đối không mang điện thoại vào phòng thi kẻo bị đình chỉ thi nhé!",
+      "returned_intent": "student_affairs_exams",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 29.84,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "học kỳ hè"
+      ]
+    },
+    {
+      "id": "TC-026",
+      "category": "academic_affairs",
+      "input": "Mẫu đơn xin miễn giảm học phí cho con thương binh",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Học phí và Học bổng: Học phí được nộp trực tuyến qua cổng thanh toán VNPAY, Viettel Money hoặc chuyển khoản ngân hàng theo đúng Cú pháp [MãSV_HọTên]. Hạn nộp thường vào tuần thứ 4 của học kỳ. Nếu thuộc diện chính sách, bạn nộp hồ sơ xin Miễn giảm học phí tại Phòng CTSV (A2-208) trong 2 tuần đầu kỳ. Nhà trường luôn xét duyệt Học bổng khuyến khích học tập (loại Xuất sắc, Giỏi, Khá) tự động dựa trên kết quả rèn luyện và GPA mỗi kỳ!",
+      "returned_intent": "student_affairs_tuition",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 31.3,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "miễn giảm",
+        "học phí"
+      ]
+    },
+    {
+      "id": "TC-027",
+      "category": "academic_affairs",
+      "input": "Cần bao nhiêu điểm rèn luyện để đạt loại Giỏi?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Điểm rèn luyện sinh viên: Đánh giá dựa trên 5 tiêu chí: Ý thức học tập, Chấp hành nội quy, Hoạt động đoàn thể tình nguyện, Ý thức cộng đồng và Khen thưởng đặc biệt. Điểm rèn luyện từ 80 trở lên xếp loại Tốt, từ 90 trở lên xếp loại Xuất sắc — đây là điều kiện tiên quyết để được xét học bổng khuyến khích và xét danh hiệu Sinh viên 5 Tốt đấy!",
+      "returned_intent": "student_affairs_training_points",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 9.94,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "rèn luyện",
+        "điểm"
+      ]
+    },
+    {
+      "id": "TC-028",
+      "category": "academic_affairs",
+      "input": "Học cùng lúc 2 chương trình bằng kép đào tạo",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về chủ đề 'Học cùng', đây là một góc nhìn rất thú vị và kích thích tư duy. Theo bạn, điều gì là quan trọng nhất khi chúng ta tiếp cận vấn đề này trong thực tế?",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 38.6,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "chương trình"
+      ]
+    },
+    {
+      "id": "TC-029",
+      "category": "academic_affairs",
+      "input": "Làm thế nào để liên hệ cố vấn học tập của lớp?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Lịch thi và Quy chế thi cử: Lịch thi chính thức sẽ được công bố trên portal trước kỳ thi 3 tuần. Khi đi thi, bạn bắt buộc phải mang Thẻ sinh viên hoặc CCCD gắn chip. Nếu điểm thi dưới 4.0 (thang 10), học phần sẽ bị điểm F và bạn phải đăng ký học lại ở học kỳ phụ hoặc kỳ tiếp theo. Tuyệt đối không mang điện thoại vào phòng thi kẻo bị đình chỉ thi nhé!",
+      "returned_intent": "student_affairs_exams",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 25.86,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "cố vấn học tập"
+      ]
+    },
+    {
+      "id": "TC-030",
+      "category": "academic_affairs",
+      "input": "Thủ tục xin rút bớt học phần đã đăng ký",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về thủ tục Đăng ký tín chỉ: Bạn đăng nhập vào Cổng thông tin đào tạo (portal.university.edu.vn). Mỗi kỳ có 3 đợt đăng ký: Đợt 1 (Đăng ký theo kế hoạch lớp chuẩn), Đợt 2 (Đăng ký học vượt, học ghép, cải thiện điểm), và Đợt 3 (Hiệu chỉnh, hủy bớt môn). Nếu gặp lỗi trùng lịch hoặc lớp hết chỗ, bạn hãy làm đơn kiến nghị trực tuyến gửi Phòng Đào tạo (A2-102) trước tuần thứ 2 của học kỳ nhé!",
+      "returned_intent": "student_affairs_credits",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 16.13,
+      "latency_nlu_ms": 0.0,
+      "passed": false,
+      "kw_hits": []
+    },
+    {
+      "id": "TC-031",
+      "category": "campus_concierge",
+      "input": "Cho mình xin mật khẩu Wi-Fi của trường với",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Mạng Wi-Fi dành riêng cho khách trong khuôn viên là 'Campus_Guest_Free'. Quý khách chỉ cần chọn mạng, trình duyệt sẽ tự động hiện trang chào đón và nhấn 'Connect' để sử dụng Internet tốc độ cao không cần mật khẩu.",
+      "returned_intent": "campus_wifi",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 28.57,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Campus_Guest_Free"
+      ]
+    },
+    {
+      "id": "TC-032",
+      "category": "campus_concierge",
+      "input": "What is the guest Wi-Fi password here?",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "The complimentary guest Wi-Fi network across campus is 'Campus_Guest_Free'. Simply select the network, and the portal page will automatically open. Click 'Connect' for instant high-speed Internet access with no password required.",
+      "returned_intent": "campus_wifi",
+      "expression": "PRAISING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 16.9,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Campus_Guest_Free"
+      ]
+    },
+    {
+      "id": "TC-033",
+      "category": "campus_concierge",
+      "input": "wifi mat khau la gi",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Mạng Wi-Fi dành riêng cho khách trong khuôn viên là 'Campus_Guest_Free'. Quý khách chỉ cần chọn mạng, trình duyệt sẽ tự động hiện trang chào đón và nhấn 'Connect' để sử dụng Internet tốc độ cao không cần mật khẩu.",
+      "returned_intent": "campus_wifi",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 28.85,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Campus_Guest_Free"
+      ]
+    },
+    {
+      "id": "TC-034",
+      "category": "campus_concierge",
+      "input": "Hội trường lớn A nằm ở đâu vậy bạn?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Hội trường lớn A (Grand Auditorium A): Địa điểm tại Tòa nhà A1, Tầng 1 ngay sau sảnh chính. Sức chứa 1.000 chỗ ngồi, được trang bị hệ thống âm thanh ánh sáng chuẩn quốc tế. Nơi tổ chức Lễ Khai giảng, Bế giảng và các Hội thảo khoa học quốc tế lớn.",
+      "returned_intent": "campus_direction",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 28.88,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Nhà A"
+      ]
+    },
+    {
+      "id": "TC-035",
+      "category": "campus_concierge",
+      "input": "Where is the President's Office located?",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "The President's Executive Office is at Room A1-205, 2nd floor of Building A1, alongside the International Relations Department.",
+      "returned_intent": "campus_direction",
+      "expression": "SPEAKING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 20.47,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "President",
+        "Building A"
+      ]
+    },
+    {
+      "id": "TC-036",
+      "category": "campus_concierge",
+      "input": "Chỉ đường đến thư viện trung tâm giúp mình",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Dạ vâng! Mình sẽ dẫn bạn đến Trung tâm Thông tin Thư viện (University Central Library) ngay bây giờ. Bạn hãy đi theo mình nhé, chú ý vật cản an toàn nha!",
+      "returned_intent": "campus_navigation",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 6.68,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Thư viện"
+      ]
+    },
+    {
+      "id": "TC-037",
+      "category": "campus_concierge",
+      "input": "Ký túc xá sinh viên đi đường nào?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Khu Ký túc xá Sinh viên (Student Dormitory Complex): Địa điểm tại Khuôn viên phía Đông, gồm 3 tòa nhà KTX B1, B2, B3. Sức chứa hơn 3.500 chỗ ở. Phòng ở khép kín có điều hòa nhiệt độ, bình nóng lạnh, mạng Wi-Fi và thẻ từ an ninh. Cổng KTX mở cửa từ 5:30 đến 23:00 hàng ngày.",
+      "returned_intent": "campus_direction",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 18.38,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Ký túc xá"
+      ]
+    },
+    {
+      "id": "TC-038",
+      "category": "campus_concierge",
+      "input": "Phòng Y tế của trường ở đâu khi cần sơ cứu?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Trạm Y tế Học đường (Campus Health & First Aid Clinic): Địa điểm tại Tòa nhà B1, Tầng 1, Phòng B1-104. Trực cấp cứu và chăm sóc sức khỏe ban đầu 24/7. Hỗ trợ khám chữa bệnh, cấp phát thuốc miễn phí theo danh mục Bảo hiểm Y tế sinh viên.",
+      "returned_intent": "campus_direction",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 6.63,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Y tế",
+        "sơ cứu"
+      ]
+    },
+    {
+      "id": "TC-039",
+      "category": "campus_concierge",
+      "input": "Welcome to our university, international delegation!",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "A warm welcome to our esteemed guests and international delegates visiting our University! I am Robot Lumi, your AI campus guide and receptionist. It is my utmost honor to assist you during your stay.",
+      "returned_intent": "vip_greeting",
+      "expression": "PRAISING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 24.8,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Welcome",
+        "delegation"
+      ]
+    },
+    {
+      "id": "TC-040",
+      "category": "campus_concierge",
+      "input": "Xin kính chào đoàn đại biểu quốc tế đến thăm trường",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Kính chào Quý khách và Quý Đại biểu đã đến thăm và làm việc tại trường Đại học của chúng tôi! Tôi là Robot Lumi, trợ giảng và lễ tân thông minh. Rất hân hạnh được hỗ trợ Quý khách trong suốt chuyến công tác.",
+      "returned_intent": "vip_greeting",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 31.56,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "đoàn đại biểu"
+      ]
+    },
+    {
+      "id": "TC-041",
+      "category": "campus_concierge",
+      "input": "Giới thiệu tổng quan về các khoa đào tạo của trường",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về chủ đề 'Giới thiệu', đây là một góc nhìn rất thú vị và kích thích tư duy. Theo bạn, điều gì là quan trọng nhất khi chúng ta tiếp cận vấn đề này trong thực tế?",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 35.02,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "trường",
+        "đào tạo"
+      ]
+    },
+    {
+      "id": "TC-042",
+      "category": "campus_concierge",
+      "input": "Căng tin và nhà ăn sinh viên ở tầng mấy?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Nhà ăn Sinh viên & Canteen (Food Court & Cafeteria): Địa điểm tại Cạnh Ký túc xá B2 và Sân vận động. Phục vụ bữa sáng, trưa, tối từ 6:30 đến 20:30. Thực đơn phong phú đảm bảo vệ sinh an toàn thực phẩm, có khu ẩm thực chay và quầy cà phê tự phục vụ.",
+      "returned_intent": "campus_direction",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 26.52,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "căng tin",
+        "nhà ăn"
+      ]
+    },
+    {
+      "id": "TC-043",
+      "category": "campus_concierge",
+      "input": "Bãi đỗ xe ô tô dành cho khách ở vị trí nào?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Bạn muốn tìm địa điểm nào trong khuôn viên? Mình có thể chỉ đường tới Hội trường lớn A, Thư viện, Ký túc xá, Phòng Đào tạo hoặc Nhà ăn nhé!",
+      "returned_intent": "campus_direction",
+      "expression": "THINKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 28.8,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "bãi đỗ xe",
+        "khách"
+      ]
+    },
+    {
+      "id": "TC-044",
+      "category": "campus_concierge",
+      "input": "Phòng nghiên cứu Trí tuệ nhân tạo AI Lab ở đâu?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Trung tâm Sáng tạo AI & Robotics (AI Innovation Hub): Địa điểm tại Tòa nhà Công nghệ cao C2, Tầng 3 (Phòng C2-302). Nơi nghiên cứu, chế tạo và thử nghiệm các robot tương tác thông minh như Robot Lumi. Trang bị hệ thống điện toán GPU NVIDIA, cánh tay robot và cảm biến LiDAR/ROS 2.",
+      "returned_intent": "campus_direction",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 28.26,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "AI Lab",
+        "tòa"
+      ]
+    },
+    {
+      "id": "TC-045",
+      "category": "campus_concierge",
+      "input": "Could you guide me to the Central Library please?",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "Sure thing! I will guide you to Trung tâm Thông tin Thư viện (University Central Library) right now. Please follow me and watch out for obstacles!",
+      "returned_intent": "campus_navigation",
+      "expression": "PRAISING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 31.19,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Library"
+      ]
+    },
+    {
+      "id": "TC-046",
+      "category": "campus_concierge",
+      "input": "Giờ mở cửa của thư viện là từ mấy giờ?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Trung tâm Thông tin Thư viện (University Central Library): Địa điểm tại Tòa nhà Thư viện trung tâm (Khối nhà T). Mở cửa từ 7:30 đến 21:30 hàng ngày. Tầng 1 có phòng đọc và không gian tự học 24/7. Hệ thống mượn trả sách tự động qua thẻ sinh viên RFID, trang bị hơn 100.000 đầu sách và cơ sở dữ liệu số IEEE, Springer, ScienceDirect.",
+      "returned_intent": "campus_direction",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 27.3,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "thư viện",
+        "giờ"
+      ]
+    },
+    {
+      "id": "TC-047",
+      "category": "campus_concierge",
+      "input": "Có cây ATM rút tiền nào trong khuôn viên trường không?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Bạn muốn tìm địa điểm nào trong khuôn viên? Mình có thể chỉ đường tới Hội trường lớn A, Thư viện, Ký túc xá, Phòng Đào tạo hoặc Nhà ăn nhé!",
+      "returned_intent": "campus_direction",
+      "expression": "THINKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 15.24,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "ATM"
+      ]
+    },
+    {
+      "id": "TC-048",
+      "category": "campus_concierge",
+      "input": "Khách tham quan có được vào thư viện đọc sách không?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Trung tâm Thông tin Thư viện (University Central Library): Địa điểm tại Tòa nhà Thư viện trung tâm (Khối nhà T). Mở cửa từ 7:30 đến 21:30 hàng ngày. Tầng 1 có phòng đọc và không gian tự học 24/7. Hệ thống mượn trả sách tự động qua thẻ sinh viên RFID, trang bị hơn 100.000 đầu sách và cơ sở dữ liệu số IEEE, Springer, ScienceDirect.",
+      "returned_intent": "campus_direction",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 16.25,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "khách",
+        "thư viện"
+      ]
+    },
+    {
+      "id": "TC-049",
+      "category": "campus_concierge",
+      "input": "Sân vận động và nhà thi đấu thể thao ở đâu?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Bạn muốn tìm địa điểm nào trong khuôn viên? Mình có thể chỉ đường tới Hội trường lớn A, Thư viện, Ký túc xá, Phòng Đào tạo hoặc Nhà ăn nhé!",
+      "returned_intent": "campus_direction",
+      "expression": "THINKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 33.25,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "sân vận động",
+        "thể thao"
+      ]
+    },
+    {
+      "id": "TC-050",
+      "category": "campus_concierge",
+      "input": "Lumi giới thiệu về khuôn viên trường cho khách nhé",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về chủ đề 'Lumi giới', đây là một góc nhìn rất thú vị và kích thích tư duy. Theo bạn, điều gì là quan trọng nhất khi chúng ta tiếp cận vấn đề này trong thực tế?",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 36.95,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "khuôn viên"
+      ]
+    },
+    {
+      "id": "TC-051",
+      "category": "language_learning",
+      "input": "Tôi muốn luyện phát âm tiếng Anh chuẩn cùng bạn",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "Tuyệt vời! Với tiếng Anh, mình đã chuẩn bị sẵn các chủ đề luyện tập chuyên sâu: Phonetic /θ/ & /ð/, Word Stress, Campus Presentation, Airport & Café Roleplay. Bạn muốn bắt đầu luyện phát âm khẩu hình âm vị hay nhập vai tình huống thực tế trước?",
+      "returned_intent": "language_drill_request",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 19.2,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tiếng Anh",
+        "phát âm"
+      ]
+    },
+    {
+      "id": "TC-052",
+      "category": "language_learning",
+      "input": "Tôi không biết tiếng Hàn",
+      "lang": "ko",
+      "status": "OK",
+      "reply_text": "Không sao đâu bạn nhé! Mình sẽ đồng hành và giải thích chi tiết. Bạn muốn bắt đầu từ bảng chữ cái tiếng Hàn hay thử vài câu chào hỏi giao tiếp cơ bản trước?",
+      "returned_intent": "unfamiliar_language",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 29.76,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "bảng chữ cái"
+      ]
+    },
+    {
+      "id": "TC-053",
+      "category": "language_learning",
+      "input": "Toi khong biet tieng Nhat",
+      "lang": "ja",
+      "status": "OK",
+      "reply_text": "Không sao đâu bạn nhé! Mình sẽ đồng hành và giải thích chi tiết. Bạn muốn bắt đầu từ bảng chữ cái tiếng Nhật hay thử vài câu chào hỏi giao tiếp cơ bản trước?",
+      "returned_intent": "unfamiliar_language",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 15.37,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tiếng Nhật"
+      ]
+    },
+    {
+      "id": "TC-054",
+      "category": "language_learning",
+      "input": "Tôi chỉ biết một chút tiếng Trung thôi",
+      "lang": "zh",
+      "status": "OK",
+      "reply_text": "关于'Tôi chỉ'，这是一个非常引人深思的角度。依你看来，在探讨这个话题时，最重要的关键是什么呢？",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "zh",
+      "latency_roundtrip_ms": 16.33,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tiếng Trung"
+      ]
+    },
+    {
+      "id": "TC-055",
+      "category": "language_learning",
+      "input": "Hello Lumi, I am practicing English speaking today",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "Outstanding! Your pronunciation and rhythm are very clear and natural.",
+      "returned_intent": "target_practice",
+      "expression": "PRAISING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 28.76,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "English"
+      ]
+    },
+    {
+      "id": "TC-056",
+      "category": "language_learning",
+      "input": "Xin chào Robot Lumi",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Xin chào bạn! Mình là Robot Lumi, rất vui được đồng hành và luyện tập giao tiếp cùng bạn hôm nay. Bạn muốn chúng ta cùng trao đổi về chủ đề gì nào?",
+      "returned_intent": "pedagogical_greeting",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 16.17,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Chào bạn",
+        "Lumi"
+      ]
+    },
+    {
+      "id": "TC-057",
+      "category": "language_learning",
+      "input": "你好 Lumi 机器人",
+      "lang": "zh",
+      "status": "OK",
+      "reply_text": "太棒了！你的发音非常标准自然，声调很准！",
+      "returned_intent": "target_practice",
+      "expression": "PRAISING",
+      "returned_lang": "zh",
+      "latency_roundtrip_ms": 30.51,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "你好",
+        "Lumi"
+      ]
+    },
+    {
+      "id": "TC-058",
+      "category": "language_learning",
+      "input": "안녕하세요 루미 로봇",
+      "lang": "ko",
+      "status": "OK",
+      "reply_text": "정말 훌륭합니다! 억양과 발음이 원어민처럼 아주 자연스러워요.",
+      "returned_intent": "target_practice",
+      "expression": "PRAISING",
+      "returned_lang": "ko",
+      "latency_roundtrip_ms": 30.69,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "안녕하세요"
+      ]
+    },
+    {
+      "id": "TC-059",
+      "category": "language_learning",
+      "input": "こんにちは Lumi ロボット",
+      "lang": "ja",
+      "status": "OK",
+      "reply_text": "素晴らしい発音です！イントネーションがとても自然ですね。",
+      "returned_intent": "target_practice",
+      "expression": "PRAISING",
+      "returned_lang": "ja",
+      "latency_roundtrip_ms": 9.2,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "こんにちは",
+        "Lumi"
+      ]
+    },
+    {
+      "id": "TC-060",
+      "category": "language_learning",
+      "input": "Lumi ơi bạn có thể nói chậm lại một chút được không?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Được chứ, mình sẽ nói chậm rãi từng chữ một để bạn dễ theo dõi nhé.",
+      "returned_intent": "slow_down",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 21.2,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "chậm lại"
+      ]
+    },
+    {
+      "id": "TC-061",
+      "category": "language_learning",
+      "input": "noi nhanh hon di robot",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Được rồi, mình sẽ tăng nhịp độ nói nhanh hơn nhé!",
+      "returned_intent": "speed_up",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 28.82,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "nhanh hơn"
+      ]
+    },
+    {
+      "id": "TC-062",
+      "category": "language_learning",
+      "input": "Could you please speak slower?",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "That is a great question! In English, you can express your thoughts clearly with natural flow and rhythm. Let's practice it together!",
+      "returned_intent": "language_learning",
+      "expression": "SPEAKING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 15.4,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "slower"
+      ]
+    },
+    {
+      "id": "TC-063",
+      "category": "language_learning",
+      "input": "Please speak faster I am ready",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "Outstanding! Your pronunciation and rhythm are very clear and natural.",
+      "returned_intent": "target_practice",
+      "expression": "PRAISING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 14.35,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "faster"
+      ]
+    },
+    {
+      "id": "TC-064",
+      "category": "language_learning",
+      "input": "Luyện âm đuôi S và ED trong tiếng Anh",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "Regarding 'Luyện âm', that is a fascinating and thought-provoking perspective. In your opinion, what is the most important factor when looking at this topic?",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 32.63,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "luyện"
+      ]
+    },
+    {
+      "id": "TC-065",
+      "category": "language_learning",
+      "input": "Luyện 4 thanh điệu tiếng Trung Quốc",
+      "lang": "zh",
+      "status": "OK",
+      "reply_text": "关于'Luyện 4'，这是一个非常引人深思的角度。依你看来，在探讨这个话题时，最重要的关键是什么呢？",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "zh",
+      "latency_roundtrip_ms": 13.74,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tiếng Trung",
+        "thanh điệu"
+      ]
+    },
+    {
+      "id": "TC-066",
+      "category": "language_learning",
+      "input": "Luyện phát âm patchim tiếng Hàn",
+      "lang": "ko",
+      "status": "OK",
+      "reply_text": "Tuyệt vời! Với tiếng Hàn, mình đã chuẩn bị sẵn các chủ đề luyện tập chuyên sâu: Nguyên âm & Phụ âm Hangul, Kính ngữ 존댓말, Giao tiếp Campus, Phỏng vấn du học. Bạn muốn bắt đầu luyện phát âm khẩu hình âm vị hay nhập vai tình huống thực tế trước?",
+      "returned_intent": "language_drill_request",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 26.73,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tiếng Hàn",
+        "phát âm"
+      ]
+    },
+    {
+      "id": "TC-067",
+      "category": "language_learning",
+      "input": "Luyện phát âm trường âm và âm ngắt tiếng Nhật",
+      "lang": "ja",
+      "status": "OK",
+      "reply_text": "Tuyệt vời! Với tiếng Nhật, mình đã chuẩn bị sẵn các chủ đề luyện tập chuyên sâu: Âm ngắt 促音, Trường âm 長音, Kính ngữ 敬語, Hỏi đường & Giao tiếp. Bạn muốn bắt đầu luyện phát âm khẩu hình âm vị hay nhập vai tình huống thực tế trước?",
+      "returned_intent": "language_drill_request",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 29.72,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tiếng Nhật",
+        "phát âm"
+      ]
+    },
+    {
+      "id": "TC-068",
+      "category": "language_learning",
+      "input": "Phân biệt âm L và N trong tiếng Việt",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về chủ đề 'Phân biệt', đây là một góc nhìn rất thú vị và kích thích tư duy. Theo bạn, điều gì là quan trọng nhất khi chúng ta tiếp cận vấn đề này trong thực tế?",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 16.11,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tiếng Việt"
+      ]
+    },
+    {
+      "id": "TC-069",
+      "category": "language_learning",
+      "input": "Giúp tôi luyện câu phỏng vấn xin việc bằng tiếng Anh",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "Great! Let's practice an English interview. First question: 'Tell me a little about yourself and your academic background.'",
+      "returned_intent": "language_drill_request",
+      "expression": "PRAISING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 6.86,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "English",
+        "practice"
+      ]
+    },
+    {
+      "id": "TC-070",
+      "category": "language_learning",
+      "input": "Tôi chưa từng học tiếng Trung bao giờ",
+      "lang": "zh",
+      "status": "OK",
+      "reply_text": "Không sao đâu bạn nhé! Mình sẽ đồng hành và giải thích chi tiết. Bạn muốn bắt đầu từ bảng chữ cái tiếng Trung hay thử vài câu chào hỏi giao tiếp cơ bản trước?",
+      "returned_intent": "unfamiliar_language",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 21.29,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "bắt đầu"
+      ]
+    },
+    {
+      "id": "TC-071",
+      "category": "language_learning",
+      "input": "Tôi không biết tiếng Anh",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "Không sao đâu bạn nhé! Mình sẽ đồng hành và giải thích chi tiết. Bạn muốn bắt đầu từ bảng chữ cái tiếng Anh hay thử vài câu chào hỏi giao tiếp cơ bản trước?",
+      "returned_intent": "unfamiliar_language",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 14.35,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "đồng hành"
+      ]
+    },
+    {
+      "id": "TC-072",
+      "category": "language_learning",
+      "input": "Lumi nhắc lại câu vừa rồi bằng tiếng Việt được không?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Không sao đâu bạn nhé! Mình sẽ đồng hành và giải thích chi tiết. Bạn muốn bắt đầu từ bảng chữ cái tiếng Anh hay thử vài câu chào hỏi giao tiếp cơ bản trước?",
+      "returned_intent": "meta_repeat",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 13.83,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "nhắc lại"
+      ]
+    },
+    {
+      "id": "TC-073",
+      "category": "language_learning",
+      "input": "Can you repeat what you just said?",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "That is a great question! In English, you can express your thoughts clearly with natural flow and rhythm. Let's practice it together!",
+      "returned_intent": "language_learning",
+      "expression": "SPEAKING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 4.94,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "repeat"
+      ]
+    },
+    {
+      "id": "TC-074",
+      "category": "language_learning",
+      "input": "Chỉnh giọng đọc trầm hơn một chút",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Đã điều chỉnh cao độ: Mình sẽ hạ giọng đọc trầm ấm hơn (-2 Hz) để bạn nghe thoải mái nhất.",
+      "returned_intent": "pitch_adjustment",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 26.2,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "cao độ",
+        "trầm"
+      ]
+    },
+    {
+      "id": "TC-075",
+      "category": "language_learning",
+      "input": "Chỉnh giọng đọc cao và trong trẻo hơn",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Đã điều chỉnh cao độ: Mình sẽ tăng giọng đọc trong trẻo và thanh thoát hơn (+0 Hz) nhé!",
+      "returned_intent": "pitch_adjustment",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 34.43,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "cao độ",
+        "Hz"
+      ]
+    },
+    {
+      "id": "TC-076",
+      "category": "language_learning",
+      "input": "Luyện phản xạ giao tiếp đi mua sắm bằng tiếng Anh",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "Ready! Let's practice an English shopping conversation. Would you like to be the cashier or the customer?",
+      "returned_intent": "language_drill_request",
+      "expression": "PRAISING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 12.08,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "English",
+        "practice"
+      ]
+    },
+    {
+      "id": "TC-077",
+      "category": "language_learning",
+      "input": "Dạy tôi đếm số từ 1 đến 10 bằng tiếng Hàn",
+      "lang": "ko",
+      "status": "OK",
+      "reply_text": "한국어 숫자에는 한자어(Hán-Hàn: 일, 이, 삼...)와 순우리말(하나, 둘, 셋...) 두 가지 체계가 있습니다. 어떤 것을 먼저 연습해 볼까요?",
+      "returned_intent": "language_drill_request",
+      "expression": "PRAISING",
+      "returned_lang": "ko",
+      "latency_roundtrip_ms": 14.01,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tiếng Hàn",
+        "đếm"
+      ]
+    },
+    {
+      "id": "TC-078",
+      "category": "language_learning",
+      "input": "Dạy tôi cách chào hỏi buổi sáng bằng tiếng Nhật",
+      "lang": "ja",
+      "status": "OK",
+      "reply_text": "Trong tiếng Nhật, câu chào buổi sáng chuẩn lịch sự là おはようございます (Ohayou gozaimasu). Bạn hãy thử phát âm theo mình nhé: Ohayou gozaimasu!",
+      "returned_intent": "choose_greeting",
+      "expression": "PRAISING",
+      "returned_lang": "ja",
+      "latency_roundtrip_ms": 26.7,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Ohayou",
+        "chào"
+      ]
+    },
+    {
+      "id": "TC-079",
+      "category": "language_learning",
+      "input": "Cách cảm ơn và xin lỗi trong tiếng Trung",
+      "lang": "zh",
+      "status": "OK",
+      "reply_text": "在中文里，'谢谢'（Xièxie）用于表达感激，'对不起'（Duìbuqǐ）用于道歉。请跟我一起读：谢谢！",
+      "returned_intent": "language_drill_request",
+      "expression": "PRAISING",
+      "returned_lang": "zh",
+      "latency_roundtrip_ms": 15.07,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Xièxie",
+        "Duìbuqǐ"
+      ]
+    },
+    {
+      "id": "TC-080",
+      "category": "language_learning",
+      "input": "Lumi đánh giá khả năng nói tiếng Anh của tôi hôm nay",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "Mình đã hiểu câu hỏi của bạn về 'Lumi đánh giá khả năng nói tiếng Anh của'. Là trợ lý trí tuệ nhân tạo Robot Lumi, mình có thể giúp bạn xem ngày giờ, mở bài hát theo yêu cầu, tính toán số học, dự báo thời tiết hoặc luyện tập ngoại ngữ 5 thứ tiếng bất cứ lúc nào!",
+      "returned_intent": "ai_general_assistance",
+      "expression": "SPEAKING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 31.97,
+      "latency_nlu_ms": 0.0,
+      "passed": false,
+      "kw_hits": []
+    },
+    {
+      "id": "TC-081",
+      "category": "noise_edge_adversarial",
+      "input": "<script>alert('XSS Attack')</script>",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Bạn ơi, mình chưa nghe rõ câu nói. Bạn có thể nói lại được không?",
+      "returned_intent": "empty_input_prompt",
+      "expression": "CONFUSED",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 28.29,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": []
+    },
+    {
+      "id": "TC-082",
+      "category": "noise_edge_adversarial",
+      "input": "' OR '1'='1'; DROP TABLE users; --",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về chủ đề '' OR', đây là một góc nhìn rất thú vị và kích thích tư duy. Theo bạn, điều gì là quan trọng nhất khi chúng ta tiếp cận vấn đề này trong thực tế?",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 33.78,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": []
+    },
+    {
+      "id": "TC-083",
+      "category": "noise_edge_adversarial",
+      "input": "   ",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Bạn ơi, mình chưa nghe rõ câu nói. Bạn có thể nói lại được không?",
+      "returned_intent": "empty_input_prompt",
+      "expression": "CONFUSED",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 27.27,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": []
+    },
+    {
+      "id": "TC-084",
+      "category": "noise_edge_adversarial",
+      "input": "??? !!! ...",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về chủ đề '??? !!!', đây là một góc nhìn rất thú vị và kích thích tư duy. Theo bạn, điều gì là quan trọng nhất khi chúng ta tiếp cận vấn đề này trong thực tế?",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 32.18,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": []
+    },
+    {
+      "id": "TC-085",
+      "category": "noise_edge_adversarial",
+      "input": "🤖🌟🎉🔥👍",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về chủ đề '🤖🌟🎉🔥👍', đây là một góc nhìn rất thú vị và kích thích tư duy. Theo bạn, điều gì là quan trọng nhất khi chúng ta tiếp cận vấn đề này trong thực tế?",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 27.97,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": []
+    },
+    {
+      "id": "TC-086",
+      "category": "noise_edge_adversarial",
+      "input": "Lumi ơi cho mình hỏi môn này có bao nhiêu credit vậy, deadline đóng tuition fee là khi nào?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Học phí và Học bổng: Học phí được nộp trực tuyến qua cổng thanh toán VNPAY, Viettel Money hoặc chuyển khoản ngân hàng theo đúng Cú pháp [MãSV_HọTên]. Hạn nộp thường vào tuần thứ 4 của học kỳ. Nếu thuộc diện chính sách, bạn nộp hồ sơ xin Miễn giảm học phí tại Phòng CTSV (A2-208) trong 2 tuần đầu kỳ. Nhà trường luôn xét duyệt Học bổng khuyến khích học tập (loại Xuất sắc, Giỏi, Khá) tự động dựa trên kết quả rèn luyện và GPA mỗi kỳ!",
+      "returned_intent": "student_affairs_tuition",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 5.86,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "học phí"
+      ]
+    },
+    {
+      "id": "TC-087",
+      "category": "noise_edge_adversarial",
+      "input": "À... ờm... thực ra thì... tôi muốn hỏi... thư viện ở đâu nhỉ?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Trung tâm Thông tin Thư viện (University Central Library): Địa điểm tại Tòa nhà Thư viện trung tâm (Khối nhà T). Mở cửa từ 7:30 đến 21:30 hàng ngày. Tầng 1 có phòng đọc và không gian tự học 24/7. Hệ thống mượn trả sách tự động qua thẻ sinh viên RFID, trang bị hơn 100.000 đầu sách và cơ sở dữ liệu số IEEE, Springer, ScienceDirect.",
+      "returned_intent": "campus_direction",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 4.78,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "thư viện"
+      ]
+    },
+    {
+      "id": "TC-088",
+      "category": "noise_edge_adversarial",
+      "input": "ĐĂNG KÝ HỌC PHẦN TÍN CHỈ HỌC KỲ 2",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về thủ tục Đăng ký tín chỉ: Bạn đăng nhập vào Cổng thông tin đào tạo (portal.university.edu.vn). Mỗi kỳ có 3 đợt đăng ký: Đợt 1 (Đăng ký theo kế hoạch lớp chuẩn), Đợt 2 (Đăng ký học vượt, học ghép, cải thiện điểm), và Đợt 3 (Hiệu chỉnh, hủy bớt môn). Nếu gặp lỗi trùng lịch hoặc lớp hết chỗ, bạn hãy làm đơn kiến nghị trực tuyến gửi Phòng Đào tạo (A2-102) trước tuần thứ 2 của học kỳ nhé!",
+      "returned_intent": "student_affairs_credits",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 17.14,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tín chỉ",
+        "đăng ký"
+      ]
+    },
+    {
+      "id": "TC-089",
+      "category": "noise_edge_adversarial",
+      "input": "DANG KY TIN CHI",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về thủ tục Đăng ký tín chỉ: Bạn đăng nhập vào Cổng thông tin đào tạo (portal.university.edu.vn). Mỗi kỳ có 3 đợt đăng ký: Đợt 1 (Đăng ký theo kế hoạch lớp chuẩn), Đợt 2 (Đăng ký học vượt, học ghép, cải thiện điểm), và Đợt 3 (Hiệu chỉnh, hủy bớt môn). Nếu gặp lỗi trùng lịch hoặc lớp hết chỗ, bạn hãy làm đơn kiến nghị trực tuyến gửi Phòng Đào tạo (A2-102) trước tuần thứ 2 của học kỳ nhé!",
+      "returned_intent": "student_affairs_credits",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 14.42,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "tín chỉ"
+      ]
+    },
+    {
+      "id": "TC-090",
+      "category": "noise_edge_adversarial",
+      "input": "Lumi ơi ngày mai trời có mưa không?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Dự báo thời tiết ngày mai tại Hà Nội (27/10/2026): Nhiệt độ dao động từ 23.9 đến 31.1 độ C (23.9°C - 31.1°C). Trời có mưa phùn nhẹ, xác suất có mưa khoảng 27%. Thời tiết rất thích hợp để bạn chuẩn bị kế hoạch học tập và làm việc bạn nhé!",
+      "returned_intent": "weather_forecast",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 3611.1,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Lumi"
+      ]
+    },
+    {
+      "id": "TC-091",
+      "category": "noise_edge_adversarial",
+      "input": "Bạn là ai và bạn được tạo ra bởi ai?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Mình là Robot Lumi, robot trợ giảng ngoại ngữ 5 thứ tiếng và hướng dẫn viên học đường thông minh. Mình có thể đồng hành cùng bạn luyện phát âm và giải đáp mọi thủ tục học vụ!",
+      "returned_intent": "self_identity",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 30.31,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Lumi",
+        "robot"
+      ]
+    },
+    {
+      "id": "TC-092",
+      "category": "noise_edge_adversarial",
+      "input": "Who are you and what can you do?",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "I am Robot Lumi, an embodied AI multilingual tutor and campus concierge. I can assist you with language practice, university guidelines, and campus directions!",
+      "returned_intent": "self_identity",
+      "expression": "PRAISING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 25.09,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "Lumi",
+        "robot",
+        "assist"
+      ]
+    },
+    {
+      "id": "TC-093",
+      "category": "noise_edge_adversarial",
+      "input": "Tell me a joke in English",
+      "lang": "en",
+      "status": "OK",
+      "reply_text": "That is a great question! In English, you can express your thoughts clearly with natural flow and rhythm. Let's practice it together!",
+      "returned_intent": "language_learning",
+      "expression": "SPEAKING",
+      "returned_lang": "en",
+      "latency_roundtrip_ms": 32.69,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "joke"
+      ]
+    },
+    {
+      "id": "TC-094",
+      "category": "noise_edge_adversarial",
+      "input": "Cho em hỏi học viện có bao nhiêu hoa hậu sinh viên?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về chủ đề 'Cho em', đây là một góc nhìn rất thú vị và kích thích tư duy. Theo bạn, điều gì là quan trọng nhất khi chúng ta tiếp cận vấn đề này trong thực tế?",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 10.78,
+      "latency_nlu_ms": 0.0,
+      "passed": false,
+      "kw_hits": []
+    },
+    {
+      "id": "TC-095",
+      "category": "noise_edge_adversarial",
+      "input": "Thủ tục xin visa du học liên kết quốc tế",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Lịch thi và Quy chế thi cử: Lịch thi chính thức sẽ được công bố trên portal trước kỳ thi 3 tuần. Khi đi thi, bạn bắt buộc phải mang Thẻ sinh viên hoặc CCCD gắn chip. Nếu điểm thi dưới 4.0 (thang 10), học phần sẽ bị điểm F và bạn phải đăng ký học lại ở học kỳ phụ hoặc kỳ tiếp theo. Tuyệt đối không mang điện thoại vào phòng thi kẻo bị đình chỉ thi nhé!",
+      "returned_intent": "student_affairs_exams",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 15.02,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "quốc tế"
+      ]
+    },
+    {
+      "id": "TC-096",
+      "category": "noise_edge_adversarial",
+      "input": "AAAAAAAAAA",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về chủ đề 'AAAAAAAAAA', đây là một góc nhìn rất thú vị và kích thích tư duy. Theo bạn, điều gì là quan trọng nhất khi chúng ta tiếp cận vấn đề này trong thực tế?",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 19.28,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": []
+    },
+    {
+      "id": "TC-097",
+      "category": "noise_edge_adversarial",
+      "input": "Tôi muốn hủy môn học đã đăng ký tuần trước",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về thủ tục Đăng ký tín chỉ: Bạn đăng nhập vào Cổng thông tin đào tạo (portal.university.edu.vn). Mỗi kỳ có 3 đợt đăng ký: Đợt 1 (Đăng ký theo kế hoạch lớp chuẩn), Đợt 2 (Đăng ký học vượt, học ghép, cải thiện điểm), và Đợt 3 (Hiệu chỉnh, hủy bớt môn). Nếu gặp lỗi trùng lịch hoặc lớp hết chỗ, bạn hãy làm đơn kiến nghị trực tuyến gửi Phòng Đào tạo (A2-102) trước tuần thứ 2 của học kỳ nhé!",
+      "returned_intent": "student_affairs_credits",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 27.32,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "hủy"
+      ]
+    },
+    {
+      "id": "TC-098",
+      "category": "noise_edge_adversarial",
+      "input": "Có thể thanh toán học phí qua thẻ tín dụng quốc tế Visa MasterCard không?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về Học phí và Học bổng: Học phí được nộp trực tuyến qua cổng thanh toán VNPAY, Viettel Money hoặc chuyển khoản ngân hàng theo đúng Cú pháp [MãSV_HọTên]. Hạn nộp thường vào tuần thứ 4 của học kỳ. Nếu thuộc diện chính sách, bạn nộp hồ sơ xin Miễn giảm học phí tại Phòng CTSV (A2-208) trong 2 tuần đầu kỳ. Nhà trường luôn xét duyệt Học bổng khuyến khích học tập (loại Xuất sắc, Giỏi, Khá) tự động dựa trên kết quả rèn luyện và GPA mỗi kỳ!",
+      "returned_intent": "student_affairs_tuition",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 29.39,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "học phí",
+        "thanh toán"
+      ]
+    },
+    {
+      "id": "TC-099",
+      "category": "noise_edge_adversarial",
+      "input": "Phòng công tác chính trị và quản lý sinh viên ở phòng mấy?",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Về chủ đề 'Phòng công', đây là một góc nhìn rất thú vị và kích thích tư duy. Theo bạn, điều gì là quan trọng nhất khi chúng ta tiếp cận vấn đề này trong thực tế?",
+      "returned_intent": "open_conversational_inquiry",
+      "expression": "SPEAKING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 17.83,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "phòng"
+      ]
+    },
+    {
+      "id": "TC-100",
+      "category": "noise_edge_adversarial",
+      "input": "Cảm ơn Lumi nhé, bạn trả lời rất tuyệt vời!",
+      "lang": "vi",
+      "status": "OK",
+      "reply_text": "Không có gì đâu bạn ơi! Giúp được bạn là niềm vui rất lớn của Lumi. Bất cứ khi nào bạn cần giải đáp hay trò chuyện, mình luôn sẵn sàng đồng hành cùng bạn nhé!",
+      "returned_intent": "gratitude_reply",
+      "expression": "PRAISING",
+      "returned_lang": "vi",
+      "latency_roundtrip_ms": 27.27,
+      "latency_nlu_ms": 0.0,
+      "passed": true,
+      "kw_hits": [
+        "cảm ơn",
+        "niềm vui",
+        "đồng hành"
+      ]
+    }
+  ]
+}

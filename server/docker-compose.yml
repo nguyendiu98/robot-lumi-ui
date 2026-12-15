@@ -1,0 +1,125 @@
+services:
+  # 1. Mosquitto MQTT Broker (1883 TCP, 9001 WebSockets)
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: lumi_mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl.conf:/etc/mosquitto/acl.conf:ro
+      - ./mosquitto/passwd:/etc/mosquitto/passwd:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 1883 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. MySQL 8 Database with ngram parser & initial schema
+  mysql:
+    image: mysql:8.0
+    container_name: lumi_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_secret}
+      MYSQL_DATABASE: ${DB_DATABASE:-lumi}
+      MYSQL_USER: ${DB_USERNAME:-lumi}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-lumi_secret}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_secret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # 3. Laravel Admin Application (PHP 8.2 FPM)
+  laravel-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lumi_laravel_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./laravel-admin:/var/www/html
+      - ../data/kb_seed.csv:/var/www/data/kb_seed.csv:ro
+    environment:
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-lumi}
+      DB_USERNAME: ${DB_USERNAME:-lumi}
+      DB_PASSWORD: ${DB_PASSWORD:-lumi_secret}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-lumi_admin_secret_2026}
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      MQTT_CLIENT_ID: laravel-admin
+      MQTT_USER: ${MQTT_USER:-laravel}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-laravel_admin_secret_2026}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+
+  # 4. MQTT Listener Worker (Background Consumer for Robot Telemetry/Turns)
+  mqtt-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lumi_mqtt_worker
+    restart: unless-stopped
+    working_dir: /var/www/html
+    command: ["php", "artisan", "mqtt:listen"]
+    volumes:
+      - ./laravel-admin:/var/www/html
+    environment:
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-lumi}
+      DB_USERNAME: ${DB_USERNAME:-lumi}
+      DB_PASSWORD: ${DB_PASSWORD:-lumi_secret}
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      MQTT_CLIENT_ID: laravel-worker
+      MQTT_USER: ${MQTT_USER:-laravel}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-laravel_admin_secret_2026}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+      laravel-app:
+        condition: service_started
+
+  # 5. Nginx Web Server (Laravel Admin + Kiosk Display)
+  nginx:
+    image: nginx:alpine
+    container_name: lumi_nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./laravel-admin:/var/www/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../web:/var/www/kiosk_static:ro
+    depends_on:
+      - laravel-app
+
+volumes:
+  mysql_data:
+  mosquitto_data:
+  mosquitto_log:

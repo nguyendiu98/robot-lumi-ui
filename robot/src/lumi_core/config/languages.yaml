@@ -1,0 +1,7 @@
+# Ngôn ngữ hỗ trợ và giọng đọc (5 ngôn ngữ chuẩn Lumi AI OS).
+languages:
+  vi: {name: tiếng Việt,  stt_hint: vi-VN, tts_voice: "vi-VN-HoaiMyNeural"}
+  en: {name: tiếng Anh,   stt_hint: en-US, tts_voice: "en-US-JennyNeural"}
+  ja: {name: tiếng Nhật,  stt_hint: ja-JP, tts_voice: "ja-JP-NanamiNeural"}
+  ko: {name: tiếng Hàn,   stt_hint: ko-KR, tts_voice: "ko-KR-SunHiNeural"}
+  zh: {name: tiếng Trung, stt_hint: zh-CN, tts_voice: "zh-CN-XiaoxiaoNeural"}

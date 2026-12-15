@@ -1,0 +1,35 @@
+newmtl floor
+Ka 0.900 0.900 0.900
+Kd 1.000 1.000 1.000
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/obsidian_tech_floor.png
+
+newmtl neon_cyan
+Ka 0.126 0.792 0.900
+Kd 0.140 0.880 1.000
+Ks 0.140 0.140 0.140
+Ke 0.180 0.720 0.920
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl neon_emerald
+Ka 0.144 0.828 0.576
+Kd 0.160 0.920 0.640
+Ks 0.140 0.140 0.140
+Ke 0.140 0.750 0.480
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl wall_dark
+Ka 0.090 0.117 0.162
+Kd 0.100 0.130 0.180
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+

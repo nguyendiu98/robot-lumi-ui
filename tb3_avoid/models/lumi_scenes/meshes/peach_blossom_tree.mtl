@@ -1,0 +1,36 @@
+newmtl bark
+Ka 0.306 0.180 0.144
+Kd 0.340 0.200 0.160
+Ks 0.140 0.140 0.140
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl blossom
+Ka 0.900 0.900 0.900
+Kd 1.000 1.000 1.000
+Ks 0.140 0.140 0.140
+Ke 0.140 0.050 0.080
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/peach_blossom_canopy.png
+
+newmtl tet_red
+Ka 0.828 0.126 0.198
+Kd 0.920 0.140 0.220
+Ks 0.140 0.140 0.140
+Ke 0.350 0.040 0.060
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl gold
+Ka 0.900 0.738 0.180
+Kd 1.000 0.820 0.200
+Ks 0.140 0.140 0.140
+Ke 0.250 0.180 0.020
+Ns 28.0
+d 1.0
+illum 2
+

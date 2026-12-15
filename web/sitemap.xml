@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <!-- Trang chủ Bảng điều khiển Robot LUMI OS v10.0 -->
+  <url>
+    <loc>https://lumi-robot.vn/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://lumi-robot.vn/?lang=vi"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumi-robot.vn/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://lumi-robot.vn/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://lumi-robot.vn/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://lumi-robot.vn/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumi-robot.vn/"/>
+  </url>
+
+  <!-- Bảng điều khiển HMI, Hội thoại AI 5 ngôn ngữ & Trung tâm Gazebo Fortress 3D -->
+  <url>
+    <loc>https://lumi-robot.vn/dialogue_1on1.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://lumi-robot.vn/dialogue_1on1.html?lang=vi"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumi-robot.vn/dialogue_1on1.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://lumi-robot.vn/dialogue_1on1.html?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://lumi-robot.vn/dialogue_1on1.html?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://lumi-robot.vn/dialogue_1on1.html?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumi-robot.vn/dialogue_1on1.html"/>
+  </url>
+
+  <!-- Trung tâm Cảm biến & Dữ liệu Thời gian thực -->
+  <url>
+    <loc>https://lumi-robot.vn/dialogue_1on1.html?view=sensors</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+
+  <!-- Trung tâm Điều khiển Mô phỏng Gazebo Fortress 3D -->
+  <url>
+    <loc>https://lumi-robot.vn/dialogue_1on1.html?view=robotics</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+
+  <!-- Danh bạ Khuôn viên HPC & Điểm mốc 3D -->
+  <url>
+    <loc>https://lumi-robot.vn/dialogue_1on1.html?view=directory</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <!-- Studio 10 Phong cảnh Sáng & Tối -->
+  <url>
+    <loc>https://lumi-robot.vn/dialogue_1on1.html?view=scenes</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <!-- Trạm Kiosk tự phục vụ LCD 7-inch 5 ngôn ngữ -->
+  <url>
+    <loc>https://lumi-robot.vn/kiosk.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+</urlset>

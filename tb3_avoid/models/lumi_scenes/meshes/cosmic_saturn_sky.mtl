@@ -1,0 +1,28 @@
+newmtl saturn
+Ka 0.900 0.900 0.900
+Kd 1.000 1.000 1.000
+Ks 0.140 0.140 0.140
+Ke 0.480 0.380 0.220
+Ns 28.0
+d 1.0
+illum 2
+map_Kd ../textures/saturn_bands.png
+
+newmtl sat_ring
+Ka 0.864 0.756 0.504
+Kd 0.960 0.840 0.560
+Ks 0.140 0.140 0.140
+Ke 0.560 0.440 0.240
+Ns 28.0
+d 1.0
+illum 2
+
+newmtl star_orb
+Ka 0.774 0.720 0.900
+Kd 0.860 0.800 1.000
+Ks 0.140 0.140 0.140
+Ke 0.820 0.720 1.000
+Ns 28.0
+d 1.0
+illum 2
+
