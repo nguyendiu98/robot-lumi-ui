@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-legacy_standalone/security_guard.py
+lumi_os/runtime/security.py
 Bo la chan bao mat, quyen rieng tu va chong lam dung cho Robot Lumi v9.0:
 1. Chan Prompt Injection 5 ngon ngu (VI/EN/ZH/KO/JA) va trich xuat bi mat.
 2. Loc Secret Scrubber tren moi phan hoi dau ra va log.

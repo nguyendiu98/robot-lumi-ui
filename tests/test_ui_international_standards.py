@@ -28,8 +28,8 @@ UI_SURFACES = [
     os.path.join(ROOT_DIR, "web", "assets", "js", "lumi-sensors-hub.js"),
     os.path.join(ROOT_DIR, "web", "assets", "js", "lumi-scenes.js"),
     os.path.join(ROOT_DIR, "web", "assets", "js", "lumi-app.js"),
-    os.path.join(ROOT_DIR, "server", "laravel-admin", "resources", "views", "dashboard.blade.php"),
-    os.path.join(ROOT_DIR, "server", "mock_server.py"),
+    os.path.join(ROOT_DIR, "infra", "laravel-admin", "resources", "views", "dashboard.blade.php"),
+    os.path.join(ROOT_DIR, "infra", "mock_server.py"),
 ]
 
 EMOJI_RE = re.compile(
@@ -268,7 +268,7 @@ def test_light_theme_elevation_sunlight_completeness_and_studio_umd_boot():
 
 
 def test_laravel_admin_v10_wcag_aaa_contrast_and_crud_routes():
-    blade_path = os.path.join(ROOT_DIR, "server", "laravel-admin", "resources", "views", "dashboard.blade.php")
+    blade_path = os.path.join(ROOT_DIR, "infra", "laravel-admin", "resources", "views", "dashboard.blade.php")
     with open(blade_path, "r", encoding="utf-8") as f:
         blade = f.read()
 
@@ -298,7 +298,7 @@ def test_laravel_admin_v10_wcag_aaa_contrast_and_crud_routes():
     assert "onclick=" not in blade.lower()
 
     # Verify v10 Laravel Admin routes & controllers
-    with open(os.path.join(ROOT_DIR, "server", "laravel-admin", "routes", "web.php"), "r", encoding="utf-8") as f:
+    with open(os.path.join(ROOT_DIR, "infra", "laravel-admin", "routes", "web.php"), "r", encoding="utf-8") as f:
         web_php = f.read()
     for route_name in (
         "dashboard.snapshot",
@@ -313,7 +313,7 @@ def test_laravel_admin_v10_wcag_aaa_contrast_and_crud_routes():
     ):
         assert route_name in web_php, f"Missing Laravel web route: {route_name}"
 
-    with open(os.path.join(ROOT_DIR, "server", "laravel-admin", "routes", "api.php"), "r", encoding="utf-8") as f:
+    with open(os.path.join(ROOT_DIR, "infra", "laravel-admin", "routes", "api.php"), "r", encoding="utf-8") as f:
         api_php = f.read()
     for api_ep in ("'sync'", "'dashboard/snapshot'", "'fleet'", "'robot/expression'", "'robot/smart_mode'"):
         assert api_ep in api_php, f"Missing Laravel API route: {api_ep}"
@@ -355,20 +355,20 @@ def test_technical_seo_and_semantic_html_across_all_dashboards():
         assert token in kiosk_html, f"Missing SEO token in kiosk.html: {token}"
 
     # 3. Private Admin Consoles (Laravel Blade & Mock Server) — strict noindex, nofollow + single <h1>
-    blade_html = open(os.path.join(ROOT_DIR, "server", "laravel-admin", "resources", "views", "dashboard.blade.php"), "r", encoding="utf-8").read()
+    blade_html = open(os.path.join(ROOT_DIR, "infra", "laravel-admin", "resources", "views", "dashboard.blade.php"), "r", encoding="utf-8").read()
     assert len(re.findall(r"<h1\b", blade_html, re.IGNORECASE)) == 1, "dashboard.blade.php must have exactly 1 <h1>"
     assert 'name="robots" content="noindex, nofollow, noarchive"' in blade_html
     assert 'name="description"' in blade_html
     assert 'href="/assets/img/favicon.svg"' in blade_html
 
-    mock_py = open(os.path.join(ROOT_DIR, "server", "mock_server.py"), "r", encoding="utf-8").read()
+    mock_py = open(os.path.join(ROOT_DIR, "infra", "mock_server.py"), "r", encoding="utf-8").read()
     assert 'name="robots" content="noindex, nofollow, noarchive"' in mock_py
     assert "'/robots.txt'" in mock_py
 
     # 4. Technical SEO assets: robots.txt, sitemap.xml, site.webmanifest, favicon.svg
     web_robots = open(os.path.join(ROOT_DIR, "web", "robots.txt"), "r", encoding="utf-8").read()
     assert "Disallow: /api/" in web_robots and "Sitemap:" in web_robots
-    admin_robots = open(os.path.join(ROOT_DIR, "server", "laravel-admin", "public", "robots.txt"), "r", encoding="utf-8").read()
+    admin_robots = open(os.path.join(ROOT_DIR, "infra", "laravel-admin", "public", "robots.txt"), "r", encoding="utf-8").read()
     assert "Disallow: /" in admin_robots
     sitemap_xml = open(os.path.join(ROOT_DIR, "web", "sitemap.xml"), "r", encoding="utf-8").read()
     assert "/dialogue_1on1.html" in sitemap_xml and "/kiosk.html" in sitemap_xml and "?view=sensors" in sitemap_xml and "?view=scenes" in sitemap_xml

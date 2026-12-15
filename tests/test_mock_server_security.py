@@ -1,4 +1,4 @@
-"""Security & API parity regression tests for server/mock_server.py."""
+"""Security & API parity regression tests for infra/mock_server.py."""
 import json
 import os
 import threading
@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 import pytest
 
 os.environ["LUMI_QUIET_HTTP"] = "1"
-from server import mock_server  # noqa: E402
+from infra import mock_server  # noqa: E402
 
 
 @pytest.fixture(scope="module")

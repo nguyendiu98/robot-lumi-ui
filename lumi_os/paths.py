@@ -12,7 +12,7 @@ WEB_DIR = os.path.join(REPO_ROOT, "web")
 LOGS_DIR = os.path.join(REPO_ROOT, "logs")
 ROBOT_DIR = os.path.join(REPO_ROOT, "robot")
 AUDIO_FIXED_DIR = os.path.join(ROBOT_DIR, "audio_fixed")
-TB3_DIR = os.path.join(REPO_ROOT, "tb3_avoid")
+TB3_DIR = os.path.join(REPO_ROOT, "simulation")
 DB_PATH = os.path.join(DATA_DIR, "robot_local_store.db")
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-legacy_standalone/training_engine.py
+lumi_os/runtime/training.py
 Dong co Huan luyen Nhieu Dot, Tu Phat Hien Loi (AutoReviewQueue) & Dong bo 3 Chieu (v9.0):
 - 6 bang SQLite chuan hoa (WAL + busy_timeout=5000) + chi muc toan van FTS5 BM25 (< 5 ms).
 - Khop tri thuc an toan voi negative_keywords + hieu luc thoi gian (valid_from/valid_until).

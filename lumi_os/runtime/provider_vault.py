@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-legacy_standalone/provider_vault.py
+lumi_os/runtime/provider_vault.py
 Quan ly khoa API & Token doc lap (Provider Vault v9.0):
 - Doc/ghi nguyen tu .env + dong bo sang robot/.env (temp + fsync + os.replace).
 - Chong CRLF Injection (tu choi \r, \n, \x00).

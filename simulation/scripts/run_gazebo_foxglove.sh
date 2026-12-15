@@ -48,23 +48,23 @@ set -u
 [ -z "${WAYLAND_DISPLAY:-}" ] && export WAYLAND_DISPLAY=wayland-0
 [ -z "${XDG_RUNTIME_DIR:-}" ] && [ -d "/mnt/wslg/runtime-dir" ] && export XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
 export PYTHONUNBUFFERED=1
-export IGN_GAZEBO_RESOURCE_PATH="$DIR/tb3_avoid/models:${IGN_GAZEBO_RESOURCE_PATH:-}"
-export GZ_SIM_RESOURCE_PATH="$DIR/tb3_avoid/models:${GZ_SIM_RESOURCE_PATH:-}"
+export IGN_GAZEBO_RESOURCE_PATH="$DIR/simulation/models:${IGN_GAZEBO_RESOURCE_PATH:-}"
+export GZ_SIM_RESOURCE_PATH="$DIR/simulation/models:${GZ_SIM_RESOURCE_PATH:-}"
 
 if [ "$WORLD_KEY" = "hpc" ]; then
-    WORLD_SDF="$DIR/tb3_avoid/worlds/hpc_campus_lumi_world.sdf"
+    WORLD_SDF="$DIR/simulation/worlds/hpc_campus_lumi_world.sdf"
 elif [ "$WORLD_KEY" = "vietnam" ]; then
-    WORLD_SDF="$DIR/tb3_avoid/worlds/vietnam_heritage_lumi_world.sdf"
-elif [ -f "$DIR/tb3_avoid/worlds/scene_${WORLD_KEY}.sdf" ]; then
-    WORLD_SDF="$DIR/tb3_avoid/worlds/scene_${WORLD_KEY}.sdf"
+    WORLD_SDF="$DIR/simulation/worlds/vietnam_heritage_lumi_world.sdf"
+elif [ -f "$DIR/simulation/worlds/scene_${WORLD_KEY}.sdf" ]; then
+    WORLD_SDF="$DIR/simulation/worlds/scene_${WORLD_KEY}.sdf"
 else
     WORLD_KEY="vietnam"
     export LUMI_GAZEBO_WORLD="$WORLD_KEY"
-    WORLD_SDF="$DIR/tb3_avoid/worlds/vietnam_heritage_lumi_world.sdf"
+    WORLD_SDF="$DIR/simulation/worlds/vietnam_heritage_lumi_world.sdf"
 fi
-BRIDGE_YAML="$DIR/tb3_avoid/config/lumi_gazebo_bridge.yaml"
-GUI_CFG="$DIR/tb3_avoid/config/lumi_gazebo_gui.config"
-CTRL_NODE="$DIR/tb3_avoid/scripts/gazebo_lumi_controller.py"
+BRIDGE_YAML="$DIR/simulation/config/lumi_gazebo_bridge.yaml"
+GUI_CFG="$DIR/simulation/config/lumi_gazebo_gui.config"
+CTRL_NODE="$DIR/simulation/scripts/gazebo_lumi_controller.py"
 
 for req in "$WORLD_SDF" "$BRIDGE_YAML" "$CTRL_NODE"; do
     if [ ! -f "$req" ]; then
@@ -80,14 +80,14 @@ FG_PORT="${FOXGLOVE_BRIDGE_PORT:-8765}"
 if [ -z "${IGN_PARTITION:-}" ] && [ "$ROS_PORT" = "9090" ]; then
     pkill -TERM -f "hpc_campus_lumi_world.sdf" 2>/dev/null || true
     pkill -TERM -f "vietnam_heritage_lumi_world.sdf" 2>/dev/null || true
-    pkill -TERM -f "tb3_avoid/worlds/scene_" 2>/dev/null || true
+    pkill -TERM -f "simulation/worlds/scene_" 2>/dev/null || true
     pkill -TERM -f "lumi_gazebo_gui.config" 2>/dev/null || true
     pkill -TERM -f "gazebo_lumi_controller.py" 2>/dev/null || true
     pkill -TERM -f "lumi_gazebo_bridge.yaml" 2>/dev/null || true
     sleep 0.4
     pkill -KILL -f "hpc_campus_lumi_world.sdf" 2>/dev/null || true
     pkill -KILL -f "vietnam_heritage_lumi_world.sdf" 2>/dev/null || true
-    pkill -KILL -f "tb3_avoid/worlds/scene_" 2>/dev/null || true
+    pkill -KILL -f "simulation/worlds/scene_" 2>/dev/null || true
     pkill -KILL -f "lumi_gazebo_gui.config" 2>/dev/null || true
 fi
 

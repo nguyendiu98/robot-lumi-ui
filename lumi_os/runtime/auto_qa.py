@@ -683,9 +683,9 @@ def _run_auto_backend_qa_impl(include_dataset_100: bool = True) -> dict:
             from tb3_avoid.robot_control_dashboard import RobotControlArbiter
             from tb3_avoid.robot_expression_ui import RobotExpressionEngine
         except ImportError:
-            from tb3_avoid.tb3_avoid.obstacle_avoider import ObstacleAvoider
-            from tb3_avoid.tb3_avoid.robot_control_dashboard import RobotControlArbiter
-            from tb3_avoid.tb3_avoid.robot_expression_ui import RobotExpressionEngine
+            from simulation.tb3_avoid.obstacle_avoider import ObstacleAvoider
+            from simulation.tb3_avoid.robot_control_dashboard import RobotControlArbiter
+            from simulation.tb3_avoid.robot_expression_ui import RobotExpressionEngine
 
         # 1. Arbiter NaN / Inf / bool fail-safe stop (prevents Python min/max NaN full-speed bug!)
         arb = RobotControlArbiter()

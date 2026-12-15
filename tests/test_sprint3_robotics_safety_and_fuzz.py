@@ -35,9 +35,9 @@ try:
     from tb3_avoid.robot_control_dashboard import DashboardROSNode, RobotControlArbiter
     from tb3_avoid.robot_expression_ui import RobotExpressionEngine
 except ImportError:
-    from tb3_avoid.tb3_avoid.obstacle_avoider import ObstacleAvoider
-    from tb3_avoid.tb3_avoid.robot_control_dashboard import DashboardROSNode, RobotControlArbiter
-    from tb3_avoid.tb3_avoid.robot_expression_ui import RobotExpressionEngine
+    from simulation.tb3_avoid.obstacle_avoider import ObstacleAvoider
+    from simulation.tb3_avoid.robot_control_dashboard import DashboardROSNode, RobotControlArbiter
+    from simulation.tb3_avoid.robot_expression_ui import RobotExpressionEngine
 
 
 def test_ros2_arbiter_and_obstacle_avoider_nan_failsafe():

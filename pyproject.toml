@@ -28,7 +28,7 @@ dependencies = [
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-testpaths = ["tb3_avoid/test", "robot/src/lumi_core/test", "tests"]
+testpaths = ["simulation/test", "robot/src/lumi_core/test", "tests"]
 addopts = "--capture=sys"
 python_files = ["test_*.py"]
 python_classes = ["Test*"]

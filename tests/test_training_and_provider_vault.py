@@ -11,16 +11,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from legacy_standalone.outbox_sync import OutboxSyncWorker
-from legacy_standalone.provider_vault import ProviderVault
-from legacy_standalone.security_guard import (
+from lumi_os.runtime.outbox import OutboxSyncWorker
+from lumi_os.runtime.provider_vault import ProviderVault
+from lumi_os.runtime.security import (
     SecurityGuard,
     detect_prompt_injection,
     redact_pii,
     scrub_secrets,
     validate_env_value,
 )
-from legacy_standalone.training_engine import TrainingEngine
+from lumi_os.runtime.training import TrainingEngine
 
 
 def test_provider_vault_masking_crlf_and_token_rotation(tmp_path, monkeypatch):

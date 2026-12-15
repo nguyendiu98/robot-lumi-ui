@@ -27,6 +27,7 @@ infra/mosquitto/passwd
 server/mosquitto/passwd
 **/passwd
 !**/passwd.example
+_backup_phase1/
 
 # Node & Build artifacts
 node_modules/

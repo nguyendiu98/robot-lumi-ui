@@ -127,7 +127,6 @@ robot-lumi-ui/
 │   ├── runtime/                     # security, provider_vault, training (SQLite WAL+FTS5), supervisor, outbox, tts_normalizer, media
 │   ├── ai/                          # campus_kb, language, pedagogy, tools, intent, engine (Multimodal AI & ConversationEngine)
 │   └── server/                      # app (HTTP + SSE /api/events/stream + /api/chat/stream), speech, sim3d_bridge, camera, telemetry_sse
-├── legacy_standalone/               # Lớp tương thích ngược siêu nhẹ trỏ trực tiếp về lumi_os.*
 ├── web/                             # Giao diện Precision Vector HMI v10.0 (WCAG 2.2 AAA, 0% CDN, 0% Emoji, 0% Canvas):
 │                                    #   dialogue_1on1.html, kiosk.html, lumi-design-system.css,
 │                                    #   lumi-icons.js, lumi-charts.js (LiDAR 360°/Map 2D/Sparklines/12-LED),
@@ -143,7 +142,7 @@ robot-lumi-ui/
 ├── LICENSE                          # Giấy phép mã nguồn mở Apache 2.0 chính thức
 ├── README.md                        # Tài liệu tổng quan dự án kỹ thuật chuẩn mực
 │
-├── tb3_avoid/                       # Gói ROS 2 Humble chuẩn mực (ament_python)
+├── simulation/                      # Gói ROS 2 Humble chuẩn mực (ament_python: tb3_avoid)
 │   ├── package.xml                  # Khai báo gói ROS 2, giấy phép Apache-2.0 và dependencies
 │   ├── setup.py                     # Cấu hình biên dịch setuptools và entry_points thực thi
 │   ├── setup.cfg                    # Chỉ định thư mục cài đặt thực thi lib/tb3_avoid
@@ -194,7 +193,7 @@ robot-lumi-ui/
 ├── config/                          # Tệp cấu hình tham số hệ thống chung
 ├── data/                            # Tập dữ liệu tri thức cơ sở CSV và ngữ cảnh
 ├── logs/                            # Nhật ký thực thi và giám sát tiến trình
-├── server/                          # Cấu hình container Docker Mosquitto MQTT & Nginx
+├── infra/                           # Cấu hình container Docker Mosquitto MQTT, Nginx & Laravel Admin
 └── robot/                           # Không gian làm việc ROS 2 dự phòng (lumi_core)
 ```
 
@@ -206,19 +205,19 @@ robot-lumi-ui/
 
 | STT | Đường dẫn tệp mã nguồn / cấu hình | Ngôn ngữ / Định dạng | Chức năng xử lý chính trong hệ thống robot |
 | :---: | :--- | :--- | :--- |
-| **1** | [`tb3_avoid/tb3_avoid/obstacle_avoider.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/tb3_avoid/tb3_avoid/obstacle_avoider.py) | Python 3.10 (`rclpy`) | Node điều khiển tự hành tránh vật cản: đọc `/scan`, tính Sector-Min 3 vùng và phát lệnh Twist lên `/cmd_vel`. |
-| **2** | [`tb3_avoid/launch/simulation_rviz.launch.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/tb3_avoid/launch/simulation_rviz.launch.py) | Python 3.10 (`launch`) | Khởi chạy hợp nhất: Gazebo Fortress, cầu nối `ros_gz_bridge`, node `obstacle_avoider` và giao diện 3D RViz2. |
-| **3** | [`tb3_avoid/rviz/tb3_rviz_config.rviz`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/tb3_avoid/rviz/tb3_rviz_config.rviz) | YAML Config (`rviz2`) | Lưu cấu hình hiển thị 5 lớp: Fixed Frame (`odom`), RobotModel, LaserScan (`/scan`), cây tọa độ TF và Odometry. |
-| **4** | [`tb3_avoid/worlds/turtlebot3_world.sdf`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/tb3_avoid/worlds/turtlebot3_world.sdf) | SDFormat v1.8 (`gazebo`) | Thế giới mô phỏng 3D trên Gazebo Fortress gồm 5 plugin hệ thống, tường bao và các vật cản Box/Cylinder. |
-| **5** | [`tb3_avoid/config/turtlebot3_bridge.yaml`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/tb3_avoid/config/turtlebot3_bridge.yaml) | YAML Config (`ros_gz`) | Khai báo ánh xạ hai chiều các topic `/scan`, `/cmd_vel`, `/odom`, `/tf` và `/clock` giữa Gazebo và ROS 2. |
-| **6** | [`tb3_avoid/scripts/robot_control_dashboard.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/tb3_avoid/scripts/robot_control_dashboard.py) | Python 3.10 (Tkinter GUI) | Bảng điều khiển vận hành: chuyển chế độ Auto/WASD, radar 2D thời gian thực, khóa dừng khẩn cấp E-Stop và thanh trượt tham số. |
-| **7** | [`tb3_avoid/scripts/robot_expression_ui.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/tb3_avoid/scripts/robot_expression_ui.py) | Python 3.10 (LCD 7" Canvas) | Điều khiển đồng bộ 6 trạng thái biểu cảm trên màn hình LCD 7 inch (60 FPS) và vòng 12 đèn LED RGB ReSpeaker. |
-| **8** | [`tb3_avoid/scripts/ai_audio_stt_nlp.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/tb3_avoid/scripts/ai_audio_stt_nlp.py) | Python 3.10 (Edge AI) | Mô-đun thu âm lọc tiếng nói VAD, nhận dạng Faster-Whisper INT8 và ghi nhật ký độ trễ vào cơ sở dữ liệu SQLite3. |
-| **9** | [`tb3_avoid/scripts/tts_speaker_embedded.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/tb3_avoid/scripts/tts_speaker_embedded.py) | Python 3.10 (Edge AI) | Mô-đun tổng hợp tiếng nói Piper Neural TTS Streaming và xuất âm thanh PCM trực tiếp ra mạch loa I2S MAX98357A. |
-| **10** | [`tb3_avoid/package.xml`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/tb3_avoid/package.xml) & [`tb3_avoid/setup.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/tb3_avoid/setup.py) | XML / Python (`ament`) | Khai báo dependencies gói ROS 2 (`rclpy`, `sensor_msgs`, `geometry_msgs`) và đăng ký điểm vào `entry_points` cho `ros2 run`. |
+| **1** | [`simulation/tb3_avoid/obstacle_avoider.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/simulation/tb3_avoid/obstacle_avoider.py) | Python 3.10 (`rclpy`) | Node điều khiển tự hành tránh vật cản: đọc `/scan`, tính Sector-Min 3 vùng và phát lệnh Twist lên `/cmd_vel`. |
+| **2** | [`simulation/scripts/run_gazebo_foxglove.sh`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/simulation/scripts/run_gazebo_foxglove.sh) | Bash (`gazebo`) | Khởi chạy hợp nhất: Gazebo Fortress, cầu nối `ros_gz_bridge`, `rosbridge_websocket` và Foxglove Studio. |
+| **3** | [`simulation/scripts/gazebo_lumi_controller.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/simulation/scripts/gazebo_lumi_controller.py) | Python 3.10 (`rclpy`) | Bộ điều khiển Gazebo Fortress & cầu nối telemetry chuẩn hóa. |
+| **4** | [`simulation/worlds/turtlebot3_world.sdf`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/simulation/worlds/turtlebot3_world.sdf) | SDFormat v1.8 (`gazebo`) | Thế giới mô phỏng 3D trên Gazebo Fortress gồm 5 plugin hệ thống, tường bao và các vật cản Box/Cylinder. |
+| **5** | [`simulation/config/turtlebot3_bridge.yaml`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/simulation/config/turtlebot3_bridge.yaml) | YAML Config (`ros_gz`) | Khai báo ánh xạ hai chiều các topic `/scan`, `/cmd_vel`, `/odom`, `/tf` và `/clock` giữa Gazebo và ROS 2. |
+| **6** | [`simulation/scripts/robot_control_dashboard.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/simulation/scripts/robot_control_dashboard.py) | Python 3.10 (Tkinter GUI) | Bảng điều khiển vận hành: chuyển chế độ Auto/WASD, radar 2D thời gian thực, khóa dừng khẩn cấp E-Stop và thanh trượt tham số. |
+| **7** | [`simulation/scripts/robot_expression_ui.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/simulation/scripts/robot_expression_ui.py) | Python 3.10 (LCD 7" Canvas) | Điều khiển đồng bộ 6 trạng thái biểu cảm trên màn hình LCD 7 inch (60 FPS) và vòng 12 đèn LED RGB ReSpeaker. |
+| **8** | [`simulation/scripts/ai_audio_stt_nlp.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/simulation/scripts/ai_audio_stt_nlp.py) | Python 3.10 (Edge AI) | Mô-đun thu âm lọc tiếng nói VAD, nhận dạng Faster-Whisper INT8 và ghi nhật ký độ trễ vào cơ sở dữ liệu SQLite3. |
+| **9** | [`simulation/scripts/tts_speaker_embedded.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/simulation/scripts/tts_speaker_embedded.py) | Python 3.10 (Edge AI) | Mô-đun tổng hợp tiếng nói Piper Neural TTS Streaming và xuất âm thanh PCM trực tiếp ra mạch loa I2S MAX98357A. |
+| **10** | [`simulation/package.xml`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/simulation/package.xml) & [`simulation/setup.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/simulation/setup.py) | XML / Python (`ament`) | Khai báo dependencies gói ROS 2 (`rclpy`, `sensor_msgs`, `geometry_msgs`) và đăng ký điểm vào `entry_points` cho `ros2 run`. |
 
 > **Ghi chú về Kiến trúc Lõi Mô-đun `lumi_os/` (v10.0):**  
-> Hệ thống đã được tái cấu trúc mô-đun hóa hoàn chỉnh (với lớp tương thích ngược tại `legacy_standalone/`):
+> Hệ thống đã được tái cấu trúc mô-đun hóa hoàn chỉnh tại `lumi_os/`:
 > - [`lumi_os/server/app.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/lumi_os/server/app.py) & [`lumi_os/server/telemetry_sse.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/lumi_os/server/telemetry_sse.py): Máy chủ HTTP + Real-Time SSE (`/api/events/stream`, `/api/chat/stream`, `/api/activity`, `/api/tts`, `/api/chat`, `/api/robot/sim3d/world`).
 > - [`lumi_os/ai/engine.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/lumi_os/ai/engine.py), [`intent.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/lumi_os/ai/intent.py), [`tools.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/lumi_os/ai/tools.py), [`pedagogy.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/lumi_os/ai/pedagogy.py): Động cơ hội thoại đa phương thức, phân tầng ý định, chẩn đoán âm vị và tự phục hồi phiên.
 > - [`lumi_os/ai/campus_kb.py`](file:///c:/Users/NGUYEN%20DIU/Downloads/robot-lumi-ui/lumi_os/ai/campus_kb.py): Cơ sở tri thức trường học (Hội trường A, Phòng Hiệu trưởng, KTX, Học phí, Thư viện) hỗ trợ 5 thứ tiếng.
@@ -310,8 +309,8 @@ source ~/.bashrc
 mkdir -p ~/turtlebot3_ws/src
 cd ~/turtlebot3_ws/src
 
-# Tạo symbolic link trỏ về thư mục tb3_avoid của dự án (thay đổi đường dẫn phù hợp):
-ln -s /mnt/c/Users/NGUYEN\ DIU/Downloads/robot-lumi-ui/tb3_avoid ./tb3_avoid
+# Tạo symbolic link trỏ về thư mục simulation của dự án (thay đổi đường dẫn phù hợp):
+ln -s /mnt/c/Users/NGUYEN\ DIU/Downloads/robot-lumi-ui/simulation ./tb3_avoid
 
 # 2. Biên dịch gói tb3_avoid:
 cd ~/turtlebot3_ws

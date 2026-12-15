@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-legacy_standalone/tts_normalizer.py
+lumi_os/runtime/tts_normalizer.py
 Chuan hoa van ban doc TTS hoc thuat, Tach giong song ngu (Dual-Voice Code-Switching),
 Cuon chieu tung cau (Sentence-Chunked Streaming) va 4 phong cach bieu dat giong noi (v9.0).
 """

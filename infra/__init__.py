@@ -1,6 +1,6 @@
-"""Robot Lumi server package."""
+"""Robot Lumi infra package."""
 try:
-    from legacy_standalone.intelligence import ConversationEngine
+    from lumi_os.ai.engine import ConversationEngine
     CONVERSATION_ENGINE = ConversationEngine()
 except ImportError:
     ConversationEngine = None

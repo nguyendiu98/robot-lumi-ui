@@ -13,7 +13,6 @@ from lumi_os.paths import REPO_ROOT
 def _load_env_file():
     env_candidates = [
         os.path.join(REPO_ROOT, ".env"),
-        os.path.join(REPO_ROOT, "legacy_standalone", ".env"),
     ]
     for env_path in env_candidates:
         if os.path.isfile(env_path):

@@ -189,12 +189,12 @@ for _st in (sys.stdout, sys.stderr):
         pass
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-TB3_PKG_DIR = os.path.join(ROOT_DIR, "tb3_avoid", "tb3_avoid")
-TB3_SCRIPTS_DIR = os.path.join(ROOT_DIR, "tb3_avoid", "scripts")
+TB3_PKG_DIR = os.path.join(ROOT_DIR, "simulation", "tb3_avoid")
+TB3_SCRIPTS_DIR = os.path.join(ROOT_DIR, "simulation", "scripts")
 KIOSK_PROFILE_DIR = os.path.join(ROOT_DIR, "data", "kiosk_browser_profile")
 SUPERVISOR_CRASH_LOG = os.path.join(ROOT_DIR, "logs", "supervisor_crash.log")
 
-for _p in (ROOT_DIR, os.path.join(ROOT_DIR, "tb3_avoid"), TB3_PKG_DIR):
+for _p in (ROOT_DIR, os.path.join(ROOT_DIR, "simulation"), TB3_PKG_DIR):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -399,10 +399,7 @@ class ProcessSupervisor:
 
 
 def _resolve_server_script() -> str:
-    modular = os.path.join(ROOT_DIR, "lumi_os", "server", "app.py")
-    if os.path.isfile(modular):
-        return modular
-    return os.path.join(ROOT_DIR, "legacy_standalone", "server.py")
+    return os.path.join(ROOT_DIR, "lumi_os", "server", "app.py")
 
 
 def create_server_supervisor(port: int = 8085) -> ProcessSupervisor:
@@ -470,7 +467,7 @@ def launch_zero_touch_ui(url: str, kiosk: bool = False):
 
 def build_companion_3d_cmd(engine: str = "gazebo", headless: bool = False):
     """Tạo lệnh khởi chạy mô phỏng 3D thuần Gazebo Fortress + Foxglove (:8765) + ROSBridge (:9090)."""
-    script_rel = "tb3_avoid/scripts/run_gazebo_foxglove.sh"
+    script_rel = "simulation/scripts/run_gazebo_foxglove.sh"
     extra = ["--headless"] if headless else []
     if os.name == 'nt':
         drive, rest = os.path.splitdrive(os.path.abspath(ROOT_DIR))
