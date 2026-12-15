@@ -44,7 +44,6 @@ from lumi_os.ai.pedagogy import (
 )
 from lumi_os.ai.tools import (
     LiveWeatherEngine,
-    SciraResearchGateway,
     LiveWebSearchTool,
     AppLauncherTool,
     ROSEnvironmentTool,
@@ -1440,21 +1439,21 @@ class AIAgentEngine:
                     "routing_decision": decision
                 }
             
-            # 2. Tra cứu động thông qua Scira Research Gateway
-            s_res = SciraResearchGateway.search(user_text, mode="web", target_lang=target_lang)
+            # 2. Tra cứu động thông qua LiveWebSearchTool
+            s_res = LiveWebSearchTool.search(user_text, mode="web", target_lang=target_lang)
             if s_res and s_res.get("status") == "SUCCESS":
                 contract = ExecutionContract.create(
                     task_id=task_id,
                     intent="music_knowledge_searched",
                     intent_group="MEDIA_CONTROL",
                     tool_name="web_search",
-                    target_environment="scira_research",
+                    target_environment="web_search",
                     input_parameters={"query": user_text},
                     execution_status=TaskStatus.SUCCEEDED,
                     started_at=t_start_iso,
                     finished_at=datetime.now(cls.VN_TZ).isoformat(),
                     structured_result=s_res,
-                    evidence={"engine": "scira_embedded"},
+                    evidence={"engine": "web_search_embedded"},
                     verification_status=VerificationStatus.VERIFIED_SUCCESS,
                     goal_verified=True
                 )
@@ -1468,7 +1467,7 @@ class AIAgentEngine:
                         "tool": "web_search",
                         "status": "SUCCESS",
                         "mode": "web",
-                        "engine": "scira_embedded",
+                        "engine": "web_search_embedded",
                         "title": s_res.get("title"),
                         "snippet": s_res.get("snippet"),
                         "source": s_res.get("source"),
@@ -2248,7 +2247,7 @@ class AIAgentEngine:
                         "status": "SUCCESS",
                         "query": s_res.get("query", ""),
                         "mode": s_res.get("mode", "web"),
-                        "engine": s_res.get("engine", "scira_embedded"),
+                        "engine": s_res.get("engine", "web_search_embedded"),
                         "title": s_res.get("title"),
                         "snippet": s_res.get("snippet"),
                         "source": s_res.get("source"),
@@ -3894,7 +3893,7 @@ class EmbodiedReasoningAgent:
         if not isinstance(s_res, dict):
             return ""
         now_dt = datetime.now(cls.VN_TZ)
-        tod_vn = s_res.get("time_of_day_vn") or SciraResearchGateway._vn_time_of_day(now_dt)
+        tod_vn = s_res.get("time_of_day_vn") or LiveWebSearchTool._vn_time_of_day(now_dt)
         date_vn = s_res.get("date_vn") or now_dt.strftime("%d/%m/%Y")
         mode = (s_res.get("mode") or "web").lower()
 
@@ -3907,7 +3906,7 @@ class EmbodiedReasoningAgent:
             chg = float(snap.get("change_24h_pct") or 0)
             low_u = float(snap.get("low_24h_usd") or 0)
             high_u = float(snap.get("high_24h_usd") or 0)
-            vnd_c = snap.get("price_vnd_compact") or SciraResearchGateway._format_vnd_compact(float(snap.get("price_vnd") or 0))
+            vnd_c = snap.get("price_vnd_compact") or LiveWebSearchTool._format_vnd_compact(float(snap.get("price_vnd") or 0))
             line_main = (
                 f"Giá thực tế {name} ({sym}) lúc {s_res.get('retrieved_at', date_vn)}: "
                 f"${usd:,.2f} USD ({vnd_c}), biến động 24h: {chg:+.2f}%"
@@ -7497,7 +7496,7 @@ class ConversationEngine:
                     "tool": "web_search",
                     "status": "SUCCESS",
                     "mode": s_res.get("mode", "web"),
-                    "engine": s_res.get("engine", "scira_embedded"),
+                    "engine": s_res.get("engine", "web_search_embedded"),
                     "title": s_res.get("title"),
                     "snippet": s_res.get("snippet"),
                     "source": s_res.get("source"),
@@ -7886,7 +7885,7 @@ class ConversationEngine:
             if agent_out and agent_out.get("text"):
                 return agent_out["text"]
 
-        # 8. Tra cứu tri thức trực tuyến qua Scira cho các câu hỏi tra cứu
+        # 8. Tra cứu tri thức trực tuyến qua LiveWebSearchTool cho các câu hỏi tra cứu
         is_knowledge_query = any(w in strip_accents(lower) for w in [
             "tim ", "tra cuu", "thong tin", "la gi", "la ai", "o dau", "nhu the nao",
             "tai sao", "khi nao", "bao nhieu", "dinh nghia", "y nghia", "nguyen nhan",

@@ -33,8 +33,8 @@ from lumi_os.ai import (
     HardwareSafetyGuardrail,
     PolyglotIntelligenceEngine,
     ReminderTimerManager,
+    LiveWebSearchTool,
     RobotChoreographyEngine,
-    SciraResearchGateway,
     SessionState,
     SmartConverterEngine,
     UserMemoryStore,
@@ -317,7 +317,7 @@ def test_dim5_llm_circuit_breaker_cot_punct_rag():
     assert "Thư viện" in EmbodiedReasoningAgent._retrieve_campus_rag_context("Thư viện trường ở đâu?")
 
     # #49 Web search query cleaner strips polite prefixes
-    assert SciraResearchGateway.clean_query("Lumi ơi tìm giúp mình thông tin về năng lượng mặt trời") == "năng lượng mặt trời"
+    assert LiveWebSearchTool.clean_query("Lumi ơi tìm giúp mình thông tin về năng lượng mặt trời") == "năng lượng mặt trời"
 
 
 # =====================================================================

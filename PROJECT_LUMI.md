@@ -215,7 +215,6 @@ flowchart TD
 - `GET /api/audio_fixed/<file>`: Phát file WAV fallback / earcon 5 ngôn ngữ từ `robot/audio_fixed/`.
 - `GET /api/audio/profile`, `POST /api/audio/profile`: Đọc/cập nhật cấu hình profile âm thanh & giọng nói.
 - `GET /api/voices`, `POST /api/voices/preview`: Danh sách giọng đọc và nghe thử.
-- `POST /api/scira/search`, `GET /api/scira/status`: Tìm kiếm mở rộng và kiểm tra trạng thái Scira search.
 - `GET /api/pedagogy/drills`, `GET /api/pedagogy/profile`, `POST /api/pedagogy/assessment`, `POST /api/pedagogy/profile/reset`: Bài tập sư phạm, hồ sơ người học và đánh giá năng lực.
 - `GET /api/pronunciation/analytics`, `POST /api/pronunciation/evaluate`: Chấm điểm phát âm và thống kê lịch sử phát âm.
 - `GET /api/quiz/topics`, `GET /api/quiz/stats`, `POST /api/quiz/start`, `POST /api/quiz/answer`: Hệ thống trắc nghiệm ngoại ngữ/kiến thức.
@@ -416,7 +415,7 @@ erDiagram
     - Các nút tiện ích phải: `#openCmdPaletteBtn` (`[Cmd]`), `#composerApiKeyBtn` (`[API Key]`), `#sceneQuickBtn` (`[Scene]`), `#langMenuBtn` (`[Lang]`), `#estopBtn` (`[E-STOP]` đỏ luôn sẵn sàng ở mọi màn hình).
   - **Subtab `status`:** Hiển thị sức khỏe (`/api/healthz`, `/api/system_stats`, `/api/autonomous/status`).
   - **Subtab `signature`:** Hiển thị dữ liệu từ `/api/signature/state`, `/api/routines`, `/api/missions`, `/api/bridge`.
-  - **Subtab `research`:** Giao diện tìm kiếm sâu Scira (`/api/scira/search`) và tra cứu Hybrid RAG (`/api/rag/query`).
+  - **Subtab `research`:** Giao diện tra cứu Hybrid RAG (`/api/rag/query`).
   - **Xử lý lỗi:** Khi mất kết nối server hoặc SSE ngắt, `#fsmBadge` chuyển trạng thái cảnh báo `OFFLINE` và hiển thị thông báo kết nối lại.
 
 ---

@@ -62,7 +62,6 @@ from lumi_os.ai import (
     QuizFlashcardEngine,
     ReminderTimerManager,
     RobotChoreographyEngine,
-    SciraResearchGateway,
     SmartConverterEngine,
     SmartTaskListManager,
     StandardErrorCodes,
@@ -1986,19 +1985,6 @@ class Handler(SimpleHTTPRequestHandler):
             report = get_metrics_summary()
             return self._reply(200, report)
 
-        # 3.2. API Trạng thái Cổng nghiên cứu Scira: /api/scira/status
-        if path == '/api/scira/status':
-            status_info = {
-                "success": True,
-                "engine": "Scira Hybrid Research Gateway",
-                "version": "1.0.0",
-                "modes": ["web", "academic", "crypto", "weather"],
-                "active_upstream": SciraResearchGateway.SCIRA_SERVICE_URL,
-                "local_server_running": SciraResearchGateway.is_service_alive(),
-                "status": "HEALTHY"
-            }
-            return self._reply(200, status_info)
-
         # 3.3. API Ngân hàng bài tập luyện âm: /api/pedagogy/drills?lang=...
         if path == '/api/pedagogy/drills':
             lang = qs.get('lang', ['all'])[0].strip().lower()
@@ -3781,21 +3767,6 @@ class Handler(SimpleHTTPRequestHandler):
                 'engine': 'lumi_neural_stt_backend',
                 'message': 'Đã tiếp nhận và nhận dạng giọng nói thành công.'
             })
-
-        # 4. API Tra cứu chuyên sâu Đa nguồn Scira: /api/scira/search
-        if path == '/api/scira/search':
-            data = self._read_body_json(content_length)
-            query = _safe_str(data.get('query'))
-            mode = _safe_str(data.get('mode'), 'auto') or 'auto'
-            lang = (_safe_str(data.get('lang'), 'vi') or 'vi').lower()[:2]
-            if not query:
-                return self._reply(400, {
-                    'success': False,
-                    'error': 'Thiếu tham số query cho Scira search',
-                    'error_code': StandardErrorCodes.E_PARAM_MISSING
-                })
-            res = SciraResearchGateway.search(query, mode=mode, target_lang=lang)
-            return self._reply(200, res)
 
         # 5. API Chấm điểm và Phân tích Âm vị học Chuyên sâu: /api/pedagogy/assessment & /api/pronunciation/evaluate
         if path in ('/api/pedagogy/assessment', '/api/pronunciation/evaluate'):
