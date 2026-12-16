@@ -87,3 +87,12 @@ def test_s1_mosquitto_mqtt_auth_and_acl_hardened_for_campus_lan():
     assert "./mosquitto/acl.conf:/etc/mosquitto/acl.conf:ro" in compose
 
 
+def test_s2_no_hardcoded_demo_admin_token_fallback_uses_csprng():
+    """Phase S-2 (#4b): Reject predictable lumi_demo_admin_token fallback on campus LAN."""
+    app_py = open(os.path.join(ROOT_DIR, "lumi_os", "server", "app.py"), encoding="utf-8").read()
+    assert 'or "lumi_demo_admin_token"' not in app_py
+    assert "secrets.token_urlsafe(24)" in app_py
+    assert "_WEAK_PLACEHOLDER_TOKENS" in app_py
+
+
+

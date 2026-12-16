@@ -13,6 +13,7 @@ import math
 import os
 import platform
 import re
+import secrets
 import shutil
 import socket
 import sqlite3
@@ -266,13 +267,22 @@ def _on_reminder_due(item: dict):
 
 
 REMINDER_MANAGER.register_due_callback(_on_reminder_due)
-ADMIN_TOKEN = (os.environ.get("ADMIN_TOKEN") or os.environ.get("ROBOT_ADMIN_TOKEN") or "lumi_demo_admin_token").strip()
+_WEAK_PLACEHOLDER_TOKENS = {"", "change_this_demo_admin_token", "lumi_demo_admin_token"}
+_EPHEMERAL_ADMIN_TOKEN = secrets.token_urlsafe(24)
+
+
+def _resolve_configured_admin_token() -> str:
+    raw = (os.environ.get("ADMIN_TOKEN") or os.environ.get("ROBOT_ADMIN_TOKEN") or "").strip()
+    return "" if raw in _WEAK_PLACEHOLDER_TOKENS else raw
+
+
+ADMIN_TOKEN = _resolve_configured_admin_token() or _EPHEMERAL_ADMIN_TOKEN
 ROBOT_ADMIN_TOKEN = ADMIN_TOKEN
 
 
 def get_active_admin_token() -> str:
-    env_tok = (os.environ.get("ADMIN_TOKEN") or os.environ.get("ROBOT_ADMIN_TOKEN") or "").strip()
-    return env_tok if env_tok else ADMIN_TOKEN
+    cfg_tok = _resolve_configured_admin_token()
+    return cfg_tok if cfg_tok else ADMIN_TOKEN
 
 
 if hasattr(sys.stdout, "reconfigure"):
