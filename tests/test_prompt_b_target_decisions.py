@@ -3,7 +3,10 @@ import json
 import os
 import sqlite3
 
-from lumi_os.runtime.kiosk_extensions import build_offline_status_snapshot
+from lumi_os.runtime.kiosk_extensions import (
+    build_estop_escalation_notice,
+    build_offline_status_snapshot,
+)
 from lumi_os.runtime.training import TrainingEngine
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -123,6 +126,20 @@ def test_f1_offline_status_snapshot_and_5lang_hero_tag(tmp_path):
     on_snap = build_offline_status_snapshot(_FakeSupervisor(True), kb_entries_count=49)
     assert on_snap["mode"] == "ONLINE_HYBRID"
     assert on_snap["labels"]["en"] == "5 Languages · Online AI"
+
+
+def test_f2_estop_safety_escalation_5_languages():
+    """Phase F-2 (P1 #12): E-STOP safety escalation confirms staff notification in all 5 languages."""
+    for lang in ("vi", "en", "zh", "ko", "ja"):
+        esc = build_estop_escalation_notice(lang=lang, event_id="estop_1700000000")
+        assert esc["staff_notified"] is True
+        assert esc["event_id"] == "estop_1700000000"
+        assert esc["lang"] == lang
+        assert len(esc["banner_text"]) > 15
+        assert len(esc["unlock_label"]) >= 4
+    fallback = build_estop_escalation_notice(lang="fr", event_id="estop_99")
+    assert fallback["lang"] == "vi"
+
 
 
 

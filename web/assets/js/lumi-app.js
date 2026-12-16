@@ -105,6 +105,28 @@
   let sidebarSim3dTimer = null;
   let sceneManager = null;
   let lastOfflineStatusLabels = null;
+  const ESTOP_BANNER_I18N = {
+    vi: {
+      banner: 'Khóa an toàn khẩn cấp đang kích hoạt — Động cơ và micro đã ngắt. Hệ thống đã ghi nhận và gửi cảnh báo tới nhân viên trực.',
+      unlock: 'Mở khóa an toàn'
+    },
+    en: {
+      banner: 'Emergency E-STOP locked — Motors and microphone halted. On-duty staff have been notified automatically.',
+      unlock: 'Release Safety Lock'
+    },
+    zh: {
+      banner: '紧急安全锁已启动 — 电机与麦克风已断开，系统已自动通知值班人员。',
+      unlock: '解除安全锁定'
+    },
+    ko: {
+      banner: '비상 안전 잠금 작동 중 — 모터와 마이크가 차단되었으며 담당 직원에게 알림이 전송되었습니다.',
+      unlock: '안전 잠금 해제'
+    },
+    ja: {
+      banner: '緊急安全ロック作動中 — モーターとマイクを遮断し、担当スタッフへ自動通知しました。',
+      unlock: '安全ロック解除'
+    }
+  };
 
   // DOM References
   const dom = {
@@ -1231,6 +1253,14 @@
     document.documentElement.setAttribute('data-fsm-state', state.fsmState || 'BOOTING');
     if (dom.estopBanner) {
       dom.estopBanner.hidden = !state.estopLocked;
+      const eLang = String(state.activeLang || 'vi').slice(0, 2);
+      const eCopy = ESTOP_BANNER_I18N[eLang] || ESTOP_BANNER_I18N.vi;
+      const eTxt = document.getElementById('estopBannerText');
+      if (eTxt) eTxt.textContent = eCopy.banner;
+      if (dom.bannerUnlockBtn) {
+        dom.bannerUnlockBtn.textContent = eCopy.unlock;
+        dom.bannerUnlockBtn.hidden = Boolean(IS_KIOSK);
+      }
     }
     if (dom.fsmBadge) {
       dom.fsmBadge.setAttribute('data-state', state.fsmState);
@@ -2450,14 +2480,20 @@
   }
 
   async function triggerEstop() {
+    const activeLang = String(store.getState().activeLang || 'vi').slice(0, 2);
     fsm.setEstopLocked(true);
     store.setState({ estopLocked: true }, 'estop');
     await apiJson('/api/robot/estop', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ source: IS_KIOSK ? 'kiosk_ui' : 'desktop_ui', reason: 'Người vận hành bấm Dừng khẩn cấp' })
+      body: JSON.stringify({
+        source: IS_KIOSK ? 'kiosk_ui' : 'desktop_ui',
+        lang: activeLang,
+        reason: 'Người vận hành bấm Dừng khẩn cấp'
+      })
     });
-    showToast('ĐÃ KÍCH HOẠT KHÓA DỪNG KHẨN CẤP (E-STOP).');
+    const eCopy = ESTOP_BANNER_I18N[activeLang] || ESTOP_BANNER_I18N.vi;
+    showToast(eCopy.banner);
   }
 
   async function unlockEstop() {

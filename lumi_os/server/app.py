@@ -106,7 +106,10 @@ from lumi_os.runtime import (
     segment_multilingual_speech,
     split_sentences_for_streaming,
 )
-from lumi_os.runtime.kiosk_extensions import build_offline_status_snapshot
+from lumi_os.runtime.kiosk_extensions import (
+    build_estop_escalation_notice,
+    build_offline_status_snapshot,
+)
 from lumi_os.server.camera import HardwareCameraManager
 from lumi_os.server.ros2_hw_client import get_ros2_hardware_client
 from lumi_os.server.scene_worlds_3d import (
@@ -3854,8 +3857,9 @@ class Handler(SimpleHTTPRequestHandler):
             reason = str(data.get('reason') or 'Kích hoạt dừng khẩn cấp từ giao diện').strip()
             GLOBAL_ROBOT_ARBITER.trigger_emergency_stop()
             SECURITY_GUARD.increment_usage("estop_events", 1)
+            estop_evt_id = f"estop_{int(time.time()*1000)}"
             OUTBOX_SYNC.enqueue_event(
-                f"estop_{int(time.time()*1000)}",
+                estop_evt_id,
                 "ESTOP_EVENT",
                 {"action": "TRIGGER", "source": str(data.get('source') or 'web_ui'), "reason": reason},
             )
@@ -3886,6 +3890,7 @@ class Handler(SimpleHTTPRequestHandler):
                 'estop_locked': True,
                 'status': GLOBAL_ROBOT_ARBITER.get_status(),
                 'message': 'KHÓA DỪNG KHẨN CẤP E-STOP ĐÃ KÍCH HOẠT',
+                'escalation': build_estop_escalation_notice(data.get('lang', 'vi'), estop_evt_id),
             })
 
         if path == '/api/robot/estop/unlock':

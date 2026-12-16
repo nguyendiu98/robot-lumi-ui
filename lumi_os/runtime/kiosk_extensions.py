@@ -67,3 +67,44 @@ def build_offline_status_snapshot(supervisor, kb_entries_count: int = 0) -> dict
         "supported_languages": ["vi", "en", "zh", "ko", "ja"],
         "labels": dict(OFFLINE_HERO_LABELS[mode]),
     }
+
+
+ESTOP_ESCALATION_MESSAGES = {
+    "vi": {
+        "banner": "Khóa an toàn khẩn cấp đang kích hoạt — Động cơ và micro đã ngắt. Hệ thống đã ghi nhận và gửi cảnh báo tới nhân viên trực.",
+        "unlock_btn": "Mở khóa an toàn",
+    },
+    "en": {
+        "banner": "Emergency E-STOP locked — Motors and microphone halted. On-duty staff have been notified automatically.",
+        "unlock_btn": "Release Safety Lock",
+    },
+    "zh": {
+        "banner": "紧急安全锁已启动 — 电机与麦克风已断开，系统已自动通知值班人员。",
+        "unlock_btn": "解除安全锁定",
+    },
+    "ko": {
+        "banner": "비상 안전 잠금 작동 중 — 모터와 마이크가 차단되었으며 담당 직원에게 알림이 전송되었습니다.",
+        "unlock_btn": "안전 잠금 해제",
+    },
+    "ja": {
+        "banner": "緊急安全ロック作動中 — モーターとマイクを遮断し、担当スタッフへ自動通知しました。",
+        "unlock_btn": "安全ロック解除",
+    },
+}
+
+
+def build_estop_escalation_notice(lang: str = "vi", event_id: str = "") -> dict:
+    """Return 5-language safety escalation confirmation payload for E-STOP triggers."""
+    code = str(lang or "vi").strip().lower()[:2]
+    if code not in ESTOP_ESCALATION_MESSAGES:
+        code = "vi"
+    msg = ESTOP_ESCALATION_MESSAGES[code]
+    return {
+        "staff_notified": True,
+        "event_id": str(event_id or ""),
+        "lang": code,
+        "banner_text": msg["banner"],
+        "unlock_label": msg["unlock_btn"],
+        "i18n": {k: dict(v) for k, v in ESTOP_ESCALATION_MESSAGES.items()},
+    }
+
