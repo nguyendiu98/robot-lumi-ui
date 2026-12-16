@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark" data-contrast="standard">
+<html lang="vi" data-theme="light" data-contrast="standard">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Robot LUMI OS v10.0 / HPC - Trạm Kiosk Tự Phục Vụ 5 Ngôn Ngữ</title>
   <meta name="description" content="Trạm Kiosk tự phục vụ Robot LUMI OS v10.0 tại Trường Cao đẳng Công nghệ Bách khoa Hà Nội (HPC): hỏi đáp AI 5 ngôn ngữ, dẫn đường khuôn viên và bảo vệ riêng tư tự động.">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#090A0C">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="canonical" href="https://lumi-robot.vn/kiosk.html">
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
   <link rel="manifest" href="/site.webmanifest">
@@ -329,7 +329,7 @@
         sunlightBtn.addEventListener('click', function () {
           sunlightOn = !sunlightOn;
           const mode = sunlightOn ? 'sunlight' : 'standard';
-          const nextTheme = sunlightOn ? 'light' : 'dark';
+          const nextTheme = 'light';
           document.documentElement.setAttribute('data-theme', nextTheme);
           document.documentElement.setAttribute('data-contrast', mode);
           sunlightBtn.setAttribute('aria-pressed', sunlightOn ? 'true' : 'false');

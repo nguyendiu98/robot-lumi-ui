@@ -67,7 +67,7 @@
   const store = new LumiUIStore({
     isKiosk: IS_KIOSK,
     isAutonomous: IS_AUTONOMOUS,
-    theme: IS_KIOSK ? (qs.get('theme') || 'dark') : (qs.get('theme') || safeStorageGet(localStorage, 'lumi_theme', '') || 'dark'),
+    theme: IS_KIOSK ? (qs.get('theme') || 'light') : (qs.get('theme') || safeStorageGet(localStorage, 'lumi_theme', '') || 'light'),
     contrast: qs.get('contrast') || safeStorageGet(localStorage, 'lumi_contrast', '') || 'standard',
     activeLang: qs.get('lang') || safeStorageGet(localStorage, 'lumi_lang', '') || 'vi'
   });

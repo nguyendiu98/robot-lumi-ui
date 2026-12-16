@@ -12,16 +12,16 @@
 }(typeof self !== 'undefined' ? self : this, function (root) {
   'use strict';
 
-  const STORAGE_KEY = 'lumi_scene_config_v1';
+  const STORAGE_KEY = 'lumi_scene_config_v2';
 
   const DEFAULT_CONFIG = {
-    scene_id: 'obsidian-core',
-    intensity: 'vivid',
-    surface_style: 'glass',
-    motion: true,
+    scene_id: 'daylight-slate',
+    intensity: 'off',
+    surface_style: 'solid',
+    motion: false,
     auto_schedule: false,
-    day_scene_id: 'hanoi-sunrise',
-    night_scene_id: 'milky-galaxy',
+    day_scene_id: 'daylight-slate',
+    night_scene_id: 'obsidian-core',
     day_start_hour: 6,
     night_start_hour: 18,
     contrast: 'standard',
@@ -41,14 +41,14 @@
   const SCENES = [
     {
       id: 'daylight-slate',
-      name: 'Sảnh Bách khoa Sáng',
-      shortName: 'Bách khoa Sáng',
+      name: 'Sáng Tinh khiết Google',
+      shortName: 'Sáng Tinh khiết',
       mode: 'light',
-      category: 'Kiến trúc Sáng',
-      tagline: 'Nắng sớm Đông Sơn · Khuê Văn Các & Kiến trúc kính',
-      description: 'Họa tiết mặt trời Đông Sơn thanh mảnh, đường nét kiến trúc đương đại Hà Nội hòa cùng Khuê Văn Các và tia nắng sớm sáng rõ.',
-      themeColor: '#F1F5F9',
-      swatches: ['#F1F5F9', '#1D3B64', '#60A5FA'],
+      category: 'Chuẩn Google',
+      tagline: 'Nền trắng #FFFFFF · Thẻ Tonal #F0F4F9 & Google Blue',
+      description: 'Không gian sáng tinh khiết chuẩn Google & Gemini với bề mặt sắc độ êm #F0F4F9 trên nền trắng #FFFFFF, tập trung tối đa cho công việc và đọc dữ liệu.',
+      themeColor: '#FFFFFF',
+      swatches: ['#FFFFFF', '#0842A0', '#D3E3FD'],
       contrastBadge: 'Chuẩn rõ nét'
     },
     {
@@ -101,14 +101,14 @@
     },
     {
       id: 'obsidian-core',
-      name: 'Đêm Công nghệ Obsidian',
-      shortName: 'Đêm Obsidian',
+      name: 'Tối Dịu Gemini',
+      shortName: 'Tối Gemini',
       mode: 'dark',
-      category: 'Trạm Điều hành',
-      tagline: 'La bàn thiên văn · Mạng lưới lục giác & Chân trời AI',
-      description: 'Trung tâm chỉ huy công nghệ cao với vòng quỹ đạo 72 vạch đo, mạng lưới chòm sao lục giác và đường chân trời đô thị tương lai.',
-      themeColor: '#090A0C',
-      swatches: ['#090A0C', '#B4BCCB', '#58E096'],
+      category: 'Chuẩn Gemini',
+      tagline: 'Nền than dịu #131314 · Bề mặt #1E1F20 & Xanh #A8C7FA',
+      description: 'Giao diện tối chuẩn Gemini với độ tương phản êm mắt #131314 / #1E1F20, phù hợp làm việc ban đêm và phòng điều khiển ánh sáng yếu.',
+      themeColor: '#131314',
+      swatches: ['#131314', '#A8C7FA', '#6DD58C'],
       contrastBadge: 'Chuẩn rõ nét'
     },
     {
@@ -1727,9 +1727,9 @@
       } catch (_e) {}
 
       if (!saved || !saved.scene_id) {
-        const legacyTheme = qs.get('theme') || localStorage.getItem('lumi_theme') || 'dark';
+        const legacyTheme = qs.get('theme') || 'light';
         saved = Object.assign({}, DEFAULT_CONFIG, {
-          scene_id: legacyTheme === 'light' ? 'daylight-slate' : 'obsidian-core',
+          scene_id: legacyTheme === 'dark' ? 'obsidian-core' : 'daylight-slate',
           contrast: qs.get('contrast') || localStorage.getItem('lumi_contrast') || 'standard'
         });
       }
@@ -1892,11 +1892,11 @@
         const res = await apiJson('/api/config/scene', {
           method: 'POST',
           headers: adminHeaders(),
-          body: JSON.stringify(resetDefaults ? { reset_defaults: true } : { scene: config })
+          body: JSON.stringify(resetDefaults ? { reset_defaults: true } : { scene: Object.assign({}, config, { user_saved: true }) })
         });
         if (res.ok && res.data && res.data.scene) {
           if (resetDefaults) {
-            config = sanitizeConfig(res.data.scene);
+            config = Object.assign({}, DEFAULT_CONFIG);
             persistLocal(config);
             applyToDom(config);
             renderStudio();
@@ -1924,7 +1924,7 @@
       if (!apiJson) return;
       try {
         const res = await apiJson('/api/config/scene');
-        if (!res.ok || !res.data || !res.data.scene) return;
+        if (!res.ok || !res.data || !res.data.scene || !res.data.scene.user_saved) return;
         const srv = sanitizeConfig(res.data.scene);
         const qs = new URLSearchParams(window.location.search);
         const hasUrlOverride = Boolean(qs.get('scene') || qs.get('theme') || qs.get('contrast'));
