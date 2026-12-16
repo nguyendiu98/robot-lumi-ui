@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Isolated Runtime Extensions for Approved Prompt B Features (Offline Status, Feedback, Handoff)."""
+from datetime import datetime, timezone
+from decimal import Decimal, ROUND_HALF_UP
 import glob
+import hashlib
 import os
+import secrets
+import sqlite3
+import threading
 
 
 OFFLINE_HERO_LABELS = {
@@ -107,4 +113,142 @@ def build_estop_escalation_notice(lang: str = "vi", event_id: str = "") -> dict:
         "unlock_label": msg["unlock_btn"],
         "i18n": {k: dict(v) for k, v in ESTOP_ESCALATION_MESSAGES.items()},
     }
+
+
+VALID_LANGS = {"vi", "en", "zh", "ko", "ja"}
+VALID_MODES = {"qa", "pronounce", "roleplay", "translate"}
+
+
+class SessionFeedbackStore:
+    """Zero-PII SQLite store for 1-tap session ratings (P0 #6) with UNIQUE idempotency_key."""
+
+    def __init__(self, db_path: str):
+        self.db_path = db_path
+        self._lock = threading.Lock()
+        self._schema_ready = False
+        self._salt = "lumi_zero_pii_feedback_v10"
+
+    def _connect(self) -> sqlite3.Connection:
+        os.makedirs(os.path.dirname(os.path.abspath(self.db_path)), exist_ok=True)
+        conn = sqlite3.connect(self.db_path, timeout=8.0)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _ensure_schema(self, conn: sqlite3.Connection) -> None:
+        if self._schema_ready:
+            return
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS SessionFeedback (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_hash TEXT NOT NULL,
+                rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+                lang TEXT NOT NULL DEFAULT 'vi',
+                mode TEXT NOT NULL DEFAULT 'qa',
+                source TEXT NOT NULL DEFAULT 'web',
+                idempotency_key TEXT UNIQUE,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.commit()
+        self._schema_ready = True
+
+    def _hash_session(self, session_id: str) -> str:
+        raw = str(session_id or "").strip() or secrets.token_hex(8)
+        return hashlib.sha256(f"{self._salt}:{raw}".encode("utf-8")).hexdigest()[:24]
+
+    def record_feedback(
+        self,
+        session_id: str,
+        rating: int,
+        lang: str = "vi",
+        mode: str = "qa",
+        source: str = "web",
+        idempotency_key: str = "",
+    ) -> dict:
+        try:
+            score = int(rating)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Rating must be an integer between 1 and 5") from exc
+        if isinstance(rating, bool) or score < 1 or score > 5:
+            raise ValueError("Rating must be between 1 and 5")
+
+        safe_lang = str(lang or "vi").strip().lower()[:2]
+        if safe_lang not in VALID_LANGS:
+            safe_lang = "vi"
+        safe_mode = str(mode or "qa").strip().lower()[:16]
+        if safe_mode not in VALID_MODES:
+            safe_mode = "qa"
+        safe_src = "kiosk" if str(source or "").strip().lower() == "kiosk" else "web"
+        s_hash = self._hash_session(session_id)
+        idem = str(idempotency_key or "").strip()[:80] or f"fb_{s_hash}"
+        now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_schema(conn)
+                cur = conn.execute(
+                    """
+                    INSERT OR IGNORE INTO SessionFeedback
+                        (session_hash, rating, lang, mode, source, idempotency_key, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (s_hash, score, safe_lang, safe_mode, safe_src, idem, now_iso),
+                )
+                conn.commit()
+                duplicate = cur.rowcount == 0
+                row = conn.execute(
+                    "SELECT id, session_hash, rating, lang, mode, source, created_at FROM SessionFeedback WHERE idempotency_key = ?",
+                    (idem,),
+                ).fetchone()
+            finally:
+                conn.close()
+
+        return {
+            "success": True,
+            "duplicate": duplicate,
+            "item": dict(row) if row else {"session_hash": s_hash, "rating": score},
+        }
+
+    def get_summary(self, limit: int = 20) -> dict:
+        cap = max(1, min(100, int(limit or 20)))
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_schema(conn)
+                rows = conn.execute(
+                    "SELECT rating FROM SessionFeedback"
+                ).fetchall()
+                recent = [
+                    dict(r)
+                    for r in conn.execute(
+                        "SELECT id, session_hash, rating, lang, mode, source, created_at FROM SessionFeedback ORDER BY id DESC LIMIT ?",
+                        (cap,),
+                    ).fetchall()
+                ]
+            finally:
+                conn.close()
+
+        total = len(rows)
+        dist = {str(k): 0 for k in range(1, 6)}
+        sum_pts = 0
+        for r in rows:
+            val = int(r["rating"])
+            sum_pts += val
+            dist[str(val)] = dist.get(str(val), 0) + 1
+        avg_val = (
+            float((Decimal(sum_pts) / Decimal(total)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+            if total > 0
+            else 0.0
+        )
+        return {
+            "success": True,
+            "total": total,
+            "avg_rating": avg_val,
+            "distribution": dist,
+            "items": recent,
+        }
+
 

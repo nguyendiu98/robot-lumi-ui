@@ -1552,6 +1552,17 @@
           </div>
         </div>
 
+        <!-- Zero-PII 1-Tap Session Feedback Strip (Shown briefly after completing a session) -->
+        <div id="sessionFeedbackBar" class="lumi-feedback-bar" role="region" aria-label="Đánh giá phiên hội thoại" hidden>
+          <span id="sessionFeedbackPrompt" class="lumi-feedback-prompt">Phiên vừa rồi có hữu ích không?</span>
+          <div class="lumi-feedback-actions">
+            <button type="button" class="lumi-mini-btn" data-fb-rating="5" id="fbBtnGood">Rất tốt</button>
+            <button type="button" class="lumi-mini-btn" data-fb-rating="3" id="fbBtnNeutral">Bình thường</button>
+            <button type="button" class="lumi-mini-btn" data-fb-rating="1" id="fbBtnPoor">Cần cải thiện</button>
+            <button type="button" class="lumi-mini-btn" id="fbBtnDismiss">Đóng</button>
+          </div>
+        </div>
+
         <!-- ZONE 3: CLEAN EXECUTIVE COMMAND & DIALOGUE BAR -->
         <footer class="lumi-composer-zone" id="composerZone" data-composer="compact" role="contentinfo">
           <div class="lumi-audio-meter-track" aria-hidden="true">

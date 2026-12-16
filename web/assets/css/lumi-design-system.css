@@ -2183,8 +2183,36 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
 }
 
 /* ============================================================================
-   PERSISTENT COMMAND & DIALOGUE COMPOSER FOOTER (COMPACT & EXPANDED STATES)
+   ZERO-PII 1-TAP SESSION FEEDBACK STRIP & PERSISTENT COMPOSER FOOTER
    ============================================================================ */
+.lumi-feedback-bar {
+  flex: 0 0 auto;
+  margin: 0 auto 6px;
+  max-width: 880px;
+  width: calc(100% - 48px);
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-pill);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.lumi-feedback-prompt {
+  font-weight: 500;
+}
+
+.lumi-feedback-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .lumi-composer-zone {
   flex: 0 0 auto;
   background-color: var(--bg-canvas);

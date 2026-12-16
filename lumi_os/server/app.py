@@ -107,6 +107,7 @@ from lumi_os.runtime import (
     split_sentences_for_streaming,
 )
 from lumi_os.runtime.kiosk_extensions import (
+    SessionFeedbackStore,
     build_estop_escalation_notice,
     build_offline_status_snapshot,
 )
@@ -243,6 +244,7 @@ STUDY_TRACKER = get_study_tracker(db_path=DB_PATH)
 AIAgentEngine.study_tracker = STUDY_TRACKER
 FLASHCARD_STORE = get_flashcard_store(db_path=DB_PATH)
 AIAgentEngine.flashcard_store = FLASHCARD_STORE
+SESSION_FEEDBACK_STORE = SessionFeedbackStore(db_path=DB_PATH)
 ROS2_HW_CLIENT = get_ros2_hardware_client()
 _SERVER_BOOT_TS = time.time()
 _LAST_WAL_CHECKPOINT_TS = 0.0
@@ -1913,6 +1915,12 @@ class Handler(SimpleHTTPRequestHandler):
             snap = build_offline_status_snapshot(RUNTIME_SUPERVISOR, kb_entries_count=kb_total)
             return self._reply(200, snap)
 
+        if path == '/api/feedback':
+            if not self._require_admin_token():
+                return
+            lim = _safe_int(qs.get('limit', ['20'])[0], 20, lo=1, hi=100)
+            return self._reply(200, SESSION_FEEDBACK_STORE.get_summary(limit=lim))
+
         # 1a4. API Đọc 16 thông số tinh chỉnh nóng: /api/config/tuning
         if path == '/api/config/tuning':
             return self._reply(200, {'success': True, 'tuning': RUNTIME_SUPERVISOR.get_tuning()})
@@ -2302,6 +2310,21 @@ class Handler(SimpleHTTPRequestHandler):
                 'session_id': new_sid,
                 'reason': str(data.get('reason') or 'manual_reset'),
             })
+
+        if path == '/api/feedback':
+            data = self._read_body_json(content_length)
+            try:
+                fb_res = SESSION_FEEDBACK_STORE.record_feedback(
+                    session_id=str(data.get('session_id') or ''),
+                    rating=data.get('rating'),
+                    lang=str(data.get('lang') or 'vi'),
+                    mode=str(data.get('mode') or 'qa'),
+                    source=str(data.get('source') or 'web'),
+                    idempotency_key=str(data.get('idempotency_key') or ''),
+                )
+            except ValueError as exc:
+                return self._reply(400, {'success': False, 'error': {'code': 'E_INVALID_RATING', 'message': str(exc)}})
+            return self._reply(200, fb_res)
 
         # 0.5 API Hẹn giờ & Nhắc nhở Thông minh: POST /api/reminders
         if path == '/api/reminders':

@@ -127,6 +127,36 @@
       unlock: '安全ロック解除'
     }
   };
+  const FEEDBACK_I18N = {
+    vi: { prompt: 'Phiên vừa rồi có hữu ích không?', good: 'Rất tốt', ok: 'Bình thường', poor: 'Cần cải thiện', close: 'Đóng', thanks: 'Cảm ơn phản hồi ẩn danh của bạn.' },
+    en: { prompt: 'Was the previous session helpful?', good: 'Helpful', ok: 'Okay', poor: 'Needs work', close: 'Close', thanks: 'Thank you for your anonymous feedback.' },
+    zh: { prompt: '刚才的对话对您有帮助吗？', good: '非常满意', ok: '一般', poor: '需改进', close: '关闭', thanks: '感谢您的匿名反馈。' },
+    ko: { prompt: '방금 대화가 도움이 되셨나요?', good: '매우 만족', ok: '보통', poor: '개선 필요', close: '닫기', thanks: '익명 피드백 감사합니다.' },
+    ja: { prompt: '先ほどの案内はお役に立ちましたか？', good: 'とても良い', ok: '普通', poor: '改善が必要', close: '閉じる', thanks: '匿名フィードバックありがとうございます。' }
+  };
+  let lastFeedbackSessionId = '';
+  let feedbackHideTimer = null;
+
+  function promptSessionFeedback(endedSessionId) {
+    const bar = document.getElementById('sessionFeedbackBar');
+    if (!bar || !endedSessionId) return;
+    lastFeedbackSessionId = endedSessionId;
+    const langKey = String(store.getState().activeLang || 'vi').slice(0, 2);
+    const copy = FEEDBACK_I18N[langKey] || FEEDBACK_I18N.vi;
+    const pEl = document.getElementById('sessionFeedbackPrompt');
+    const bGood = document.getElementById('fbBtnGood');
+    const bOk = document.getElementById('fbBtnNeutral');
+    const bPoor = document.getElementById('fbBtnPoor');
+    const bClose = document.getElementById('fbBtnDismiss');
+    if (pEl) pEl.textContent = copy.prompt;
+    if (bGood) bGood.textContent = copy.good;
+    if (bOk) bOk.textContent = copy.ok;
+    if (bPoor) bPoor.textContent = copy.poor;
+    if (bClose) bClose.textContent = copy.close;
+    bar.hidden = false;
+    if (feedbackHideTimer) clearTimeout(feedbackHideTimer);
+    feedbackHideTimer = setTimeout(function () { bar.hidden = true; }, 12000);
+  }
 
   // DOM References
   const dom = {
@@ -2458,6 +2488,9 @@
      SESSION RESET & E-STOP SAFETY
      ========================================================================== */
   async function resetSession(silent) {
+    const prevState = store.getState();
+    const endedSid = prevState.sessionId;
+    const hadTurns = Array.isArray(prevState.turns) && prevState.turns.length > 0;
     if (!IS_KIOSK) saveCurrentSessionToHistory();
     fsm.abortActiveTurn('session_reset');
     fsm.stopAudioPlayback();
@@ -2466,7 +2499,7 @@
     const res = await apiJson('/api/session/reset', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session_id: store.getState().sessionId })
+      body: JSON.stringify({ session_id: endedSid })
     });
     const newId = (res.ok && res.data.new_session_id) || ('sess_' + Date.now());
     store.clearTurns(newId);
@@ -2476,7 +2509,10 @@
       fsm._ensureListeningStarted();
     }
     renderSessionHistory();
-    if (!silent) showToast('Đã làm sạch dữ liệu và mở phiên hội thoại mới.');
+    if (!silent) {
+      if (hadTurns) promptSessionFeedback(endedSid);
+      showToast('Đã làm sạch dữ liệu và mở phiên hội thoại mới.');
+    }
   }
 
   async function triggerEstop() {
@@ -5998,6 +6034,39 @@
 
     bind('composerMicToggleBtn', handleToggleMicClick);
     bind('sidebarMicToggleBtn', handleToggleMicClick);
+    const fbBar = document.getElementById('sessionFeedbackBar');
+    if (fbBar) {
+      fbBar.querySelectorAll('[data-fb-rating]').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          const rating = Number(btn.getAttribute('data-fb-rating') || '5');
+          const st = store.getState();
+          const langKey = String(st.activeLang || 'vi').slice(0, 2);
+          const copy = FEEDBACK_I18N[langKey] || FEEDBACK_I18N.vi;
+          fbBar.hidden = true;
+          if (feedbackHideTimer) clearTimeout(feedbackHideTimer);
+          await apiJson('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: lastFeedbackSessionId || st.sessionId,
+              rating: rating,
+              lang: langKey,
+              mode: st.activeMode || 'qa',
+              source: IS_KIOSK ? 'kiosk' : 'web',
+              idempotency_key: 'fb_' + (lastFeedbackSessionId || st.sessionId)
+            })
+          });
+          showToast(copy.thanks);
+        });
+      });
+      const fbDismiss = document.getElementById('fbBtnDismiss');
+      if (fbDismiss) {
+        fbDismiss.addEventListener('click', function () {
+          fbBar.hidden = true;
+          if (feedbackHideTimer) clearTimeout(feedbackHideTimer);
+        });
+      }
+    }
     if (dom.fsmBadge) {
       dom.fsmBadge.addEventListener('click', handleToggleMicClick);
       dom.fsmBadge.addEventListener('keydown', function (e) {

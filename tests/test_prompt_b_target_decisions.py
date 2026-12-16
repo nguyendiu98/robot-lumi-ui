@@ -3,7 +3,10 @@ import json
 import os
 import sqlite3
 
+import pytest
+
 from lumi_os.runtime.kiosk_extensions import (
+    SessionFeedbackStore,
     build_estop_escalation_notice,
     build_offline_status_snapshot,
 )
@@ -156,6 +159,39 @@ def test_f3_accessibility_mode_module_and_48px_touch_targets():
     assert 'id="a11yToggleBtn"' in dialogue_html
     assert 'id="kioskA11yBtn"' in kiosk_html
     assert "lumi-a11y.js" in dialogue_html and "lumi-a11y.js" in kiosk_html
+
+
+def test_f4_zero_pii_session_feedback_store_idempotency_and_bounds(tmp_path):
+    """Phase F-4 (P0 #6): Zero-PII SessionFeedback enforces bounds (1..5), SHA-256 hash, and idempotency."""
+    store = SessionFeedbackStore(db_path=str(tmp_path / "feedback.db"))
+
+    # Boundary rejections
+    with pytest.raises(ValueError):
+        store.record_feedback("sess_raw_user_123", 0)
+    with pytest.raises(ValueError):
+        store.record_feedback("sess_raw_user_123", 6)
+    with pytest.raises(ValueError):
+        store.record_feedback("sess_raw_user_123", True)
+
+    # First write + duplicate idempotency check
+    r1 = store.record_feedback(
+        "sess_raw_user_123", 5, lang="vi", mode="qa", source="kiosk", idempotency_key="idem_fb_1"
+    )
+    assert r1["success"] is True and r1["duplicate"] is False
+    assert "sess_raw_user_123" not in r1["item"]["session_hash"]
+
+    r_dup = store.record_feedback(
+        "sess_raw_user_123", 1, lang="vi", mode="qa", source="kiosk", idempotency_key="idem_fb_1"
+    )
+    assert r_dup["duplicate"] is True
+    assert r_dup["item"]["rating"] == 5
+
+    store.record_feedback("sess_2", 3, lang="en", mode="translate", source="web", idempotency_key="idem_fb_2")
+    summary = store.get_summary()
+    assert summary["total"] == 2
+    assert summary["avg_rating"] == 4.0
+    assert summary["distribution"]["5"] == 1 and summary["distribution"]["3"] == 1
+
 
 
 
