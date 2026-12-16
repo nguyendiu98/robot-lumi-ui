@@ -2589,6 +2589,8 @@
   async function renderAdminTuningTab() {
     const res = await apiJson('/api/config/tuning');
     const tuning = (res.ok && res.data.tuning) || Object.assign({}, DEFAULT_TUNING_RESET);
+    const listenMode = String(tuning.startup_listen_mode || 'AUTO_FREE').toUpperCase();
+    const wakeStr = String(tuning.wake_words || DEFAULT_TUNING_RESET.wake_words);
     const groups = [
       {
         title: 'Âm thanh & Micro',

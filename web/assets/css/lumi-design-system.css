@@ -3269,7 +3269,9 @@ input[type="range"] {
   .lumi-spark-grid {
     grid-template-columns: 1fr;
   }
-  .lumi-section-tabs {
+  .lumi-section-tabs,
+  .lumi-sens-header-actions,
+  .lumi-studio-header-actions {
     display: flex;
     flex-wrap: wrap;
   }
@@ -5929,4 +5931,21 @@ html[data-scene="milky-galaxy"][data-surface-style="glass"][data-scene-intensity
   font-size: 15px;
   font-weight: 700;
   color: var(--text-primary);
+}
+
+@media (max-width: 760px) {
+  .lumi-sens-header,
+  .lumi-scene-header,
+  .lumi-sens-header-actions,
+  .lumi-scene-header-actions,
+  .lumi-studio-header-actions,
+  .lumi-modal-rail {
+    flex-wrap: wrap !important;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .lumi-modal-rail .lumi-rail-item {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
 }
