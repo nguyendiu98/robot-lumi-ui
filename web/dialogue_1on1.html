@@ -1494,7 +1494,7 @@
         </div>
 
         <!-- ZONE 3: CLEAN EXECUTIVE COMMAND & DIALOGUE BAR -->
-        <footer class="lumi-composer-zone" id="composerZone" role="contentinfo">
+        <footer class="lumi-composer-zone" id="composerZone" data-composer="compact" role="contentinfo">
           <div class="lumi-audio-meter-track" aria-hidden="true">
             <div id="audioMeterFill" class="lumi-audio-meter-fill" data-active="false"></div>
           </div>
@@ -1556,6 +1556,15 @@
               </div>
 
               <div class="lumi-composer-tools-right">
+                <button
+                  type="button"
+                  id="composerExpandBtn"
+                  class="lumi-btn-flat lumi-composer-toggle-btn lumi-admin-only"
+                  aria-expanded="false"
+                  title="Mở rộng hoặc thu gọn thanh hội thoại nhanh"
+                >
+                  Mở hội thoại
+                </button>
                 <!-- SINGLE PRIMARY CTA IN VIEWPORT -->
                 <button type="submit" id="primaryCtaBtn" class="lumi-btn lumi-btn-primary">
                   Bắt đầu nghe

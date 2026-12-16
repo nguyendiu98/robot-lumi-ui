@@ -1968,16 +1968,21 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
 }
 
 /* ============================================================================
-   PERSISTENT COMMAND & DIALOGUE COMPOSER FOOTER
+   PERSISTENT COMMAND & DIALOGUE COMPOSER FOOTER (COMPACT & EXPANDED STATES)
    ============================================================================ */
 .lumi-composer-zone {
   flex: 0 0 auto;
-  background-color: var(--bg-sidebar);
+  background-color: var(--bg-canvas);
   border-top: 1px solid var(--border-hairline);
-  padding: 8px 22px 8px;
+  padding: 10px 24px 12px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+}
+
+.lumi-composer-zone[data-composer="compact"] {
+  padding: 6px 24px 8px;
+  gap: 4px;
 }
 
 .lumi-audio-meter-track {
@@ -2023,22 +2028,74 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
 }
 
 .lumi-composer-card {
-  max-width: 1380px;
+  max-width: 880px;
   width: 100%;
   margin: 0 auto;
   background-color: var(--input-bg);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  padding: 11px 15px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  padding: 13px 18px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  gap: 10px;
+  transition: background-color 180ms var(--ease-google), border-color 180ms var(--ease-google), box-shadow 180ms var(--ease-google);
 }
 
 .lumi-composer-card:focus-within {
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--focus-ring);
+  background-color: var(--bg-canvas);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.lumi-composer-zone[data-composer="compact"] .lumi-composer-card {
+  max-width: 980px;
+  min-height: 46px;
+  border-radius: var(--radius-pill);
+  padding: 5px 8px 5px 18px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.lumi-composer-zone[data-composer="compact"] .lumi-composer-input-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lumi-composer-zone[data-composer="compact"] .lumi-input-field,
+.lumi-composer-zone[data-composer="compact"] textarea.lumi-input-field {
+  max-height: 26px;
+  height: 26px !important;
+  font-size: 13.5px;
+  line-height: 24px;
+  padding: 1px 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.lumi-composer-zone[data-composer="compact"] .lumi-composer-toolbar {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.lumi-composer-zone[data-composer="compact"] #composerPlusBtn,
+.lumi-composer-zone[data-composer="compact"] #newSessionBtn,
+.lumi-composer-zone[data-composer="compact"] .lumi-composer-status {
+  display: none !important;
+}
+
+.lumi-composer-zone[data-composer="compact"] #composerMicToggleBtn,
+.lumi-composer-zone[data-composer="compact"] #composerExpandBtn,
+.lumi-composer-zone[data-composer="compact"] #primaryCtaBtn {
+  min-height: 34px;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+}
+
+html[data-view="dialogue"] #composerExpandBtn {
+  display: none !important;
 }
 
 .lumi-composer-input-row {
@@ -2088,7 +2145,7 @@ textarea.lumi-input-field:focus {
 }
 
 .lumi-composer-status {
-  max-width: 1380px;
+  max-width: 880px;
   width: 100%;
   margin: 0 auto;
   display: flex;
@@ -3550,9 +3607,9 @@ input[type="range"] {
 }
 
 [data-theme="light"] .lumi-composer-card:focus-within {
-  background-color: #E9EEF6;
-  border-color: #D3E3FD;
-  box-shadow: none;
+  background-color: #FFFFFF;
+  border-color: #DADCE0;
+  box-shadow: var(--shadow-sm);
 }
 
 [data-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not(.lumi-cmd-input),

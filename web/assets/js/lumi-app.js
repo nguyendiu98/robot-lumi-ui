@@ -196,6 +196,9 @@
     captureFrameBtn: document.getElementById('captureFrameBtn'),
     clearMediaBtn: document.getElementById('clearMediaBtn'),
     composerForm: document.getElementById('composerForm'),
+    composerZone: document.getElementById('composerZone'),
+    mainWorkspace: document.getElementById('mainWorkspace'),
+    composerExpandBtn: document.getElementById('composerExpandBtn'),
     imageFileInput: document.getElementById('imageFileInput'),
     attachBtn: document.getElementById('attachBtn'),
     cameraToggleBtn: document.getElementById('cameraToggleBtn'),
@@ -4462,13 +4465,36 @@
         resizeInput();
         store.setState({ hasUserTyped: dom.chatInput.value.trim().length > 0 }, 'input');
       });
+      dom.chatInput.addEventListener('focus', function () {
+        if (!IS_KIOSK && activeWorkspaceView !== 'dialogue' && dom.composerZone && dom.composerZone.getAttribute('data-composer') === 'compact') {
+          setComposerExpanded(true);
+        }
+      });
       dom.chatInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && !e.shiftKey) {
+        if (e.key === 'Escape' && !IS_KIOSK && activeWorkspaceView !== 'dialogue' && !dom.chatInput.value.trim()) {
+          setComposerExpanded(false);
+          dom.chatInput.blur();
+          return;
+        }
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
           e.preventDefault();
           if (dom.chatInput.value.trim()) {
             submitManualText(dom.chatInput.value);
             dom.chatInput.style.height = 'auto';
           }
+        }
+      });
+    }
+
+    if (dom.composerExpandBtn) {
+      dom.composerExpandBtn.addEventListener('click', function () {
+        const isCurrentlyExpanded = dom.composerZone && dom.composerZone.getAttribute('data-composer') === 'expanded';
+        if (isCurrentlyExpanded && activeWorkspaceView !== 'dialogue') {
+          setComposerExpanded(false);
+          if (dom.chatInput) dom.chatInput.blur();
+        } else {
+          setComposerExpanded(true);
+          if (dom.chatInput) dom.chatInput.focus();
         }
       });
     }
@@ -4650,6 +4676,30 @@
     } catch (_e) {}
   }
 
+  function setComposerExpanded(expanded) {
+    const forceExpanded = Boolean(
+      IS_KIOSK ||
+      activeWorkspaceView === 'dialogue' ||
+      expanded ||
+      (dom.chatInput && dom.chatInput.value.trim())
+    );
+    const stateVal = forceExpanded ? 'expanded' : 'compact';
+    if (dom.composerZone) dom.composerZone.setAttribute('data-composer', stateVal);
+    if (dom.mainWorkspace) dom.mainWorkspace.setAttribute('data-composer', stateVal);
+    if (dom.composerExpandBtn) {
+      dom.composerExpandBtn.setAttribute('aria-expanded', forceExpanded ? 'true' : 'false');
+      dom.composerExpandBtn.textContent = forceExpanded ? 'Thu gọn' : 'Mở hội thoại';
+    }
+    if (dom.chatInput) {
+      if (!forceExpanded) {
+        dom.chatInput.dataset.fullPlaceholder = dom.chatInput.dataset.fullPlaceholder || dom.chatInput.getAttribute('placeholder') || '';
+        dom.chatInput.setAttribute('placeholder', 'Hỏi Lumi...');
+      } else if (dom.chatInput.dataset.fullPlaceholder) {
+        dom.chatInput.setAttribute('placeholder', dom.chatInput.dataset.fullPlaceholder);
+      }
+    }
+  }
+
   function setActiveWorkspaceView(viewName) {
     const stageIds = {
       overview: 'overviewStage',
@@ -4666,6 +4716,7 @@
       });
       if (dom.dialogueStage) dom.dialogueStage.hidden = false;
       document.documentElement.setAttribute('data-view', 'dialogue');
+      setComposerExpanded(true);
       return;
     }
     const allowed = ['overview', 'dialogue', 'robotics', 'sensors', 'activity', 'scenes'];
@@ -4697,6 +4748,7 @@
       const hasTurns = (store.getState().turns || []).length > 0;
       dom.activeThreadBar.hidden = (target !== 'dialogue') || !hasTurns;
     }
+    setComposerExpanded(target === 'dialogue');
     if (sensorsHub && typeof sensorsHub.onViewChanged === 'function') {
       sensorsHub.onViewChanged(target);
     }
