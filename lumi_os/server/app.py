@@ -1973,12 +1973,6 @@ class Handler(SimpleHTTPRequestHandler):
             items = TRAINING_ENGINE.list_review_queue(status=status_f)
             return self._reply(200, {'success': True, 'items': items, 'total': len(items)})
 
-        if path == '/api/training/runs':
-            if not self._require_admin_token():
-                return
-            data = TRAINING_ENGINE.list_training_runs()
-            return self._reply(200, {'success': True, **data})
-
         if path == '/api/training/export.jsonl':
             if not self._require_admin_token():
                 return
@@ -2916,31 +2910,6 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._reply(400, {'success': False, 'error': {'code': 'E_PARAM_MISSING', 'message': 'Thiếu id bản ghi hợp lệ cần bỏ qua'}})
             ok = TRAINING_ENGINE.dismiss_review(rid)
             return self._reply(200 if ok else 404, {'success': ok, 'dismissed_id': rid})
-
-        if path == '/api/training/run':
-            if not self._require_admin_token():
-                return
-            data = self._read_body_json(content_length)
-            max_core = _safe_int(data.get('max_core'), 100, lo=1, hi=500)
-            custom_cases = data.get('custom_cases')
-
-            def _eval_case(q_text, q_lang):
-                r = CONVERSATION_ENGINE.process_turn(
-                    session_id=f"train_eval_{int(time.time())}",
-                    turn_id=f"eval_{os.urandom(3).hex()}",
-                    user_text=q_text,
-                    target_lang=q_lang,
-                    support_lang=q_lang,
-                    mode="qa",
-                )
-                return {"reply": r.get("text", ""), "source": r.get("source") or r.get("intent") or "offline"}
-
-            res = TRAINING_ENGINE.run_training_round(
-                evaluator_fn=_eval_case,
-                max_core=max_core,
-                custom_cases=custom_cases,
-            )
-            return self._reply(200, {'success': True, **res})
 
         # 1. API Cấu hình lưu tệp (Token required, 6 tệp thật gồm lumi.yaml): /api/config?file=...
         if path == '/api/config':

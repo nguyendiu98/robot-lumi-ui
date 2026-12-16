@@ -3579,12 +3579,11 @@
     });
   }
 
-  /* TAB 4: CLOSED-LOOP ITERATIVE TRAINING & REVIEW QUEUE */
+  /* TAB 4: CLOSED-LOOP KNOWLEDGE TEACHING & REVIEW QUEUE */
   async function renderAdminTrainingTab() {
-    const [qRes, kbRes, runsRes] = await Promise.all([
+    const [qRes, kbRes] = await Promise.all([
       apiJson('/api/training/review_queue', { headers: adminHeaders() }),
-      apiJson('/api/training/knowledge', { headers: adminHeaders() }),
-      apiJson('/api/training/runs', { headers: adminHeaders() })
+      apiJson('/api/training/knowledge', { headers: adminHeaders() })
     ]);
     if (!qRes.ok) {
       dom.adminModalContent.innerHTML =
@@ -3595,9 +3594,6 @@
     }
     const queue = qRes.data.items || [];
     const kbItems = (kbRes.ok && kbRes.data.items) || [];
-    const runs = (runsRes.ok && runsRes.data.runs) || [];
-    const latestFailed = (runsRes.ok && runsRes.data.latest_failed_items) || [];
-    const latestRun = runs[0] || null;
 
     let queueRows = '';
     if (!queue.length) {
@@ -3617,31 +3613,6 @@
             '</td>' +
           '</tr>';
       });
-    }
-
-    let failedSectionHtml = '';
-    if (latestFailed.length) {
-      const failedRows = latestFailed.slice(0, 12).map(function (fc) {
-        const exp = Array.isArray(fc.expected_keywords) ? fc.expected_keywords.join(', ') : '';
-        return (
-          '<tr>' +
-            '<td class="lumi-mono lumi-col-nowrap">' + escHtml(String(fc.lang || 'vi').toUpperCase()) + '</td>' +
-            '<td class="lumi-col-desc"><strong>' + escHtml(fc.input_text || '') + '</strong>' +
-              (exp ? '<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Từ khóa kỳ vọng: ' + escHtml(exp) + '</div>' : '') +
-            '</td>' +
-            '<td class="lumi-col-desc">' + escHtml(fc.actual_reply || '') + '</td>' +
-            '<td class="lumi-col-nowrap"><button type="button" class="lumi-btn lumi-btn-sm failed-teach-btn" data-q="' + escHtml(fc.input_text || '') + '" data-lang="' + escHtml(fc.lang || 'vi') + '" data-kw="' + escHtml(exp) + '">Dạy lại</button></td>' +
-          '</tr>'
-        );
-      }).join('');
-      failedSectionHtml =
-        '<div class="lumi-modal-section-head">' +
-          '<div class="lumi-kpi-label">Câu chưa đạt ở đợt đánh giá gần nhất (' + latestFailed.length + ')</div>' +
-        '</div>' +
-        '<div class="lumi-table-card"><div class="lumi-table-wrap"><table class="lumi-table">' +
-          '<thead><tr><th>Ngôn ngữ</th><th>Câu hỏi kiểm thử</th><th>Câu trả lời thực tế</th><th>Thao tác</th></tr></thead>' +
-          '<tbody>' + failedRows + '</tbody>' +
-        '</table></div></div>';
     }
 
     function buildKbRowsHtml(filterText) {
@@ -3679,21 +3650,15 @@
       }).join('');
     }
 
-    const corePct = latestRun ? (latestRun.accuracy_pct ?? latestRun.core_pass_rate ?? '--') : '--';
-    const holdPct = latestRun ? (latestRun.holdout_accuracy_pct ?? latestRun.holdout_pass_rate ?? '--') : '--';
-
     dom.adminModalContent.innerHTML =
       '<div class="lumi-panel-head">' +
         '<h3>Huấn luyện và duyệt lỗi câu trả lời</h3>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-          '<button type="button" id="runTrainingRoundBtn" class="lumi-btn lumi-btn-sm">Chạy đợt đánh giá mới</button>' +
           '<button type="button" id="exportJsonlBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Xuất dữ liệu JSONL</button>' +
         '</div>' +
       '</div>' +
       '<div class="lumi-kpi-row">' +
-        '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Số đợt đã chạy</div><div class="lumi-kpi-value">' + runs.length + '</div></div>' +
-        '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Tỷ lệ đạt bộ chuẩn</div><div class="lumi-kpi-value">' + escHtml(corePct) + (corePct === '--' ? '' : '%') + '</div></div>' +
-        '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Tỷ lệ đạt kiểm thử</div><div class="lumi-kpi-value">' + escHtml(holdPct) + (holdPct === '--' ? '' : '%') + '</div></div>' +
+        '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Hàng đợi chờ duyệt</div><div class="lumi-kpi-value">' + queue.length + '</div></div>' +
         '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Tri thức đã dạy</div><div class="lumi-kpi-value">' + kbItems.length + '</div></div>' +
       '</div>' +
       '<div class="lumi-card" id="teachFormCard">' +
@@ -3726,7 +3691,6 @@
         '<thead><tr><th>Lý do</th><th>Câu hỏi</th><th>Câu trả lời trước đó</th><th>Thao tác</th></tr></thead>' +
         '<tbody>' + queueRows + '</tbody>' +
       '</table></div></div>' +
-      failedSectionHtml +
       '<div class="lumi-modal-section-head">' +
         '<div class="lumi-kpi-label">Kho tri thức đã dạy (' + kbItems.length + ')</div>' +
         '<input type="text" id="kbSearchInput" class="lumi-inline-input" placeholder="Tìm nhanh trong kho tri thức...">' +
@@ -3830,28 +3794,6 @@
       }
     });
 
-    const runBtn = document.getElementById('runTrainingRoundBtn');
-    runBtn.addEventListener('click', async function () {
-      const prevLabel = runBtn.textContent;
-      runBtn.disabled = true;
-      runBtn.textContent = 'Đang đánh giá...';
-      showToast('Đang chạy đợt đánh giá bộ chuẩn và kiểm thử...');
-      const r = await apiJson('/api/training/run', {
-        method: 'POST',
-        headers: adminHeaders(),
-        body: JSON.stringify({ max_core: 40 })
-      });
-      runBtn.disabled = false;
-      runBtn.textContent = prevLabel;
-      if (r.ok) {
-        const runObj = r.data.run || r.data;
-        showToast('Đợt #' + runObj.round_number + ': Bộ chuẩn ' + (runObj.accuracy_pct ?? runObj.core_pass_rate) + '% | Kiểm thử ' + (runObj.holdout_accuracy_pct ?? runObj.holdout_pass_rate) + '%');
-        renderAdminTrainingTab();
-      } else {
-        showToast('Chạy đánh giá thất bại: ' + extractApiError(r.data, 'mã ' + r.status));
-      }
-    });
-
     document.getElementById('exportJsonlBtn').addEventListener('click', async function () {
       const resp = await fetch('/api/training/export.jsonl', { headers: adminHeaders() });
       if (!resp.ok) {
@@ -3874,19 +3816,6 @@
         pendingReviewId = Number(btn.getAttribute('data-id')) || null;
         document.getElementById('teachQ').value = btn.getAttribute('data-q') || '';
         document.getElementById('teachLang').value = btn.getAttribute('data-lang') || 'vi';
-        syncTeachContextUi();
-        if (teachCard) teachCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        document.getElementById('teachA').focus();
-      });
-    });
-
-    dom.adminModalContent.querySelectorAll('.failed-teach-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        editingKbId = null;
-        pendingReviewId = null;
-        document.getElementById('teachQ').value = btn.getAttribute('data-q') || '';
-        document.getElementById('teachLang').value = btn.getAttribute('data-lang') || 'vi';
-        document.getElementById('teachKw').value = btn.getAttribute('data-kw') || '';
         syncTeachContextUi();
         if (teachCard) teachCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
         document.getElementById('teachA').focus();
