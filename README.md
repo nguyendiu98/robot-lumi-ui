@@ -287,7 +287,7 @@ source ~/.bashrc
 
 * **Trên Windows (Zero-Touch mặc định):**
   * Nhấp đúp chuột vào file **`start.bat`** (hoặc chạy `.\start.bat`).
-  * Hệ thống tự khởi động **ProcessSupervisor 24/7** + Máy chủ AI Backend (`:8085`), tự chạy **10 bước POST**, tự mở trình duyệt cách ly hồ sơ (`--user-data-dir`, `--autoplay-policy=no-user-gesture-required`, `--use-fake-ui-for-media-stream`) vào thẳng trạng thái **`LISTENING`** (0 chạm, tự nghe nói liên tục 5 ngôn ngữ).
+  * Hệ thống tự khởi động **ProcessSupervisor 24/7** + Máy chủ AI Backend (`:8085`), tự chạy **10 bước POST**, tự mở trình duyệt cách ly hồ sơ (`--user-data-dir`, `--autoplay-policy=no-user-gesture-required`) vào thẳng trạng thái **`LISTENING`** (0 chạm, tự nghe nói liên tục 5 ngôn ngữ).
   * Chạy `.\start.bat --kiosk` để mở chế độ Kiosk toàn màn hình; `.\start.bat --menu` để mở menu kỹ thuật tương tác.
 
 * **Trên Linux / WSL2 Ubuntu 22.04 LTS / Raspberry Pi 5:**

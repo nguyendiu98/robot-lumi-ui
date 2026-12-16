@@ -39,7 +39,7 @@ def test_zero_touch_browser_cmd_and_start_bat():
     )
     assert any(a.startswith("--user-data-dir=") for a in cmd)
     assert "--autoplay-policy=no-user-gesture-required" in cmd
-    assert "--use-fake-ui-for-media-stream" in cmd
+    assert "--use-fake-ui-for-media-stream" not in cmd
     assert "--no-first-run" in cmd
     assert "--disable-session-crashed-bubble" in cmd
     assert "--app=http://127.0.0.1:8085/dialogue_1on1.html?autonomous=1" in cmd

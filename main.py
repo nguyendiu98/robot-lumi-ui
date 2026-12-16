@@ -274,11 +274,9 @@ def build_zero_touch_browser_cmd(
         exe,
         f"--user-data-dir={prof_arg}",
         "--autoplay-policy=no-user-gesture-required",
-        "--use-fake-ui-for-media-stream",
         "--no-first-run",
         "--no-default-browser-check",
         "--disable-session-crashed-bubble",
-        "--disable-infobars",
     ]
     if kiosk:
         cmd.extend(["--kiosk", url])
