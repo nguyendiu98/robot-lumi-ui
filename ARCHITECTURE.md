@@ -16,13 +16,13 @@ flowchart TD
 ```
 
 1. **Giao diện Web & Kiosk Công cộng (`web/`):**
-   - `web/kiosk.html` bọc chế độ Kiosk tự phục vụ (đếm ngược quyền riêng tư `180s`, cảnh báo `<= 15s`, xóa phiên qua `POST /api/session/reset`, tương phản cao `sunlight`).
-   - `web/dialogue_1on1.html` cung cấp 7 không gian làm việc (`overview`, `dialogue`, `robotics`, `sensors`, `activity`, `directory`, `scenes`) và cửa sổ Quản trị có bảo vệ `ADMIN_TOKEN`, nút `#estopBtn` cố định trên Topbar.
-   - Tài nguyên tải offline 100% zero-CDN: `10` tệp JS (`web/assets/js/*.js`), `1` tệp CSS (`lumi-design-system.css`), `55` tệp font, `1` tệp SVG.
+   - `web/kiosk.html` bọc chế độ Kiosk tự phục vụ (đếm ngược quyền riêng tư `180s`, cảnh báo `<= 15s`, xóa phiên qua `POST /api/session/reset`, tương phản cao `sunlight`, chế độ chữ lớn `lumi-a11y.js` và gọi nhân viên `lumi-handoff.js`).
+   - `web/dialogue_1on1.html` cung cấp 6 không gian làm việc (`overview`, `dialogue`, `robotics`, `sensors`, `activity`, `scenes` — đã gỡ view tĩnh `directory` tại `UI-1`, giữ nguyên kho tri thức RAG), thanh Bottom Composer 2 trạng thái (`compact`/`expanded`), cửa sổ Quản trị 6 tab cho LAN nội bộ (`UI-2`) và nút `#estopBtn` cố định trên Topbar.
+   - Tài nguyên tải offline 100% zero-CDN: `12` tệp JS (`web/assets/js/*.js`, gồm thêm `lumi-a11y.js` và `lumi-handoff.js`), `1` tệp CSS (`lumi-design-system.css`), `55` tệp font, `1` tệp SVG.
 2. **Local Edge Runtime & AI Server (`lumi_os/`):**
-   - `lumi_os/server/app.py`: Máy chủ HTTP/SSE đa luồng (`138` route sau Phase `D-1`: `133` route `/api/*` + `5` route tài nguyên tĩnh/SEO; không còn cổng phụ `:3000` Scira).
+   - `lumi_os/server/app.py`: Máy chủ HTTP/SSE đa luồng (`141` route sau `D-1`, `D-2`, `F-1`, `F-4`, `F-5`: `136` route `/api/*` + `5` route tài nguyên tĩnh/SEO).
    - `lumi_os/ai/`: Hội thoại đa ngôn ngữ (`vi`, `en`, `zh`, `ko`, `ja`), Hybrid RAG (`hybrid_rag.py`), Luyện phát âm (`pronunciation_lab.py`, `pedagogy.py`), Dịch thuật & Study Coach (`translator_and_coach.py`), Signature Engines (`signature_engines.py`), Tìm kiếm mạng nhúng (`LiveWebSearchTool` trong `tools.py`), Quy hoạch đường đi A* & Digital Twin (`path_planner.py`, `kinematics_twin.py`).
-   - `lumi_os/runtime/`: Giám sát tự hành (`supervisor.py`), học tri thức & hàng đợi duyệt (`training.py`), quản lý `.env` provider (`provider_vault.py`), bảo mật (`security.py`), đồng bộ Outbox (`outbox.py`), hộp đen chuỗi băm SHA-256 (`flight_recorder.py`), phát nhạc (`media.py`).
+   - `lumi_os/runtime/`: Giám sát tự hành (`supervisor.py`), mở rộng Kiosk/Offline/Feedback/Handoff (`kiosk_extensions.py` với 2 bảng SQLite mới `SessionFeedback` và `HandoffTickets`), học tri thức & hàng đợi duyệt (`training.py`), quản lý `.env` provider (`provider_vault.py`), bảo mật (`security.py`), đồng bộ Outbox (`outbox.py`), hộp đen chuỗi băm SHA-256 (`flight_recorder.py`), phát nhạc (`media.py`).
 3. **Robot ROS 2 & Mô phỏng 3D (`robot/` & `simulation/`):**
    - `robot/src/lumi_core/`: Gói ROS 2 Humble điều khiển phần cứng Raspberry Pi (`hardware_hal_node.py`, cầu nối MQTT/KB).
    - `simulation/`: Chứa gói ROS 2 `tb3_avoid` (`simulation/package.xml` giữ `<name>tb3_avoid</name>`), mô hình URDF TurtleBot3 Waffle, thế giới SDF Gazebo Fortress và `6` bảng SQLite đo đạc thực nghiệm. `lumi_os/paths.py:ensure_repo_sys_path()` nạp động đường dẫn `simulation/` vào `sys.path`.

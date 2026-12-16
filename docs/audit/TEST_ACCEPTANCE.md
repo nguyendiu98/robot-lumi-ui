@@ -94,3 +94,17 @@ Mọi commit thuộc phạm vi **`DO`** trong `docs/audit/TARGET_DECISION.md` (M
   - `test_http_hostile_payloads_never_crash_or_emit_nan` (`tests/test_v10_new_features_and_hardening.py:135-138`): `GET /api/scira/status` → `404`, `POST /api/scira/search` → `404` (`PASSED`).
   - `test_dim5_llm_circuit_breaker_cot_punct_rag` (`tests/test_100_hyper_dimensions.py:320`): `LiveWebSearchTool.clean_query(...)` → `PASSED`.
 - **`python3 scripts/auto_backend_qa.py` (chạy tuần tự):** **`PASS`** (`ALL SUITES PASSED | Suites: 35/35 | Checks: 239/239`).
+
+### 5.2. Giai đoạn `UI-1..UI-7` & Toàn bộ mục `DO` của Prompt B (`D-2`, `C-1`, `S-1`, `S-2`, `F-1..F-5`, `Phase V`)
+- **Ngày chạy nghiệm thu cuối:** `2026-12-17`
+- **Tổng số test thu thập (`32` tệp test, gồm thêm `tests/test_prompt_b_target_decisions.py` với `8` bài test `tmp_path` mới):** **`283 tests collected`**
+- **Kết quả chạy full suite `pytest -q` (`env -u PYTHONPATH -u http_proxy ... PATH="/usr/bin:$PATH" python3 -m pytest -q`):**
+  - **Passed:** **`281`** *(so với baseline Phase A3 `260`: **`+21 passed`**, `0` hồi quy)*
+  - **Skipped:** **`1`** *(KHÔNG tính vào passed — `tests/test_lumi_core_fixes.py::test_tts_path_traversal_sanitization_and_mqtt_helpers`: thiếu `rclpy` ROS 2 runtime trong môi trường Python tiêu chuẩn)*
+  - **Failed:** **`1`** *(so với baseline Phase A3 `7`: **`-6 failed`**; bài duy nhất còn lại là lỗi môi trường có sẵn tại `tests/test_ai_algorithm_accuracy.py:513` do hàm cứng chọn `/mnt/c/Program Files/nodejs/node.exe` của Windows trước `/usr/bin/node` rồi truyền đường dẫn POSIX `/mnt/c/...`)*
+  - **Error:** **`0`**
+- **`python3 scripts/auto_backend_qa.py`:** **`PASS`** (`ALL SUITES PASSED | Suites: 35/35 | Checks: 239/239 | Time: 2156.1 ms`).
+- **Kiểm định hộp đen UI/UX & AppSec/SQL:**
+  - `pro-design-studio` (`anti_slop_ui_design_critic`, `allow_icons=false`): `web/dialogue_1on1.html` = **`100/100 (STUDIO_PRO)`**, `web/kiosk.html` = **`100/100 (STUDIO_PRO)`** (`0` lỗi, `0` icon trang trí).
+  - `google_minimal_ui_audit.py`: `web/dialogue_1on1.html` = **`100/100`** (`violation_count: 0`), `web/kiosk.html` = **`100/100`** (`violation_count: 0`).
+  - `fable-security-redteam` (`security_scan.py`) & `fable-sql-data-architect` (`sql_linter.py`) trên `lumi_os/runtime/kiosk_extensions.py`: **`0` findings, `0` critical issues**.

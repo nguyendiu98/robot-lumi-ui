@@ -617,33 +617,34 @@ erDiagram
 
 ### 6.1. Bảng màu chuẩn theo Chủ đề (Hex Tokens)
 
-| Token CSS | Daylight Slate (`:root` mặc định) | Obsidian Core (`[data-theme="dark"]`) | Aurora Borealis (`[data-scene="aurora-borealis"]`) | Sunlight High-Contrast (`[data-contrast="sunlight"]`) |
+| Token CSS | Google Pure Light (`:root` mặc định) | Gemini Tonal Dark (`[data-theme="dark"]`) | Aurora Borealis (`[data-scene="aurora-borealis"]`) | Sunlight High-Contrast (`[data-contrast="sunlight"]`) |
 | :--- | :--- | :--- | :--- | :--- |
-| `--bg-canvas` | `#F1F5F9` | `#090A0C` | `#060F16` | `#FFFFFF` |
-| `--bg-sidebar` | `#FFFFFF` | `#0E1013` | `#09151E` | `#F8FAFC` |
-| `--bg-surface` | `#FFFFFF` | `#131519` | `#0D1C27` | `#FFFFFF` |
-| `--bg-subtle` | `#EDF2F7` | `#1A1D23` | `#142735` | — |
-| `--bg-hover` | `#E2E8F0` | `#22262E` | `#1C3547` | — |
-| `--border-hairline` | `#CBD5E1` | `#252932` | `#1E3B4F` | `#111317` |
-| `--border-strong` | `#64748B` | `#3B414F` | `#376482` | `#000000` |
-| `--text-primary` | `#0F172A` | `#F2F4F7` | `#EFFAF8` | `#000000` |
-| `--text-secondary` | `#1E293B` | `#D1D5DE` | `#CBE5E4` | `#0F172A` |
-| `--text-muted` | `#334155` | `#AEB4C2` | `#A9CCD0` | `#1E293B` |
-| `--accent-primary` | `#1D3B64` | `#B4BCCB` | (kế thừa accent tối) | `#000000` |
-| `--accent-hover` | `#132948` | — | — | — |
-| `--on-accent` | `#FFFFFF` | `#090A0C` | — | — |
-| `--status-safe` | `#0C5230` | `#58E096` | — | `#0A4728` |
-| `--status-warn` | `#733604` | `#F2C864` | — | `#6B3100` |
-| `--status-danger` | `#8C1616` | `#FF9494` | — | `#851212` |
-| `--estop-bg` | `#8C1616` | `#8E1818` | — | `#851212` |
+| `--bg-canvas` | `#FFFFFF` | `#131314` | `#060F16` | `#FFFFFF` |
+| `--bg-sidebar` | `#F8F9FA` | `#18191B` | `#09151E` | `#F8FAFC` |
+| `--bg-surface` | `#F0F4F9` | `#1E1F20` | `#0D1C27` | `#FFFFFF` |
+| `--bg-subtle` | `#E9EEF6` | `#232527` | `#142735` | `#EDF2F7` |
+| `--bg-hover` | `#DFE5F0` | `#2D3033` | `#1C3547` | `#DCE4EE` |
+| `--border-hairline` | `#E3E7ED` | `#2E3134` | `#1E3B4F` | `#111317` |
+| `--border-strong` | `#C4C7C5` | `#444746` | `#376482` | `#000000` |
+| `--text-primary` | `#1F1F1F` | `#E3E3E3` | `#EFFAF8` | `#000000` |
+| `--text-secondary` | `#303336` | `#C4C7C5` | `#CBE5E4` | `#0F172A` |
+| `--text-muted` | `#3C4043` | `#B8BDC2` | `#A9CCD0` | `#1E293B` |
+| `--accent-primary` | `#0842A0` | `#A8C7FA` | (kế thừa accent tối) | `#000000` |
+| `--accent-hover` | `#0B57D0` | `#D3E3FD` | — | `#1E293B` |
+| `--on-accent` | `#FFFFFF` | `#041E49` | — | `#FFFFFF` |
+| `--status-safe` | `#0D522C` | `#6DD58C` | — | `#0A4728` |
+| `--status-warn` | `#6E3600` | `#F6C967` | — | `#6B3100` |
+| `--status-danger` | `#8C1D18` | `#F2B8B5` | — | `#851212` |
+| `--estop-bg` | `#8C1D18` | `#8C1D18` | — | `#851212` |
 | `--estop-fg` | `#FFFFFF` | `#FFFFFF` | — | `#FFFFFF` |
 
 ### 6.2. Kiểu chữ & Kích thước Bố cục
-- **Font hiển thị & nội dung (`--font-sans`, `--font-display`):** `"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif` (nhúng sẵn trong `web/assets/fonts/`).
+- **Font hiển thị & nội dung (`--font-sans`, `--font-display`):** `"Inter", "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif` (`400–500`, `tabular-nums`, nhúng sẵn offline trong `web/assets/fonts/`).
 - **Font kỹ thuật / mã / số liệu (`--font-mono`):** `"IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace`.
-- **Kích thước khung cố định:**
-  - Chiều rộng Sidebar: `--sidebar-w: 224px`
-  - Chiều cao Topbar: `--topbar-h: 52px`
+- **Kích thước khung cố định & Composer 2 trạng thái:**
+  - Chiều rộng Sidebar: `--sidebar-w: 242px`
+  - Chiều cao Topbar: `--topbar-h: 56px`
+  - Chiều cao Bottom Composer: `--composer-compact-h: 54px` (ngoài màn Hội thoại) / `--composer-expanded-h: 136px` (màn Hội thoại & Kiosk)
 
 ### 6.3. Quy tắc Hiển thị Trạng thái, Thông báo & Thành phần Dùng chung
 1. **Không trùng lặp chức năng (Single Source of Truth):** Mỗi chức năng chỉ đặt đúng 1 nơi trong cây View/Subtab/Modal; các lối tắt trên Topbar (`#openCmdPaletteBtn`, `#composerApiKeyBtn`, `#sceneQuickBtn`, `#langMenuBtn`, `#estopBtn`) chỉ điều hướng hoặc mở thẳng tab tương ứng thay vì tạo thêm màn hình bản sao.

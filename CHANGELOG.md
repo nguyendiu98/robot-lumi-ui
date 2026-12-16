@@ -1,5 +1,17 @@
 # Changelog
 
+## [UI-3..UI-7 & Prompt B Complete] - 2026-12-17
+- **Tối ưu giao diện thoáng chuẩn Google/Gemini & Đồ họa trực quan (`867fdda`, `2024a1f`, `c2420ee`, `6c21fa0`, `0f432a4`, `deaa46e`):**
+  - Áp dụng hệ màu Google Pure Tonal Light (`#FFFFFF` / `#F0F4F9`) & Gemini Dark (`#131314` / `#1E1F20`) đạt chuẩn tương phản WCAG 2.2 AAA (`>= 8.13:1`), chấm điểm **`100/100 STUDIO_PRO`** trên `anti_slop_ui_design_critic` và `google_minimal_ui_audit.py`.
+  - Gỡ cờ `--use-fake-ui-for-media-stream` trong `main.py` để tắt thanh cảnh báo không hỗ trợ trên Chrome/Edge khi chạy `start.bat`.
+  - Chuẩn hóa Sidebar viên thuốc `0` icon trang trí (`Cảm biến & DL` không bị cắt chữ, khối `<details>` thu gọn cuối Sidebar), hợp nhất cụm trạng thái Topbar và thanh Bottom Composer 2 chế độ (`compact` `54px` / `expanded`).
+  - Khôi phục đồ họa trực quan thời gian thực trên màn Tổng quan (Sparklines CPU/RAM/Độ trễ AI + Radar cực LiDAR 360° + Vòng 12-LED + KPI micro-meters) và dao động ký giọng nói 9 dải CSS3 trên màn Hội thoại; chia 2 nhóm thẻ Signature, chuẩn hóa trạng thái nút `Đang sử dụng` trên thẻ Phong cảnh đang kích hoạt và chia 3 nhóm cho 16 thông số vận hành trong Modal Quản trị `1120px`.
+- **Hoàn tất các mục `DO` trong `TARGET_DECISION.md` theo nguyên tắc 1 commit / 1 thay đổi (`cfef850`, `c12b925`, `c3ad1ec`, `26165d6`, `640f070`, `3482c2d`, `a388b79`, `5c1520f`, `8445610`):**
+  - `phase-D-2`: Gỡ Training Runs UI & 2 route `/api/training/run*`, bảo toàn bảng SQLite `TrainingRuns` / `TrainingRunCases`.
+  - `phase-C-1`: Khai báo metadata 5 ngôn ngữ tường minh trong `config/audio_params.json`.
+  - `phase-S-1` & `phase-S-2`: Khôi phục xác thực Mosquitto MQTT (`allow_anonymous false` + `infra/mosquitto/acl.conf`) và thay thế fallback cứng `"lumi_demo_admin_token"` bằng khóa tạm thời CSPRNG `secrets.token_urlsafe(24)`.
+  - `phase-F-1..F-5`: Bổ sung `GET /api/system/offline_status` đồng bộ `#heroTelemetryTag` 5 ngôn ngữ, banner xác nhận E-STOP 5 ngôn ngữ báo nhân viên trực, chế độ chữ lớn `lumi-a11y.js` (`>= 48px`), đánh giá phiên zero-PII `SessionFeedback` (`/api/feedback`) và gọi nhân viên trực `HandoffTickets` (`/api/handoff`, `lumi-handoff.js`).
+
 ## [UI-2] - 2026-12-16
 - Thực thi quyết định mặc định `TARGET_DECISION.md` Mục `0.2` (`remove(ui): drop ADMIN_TOKEN input gate from admin modal (local LAN demo)`): gỡ cụm `#adminTokenControls` (badge `Chưa xác thực`, ô `Nhập ADMIN_TOKEN (.env)`, nút `Hiện`, nút `Xác thực`) khỏi modal `#adminModalBackdrop`, giữ nguyên nút `Đóng` và toàn bộ 6 tab quản trị; bổ sung cơ chế `_is_trusted_lan_ui_request()` đọc ngầm `ADMIN_TOKEN` phía server cho UI cùng-origin local/LAN (chặn IP public Internet và cross-site CSRF).
 - Bảo toàn nguyên vẹn `lumi_os/runtime/flight_recorder.py`, `.env.example`, `lumi_os/runtime/security.py`; cập nhật cảnh báo chế độ demo nội bộ LAN trong `README.md` và `PROJECT_LUMI.md`.
