@@ -105,6 +105,7 @@
   let sidebarSim3dTimer = null;
   let sceneManager = null;
   let lastOfflineStatusLabels = null;
+  let userManuallyRequestedMic = false;
   const ESTOP_BANNER_I18N = {
     vi: {
       banner: 'Khóa an toàn khẩn cấp đang kích hoạt — Động cơ và micro đã ngắt. Hệ thống đã ghi nhận và gửi cảnh báo tới nhân viên trực.',
@@ -823,7 +824,7 @@
     onVoiceError: function (evt) {
       const msg = (evt && evt.message) || 'Không thể kích hoạt Micro nhận giọng nói.';
       const nowMs = Date.now();
-      if (nowMs - lastMusicBlockToastMs > 6000) {
+      if (userManuallyRequestedMic && nowMs - lastMusicBlockToastMs > 6000) {
         lastMusicBlockToastMs = nowMs;
         showToast(msg);
       }
@@ -4544,6 +4545,7 @@
         } else if (cta.action === 'pause') {
           fsm.pauseListening();
         } else if (cta.action === 'resume') {
+          userManuallyRequestedMic = true;
           fsm.resumeListening();
         }
       });
@@ -6017,6 +6019,7 @@
     bind('ovOpenRadar3dBtn', function () { setActiveWorkspaceView('robotics'); });
     bind('ovControlRobotBtn', function () { setActiveWorkspaceView('robotics'); });
     async function handleToggleMicClick() {
+      userManuallyRequestedMic = true;
       if (store.getState().estopLocked) {
         showToast('Khóa dừng khẩn cấp E-STOP đang bật — hãy mở khóa trước khi bật Micro.');
         return;
@@ -6320,6 +6323,10 @@
     }
     const reqView = qs.get('view');
     const validViews = ['overview', 'dialogue', 'robotics', 'sensors', 'activity', 'scenes'];
+    if (!IS_KIOSK && window.innerWidth <= 860 && dom.workspace) {
+      dom.workspace.setAttribute('data-sidebar-collapsed', 'true');
+      if (dom.toggleSidebarBtn) dom.toggleSidebarBtn.setAttribute('aria-expanded', 'false');
+    }
     const initialView = IS_KIOSK
       ? 'dialogue'
       : (validViews.indexOf(reqView) !== -1 ? reqView : 'overview');

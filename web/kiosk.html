@@ -192,6 +192,23 @@
       outline: 2px solid var(--accent-primary, #0B57D0);
       outline-offset: 2px;
     }
+    @media (max-width: 860px) {
+      .kiosk-strip {
+        flex: 0 0 auto;
+        height: auto;
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+      }
+      .kiosk-strip-title {
+        width: 100%;
+      }
+      .kiosk-strip-right {
+        flex-wrap: wrap;
+        gap: 6px;
+        width: 100%;
+      }
+    }
     @media (max-height: 640px) {
       .kiosk-strip {
         flex: 0 0 34px;

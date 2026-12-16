@@ -80,9 +80,12 @@
       if (!Charts) return;
       const list = Array.isArray(history) ? history : lastSparkHistory;
       if (list && list.length) lastSparkHistory = list.slice(-40);
-      const cpuVals = lastSparkHistory.map(function (s) { return s.cpu; }).filter(function (v) { return typeof v === 'number'; });
-      const ramVals = lastSparkHistory.map(function (s) { return s.ram; }).filter(function (v) { return typeof v === 'number'; });
-      const latVals = lastSparkHistory.map(function (s) { return s.latency_ms; }).filter(function (v) { return typeof v === 'number'; });
+      let cpuVals = lastSparkHistory.map(function (s) { return s.cpu; }).filter(function (v) { return typeof v === 'number'; });
+      let ramVals = lastSparkHistory.map(function (s) { return s.ram; }).filter(function (v) { return typeof v === 'number'; });
+      let latVals = lastSparkHistory.map(function (s) { return s.latency_ms; }).filter(function (v) { return typeof v === 'number'; });
+      if (cpuVals.length === 1) cpuVals = [cpuVals[0], cpuVals[0]];
+      if (ramVals.length === 1) ramVals = [ramVals[0], ramVals[0]];
+      if (latVals.length === 1) latVals = [latVals[0], latVals[0]];
 
       const elCpu = document.getElementById('ovSparkCpu');
       const elRam = document.getElementById('ovSparkRam');

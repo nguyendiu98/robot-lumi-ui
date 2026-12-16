@@ -344,6 +344,7 @@ textarea:focus-visible,
 }
 
 .lumi-workspace[data-sidebar-collapsed="true"] .lumi-nav-sidebar {
+  display: none;
   flex: 0 0 0;
   width: 0;
   padding: 0;
@@ -622,7 +623,7 @@ textarea:focus-visible,
   height: var(--topbar-h);
   background-color: var(--topbar-bg);
   border-bottom: 1px solid var(--border-hairline);
-  padding: 0 16px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -637,6 +638,7 @@ textarea:focus-visible,
   gap: 8px;
   flex: 0 1 auto;
   min-width: 0;
+  padding-left: 28px;
 }
 
 .lumi-topbar-center {
@@ -653,6 +655,7 @@ textarea:focus-visible,
   gap: 6px;
   flex: 0 1 auto;
   min-width: 0;
+  padding-right: 28px;
 }
 
 .lumi-topbar-right > * {
@@ -1083,8 +1086,9 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
 }
 
 .lumi-overview-inner {
-  max-width: 1240px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   display: flex;
   flex-direction: column;
   gap: var(--grid-gap);
@@ -1227,11 +1231,10 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
 }
 
 .lumi-ov-spark-grid {
-  padding: 18px 20px 20px;
+  padding: 16px 20px 18px;
   gap: 14px;
   border-top: none;
-  flex: 1 1 auto;
-  align-items: stretch;
+  align-items: start;
 }
 
 .lumi-ov-spark-grid .lumi-spark-item {
@@ -1241,7 +1244,6 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: 8px;
 }
 
@@ -1250,8 +1252,7 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
   align-items: center;
   justify-content: space-around;
   gap: 16px;
-  padding: 14px 20px 10px;
-  flex: 1 1 auto;
+  padding: 10px 20px 8px;
 }
 
 .lumi-ov-radar-meta {
@@ -3236,7 +3237,13 @@ input[type="range"] {
 
 @media (orientation: portrait) and (max-width: 900px) {
   .lumi-topbar {
-    padding: 0 12px;
+    padding: 0;
+  }
+  .lumi-topbar-left {
+    padding-left: 14px;
+  }
+  .lumi-topbar-right {
+    padding-right: 14px;
   }
   .lumi-overview-stage,
   .lumi-robotics-stage,
@@ -3244,10 +3251,38 @@ input[type="range"] {
     padding: 14px;
   }
   .lumi-composer-zone {
-    padding: 10px 12px;
+    padding: 10px 14px;
   }
   .lumi-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  #composerApiKeyBtn,
+  #sceneQuickBtn,
+  #a11yToggleBtn,
+  #composerExpandBtn {
+    display: none !important;
+  }
+  .lumi-kpi-grid,
+  .lumi-spark-grid {
+    grid-template-columns: 1fr;
+  }
+  .lumi-section-tabs {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .lumi-overview-stage .lumi-data-table th:first-child,
+  .lumi-overview-stage .lumi-data-table td:first-child,
+  .lumi-overview-stage .lumi-data-table th:nth-child(n+4):not(:last-child),
+  .lumi-overview-stage .lumi-data-table td:nth-child(n+4):not(:last-child) {
+    display: none;
+  }
+  .lumi-overview-stage .lumi-data-table th,
+  .lumi-overview-stage .lumi-data-table td {
+    padding: 10px 8px;
+    font-size: 12px;
   }
 }
 
