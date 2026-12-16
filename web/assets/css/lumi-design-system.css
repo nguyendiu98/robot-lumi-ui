@@ -1103,53 +1103,191 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
   background-color: var(--border-hairline);
 }
 
-/* 4 KPI Metric Cards */
+/* 4 KPI Metric Cards (Google Tonal + Pure-CSS3 Micro-Meters) */
 .lumi-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 20px;
 }
 
 .lumi-kpi-card {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  padding: 14px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--card-radius);
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  gap: 8px;
+  transition: background-color 180ms var(--ease-google), border-color 180ms var(--ease-google);
 }
 
 .lumi-kpi-card:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--bg-subtle);
 }
 
 .lumi-kpi-label {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--text-muted);
 }
 
 .lumi-kpi-value {
   font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
-  line-height: 1.2;
+  line-height: 1.24;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.lumi-kpi-meter {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bar-track);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.lumi-kpi-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-primary);
+  transition: transform 240ms var(--ease-google);
+}
+
+.lumi-kpi-meter-fill.is-safe {
+  background-color: var(--status-safe);
+}
+
+.lumi-kpi-meter-fill.is-accent {
+  background-color: var(--accent-led);
+}
+
 .lumi-kpi-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Overview Real-Time Scientific Graphics & Spatial Radar Studio */
+.lumi-ov-visual-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.lumi-ov-visual-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.lumi-ov-spark-grid {
+  padding: 18px 20px 20px;
+  gap: 14px;
+  border-top: none;
+  flex: 1 1 auto;
+  align-items: stretch;
+}
+
+.lumi-ov-spark-grid .lumi-spark-item {
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lumi-ov-radar-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 16px;
+  padding: 14px 20px 10px;
+  flex: 1 1 auto;
+}
+
+.lumi-ov-radar-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding: 10px 20px 14px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+/* Signature 2-Group Titled Layout (3 Equal-Height Columns per Group) */
+.lumi-sig-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lumi-sig-group + .lumi-sig-group {
+  margin-top: 8px;
+}
+
+.lumi-sig-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  padding: 0 2px;
+}
+
+.lumi-sig-group-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--text-primary);
+}
+
+.lumi-sig-group-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.lumi-sig-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.lumi-sig-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+@media (max-width: 1180px) {
+  .lumi-ov-visual-grid {
+    grid-template-columns: 1fr;
+  }
+  .lumi-sig-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .lumi-sig-grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .lumi-ov-radar-body {
+    flex-direction: column;
+  }
 }
 
 /* 2-Column Operations Grid */
@@ -1171,30 +1309,30 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
 /* Executive Panel Card */
 .lumi-panel {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  border-radius: var(--card-radius);
   overflow: hidden;
 }
 
 .lumi-panel-head {
-  padding: 10px 14px;
+  padding: 15px 20px;
   border-bottom: 1px solid var(--border-hairline);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .lumi-panel-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 14.5px;
+  font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--text-primary);
 }
 
-/* Clean Enterprise Data Tables */
+/* Clean Enterprise Data Tables (Airy 13px 16px Row Breathing Room) */
 .lumi-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -1204,15 +1342,16 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
 .lumi-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .lumi-data-table th,
 .lumi-table th {
   text-align: left;
-  padding: 8px 11px;
-  font-size: 11px;
-  font-weight: 600;
+  padding: 13px 16px;
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--text-muted);
   background-color: var(--bg-subtle);
   border-bottom: 1px solid var(--border-hairline);
@@ -1221,7 +1360,8 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
 
 .lumi-data-table td,
 .lumi-table td {
-  padding: 8px 11px;
+  padding: 13px 16px;
+  line-height: 1.5;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border-hairline);
   vertical-align: middle;
@@ -1492,15 +1632,14 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
 .lumi-welcome-hero {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
 }
 
 .lumi-hero-card {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  padding: 26px 28px;
-  box-shadow: var(--shadow-xs);
+  border: 1px solid transparent;
+  border-radius: 24px;
+  padding: 28px 32px;
 }
 
 .lumi-hero-meta {
@@ -1511,17 +1650,60 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-muted);
-  margin-bottom: 12px;
-  padding-bottom: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--border-hairline);
+}
+
+.lumi-hero-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 28px;
+}
+
+.lumi-hero-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lumi-hero-scope {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+}
+
+.lumi-hero-scope > span {
+  width: 3.5px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-led);
+  transform: scaleY(0.28);
+  transform-origin: center;
+  transition: transform 110ms var(--ease-google);
+}
+
+.lumi-hero-scope > span:nth-child(2n) {
+  transform: scaleY(0.48);
+}
+
+.lumi-hero-scope > span:nth-child(5) {
+  transform: scaleY(0.68);
 }
 
 .lumi-welcome-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(21px, 2.2vw, 26px);
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.018em;
   color: var(--text-primary);
   line-height: 1.28;
 }
@@ -1529,35 +1711,37 @@ html:not([data-view="dialogue"]) #desktopModeTabs .lumi-seg-btn {
 .lumi-welcome-subtitle {
   margin: 10px 0 0;
   font-size: 14px;
+  max-width: 64ch;
   color: var(--text-secondary);
-  line-height: 1.6;
+  line-height: 1.62;
 }
 
 .lumi-bento-starters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 16px;
 }
 
 .lumi-starter-tile {
   appearance: none;
-  border: 1px solid var(--border-hairline);
+  border: 1px solid transparent;
   background-color: var(--bg-surface);
-  border-radius: var(--radius-md);
-  padding: 15px 18px;
+  border-radius: 18px;
+  padding: 18px 22px;
   text-align: left;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  gap: 8px;
+  transition: background-color 180ms var(--ease-google), transform 140ms var(--ease-google);
 }
 
 .lumi-starter-tile:hover {
   background-color: var(--bg-subtle);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
+}
+
+.lumi-starter-tile:active {
+  transform: scale(0.99);
 }
 
 .lumi-starter-top {
@@ -2274,11 +2458,11 @@ textarea.lumi-input-field:focus {
 }
 
 .lumi-modal {
-  width: min(1040px, 96vw);
-  height: min(740px, 90vh);
+  width: min(1120px, 96vw);
+  height: min(780px, 90vh);
   background-color: var(--bg-canvas);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-hairline);
+  border-radius: 22px;
   box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
@@ -2286,13 +2470,13 @@ textarea.lumi-input-field:focus {
 }
 
 .lumi-modal-header {
-  padding: 13px 18px;
-  background-color: var(--bg-sidebar);
+  padding: 16px 24px;
+  background-color: var(--bg-canvas);
   border-bottom: 1px solid var(--border-hairline);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
+  gap: 10px 16px;
   flex-wrap: wrap;
 }
 
@@ -2337,10 +2521,10 @@ textarea.lumi-input-field:focus {
 }
 
 .lumi-modal-rail {
-  flex: 0 0 218px;
+  flex: 0 0 232px;
   background-color: var(--bg-sidebar);
   border-right: 1px solid var(--border-hairline);
-  padding: 12px 10px;
+  padding: 16px 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2354,13 +2538,13 @@ textarea.lumi-input-field:focus {
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 500;
-  padding: 9px 13px;
-  border-radius: 10px;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
   text-align: left;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+  transition: background-color 160ms var(--ease-google), color 160ms var(--ease-google);
 }
 
 .lumi-rail-item:hover {
@@ -2369,20 +2553,20 @@ textarea.lumi-input-field:focus {
 }
 
 .lumi-rail-item.is-active {
-  background-color: var(--bg-subtle);
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-  font-weight: 600;
+  background-color: var(--surface-accent-tint);
+  border-color: transparent;
+  color: var(--accent-soft-fg);
+  font-weight: 500;
 }
 
 .lumi-modal-content {
   flex: 1 1 auto;
   min-width: 0;
   overflow-y: auto;
-  padding: 18px 20px;
+  padding: 24px 28px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
 }
 
 .lumi-modal-content > .lumi-panel-head {
@@ -2471,16 +2655,46 @@ textarea.lumi-input-field:focus {
   letter-spacing: 0.04em;
 }
 
+.lumi-tuning-group {
+  background-color: var(--bg-surface);
+  border-radius: var(--card-radius);
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lumi-tuning-group-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.lumi-tuning-group-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.lumi-tuning-group-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .lumi-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px 20px;
 }
 
 .lumi-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px 20px;
 }
 
 .lumi-field {
@@ -3105,9 +3319,18 @@ input[type="range"] {
 .lumi-studio-live-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  font-size: 12px;
+  align-items: center;
+  gap: 8px 18px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
+}
+
+.lumi-studio-live-strip > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
 }
 
 .lumi-studio-grid {
@@ -3173,20 +3396,20 @@ input[type="range"] {
   background: var(--bg-hover);
 }
 
-/* D-Pad & Maneuver Teleop */
+/* D-Pad & Maneuver Teleop (Airy Balanced Controls) */
 .lumi-dpad-wrap {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
   align-items: stretch;
-  padding: 12px 14px 14px;
+  padding: 20px 22px;
 }
 
 .lumi-dpad {
   display: grid;
-  grid-template-columns: repeat(3, 52px);
-  grid-template-rows: repeat(3, 38px);
-  gap: 6px;
+  grid-template-columns: repeat(3, 58px);
+  grid-template-rows: repeat(3, 42px);
+  gap: 8px;
   margin: 0 auto;
 }
 
@@ -3829,32 +4052,32 @@ figure.lumi-spark-item {
 }
 .lumi-sens-lidar-layout {
   display: grid;
-  grid-template-columns: 186px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 22px;
   align-items: center;
   flex: 1 1 auto;
-  padding: 14px 16px 6px;
+  padding: 20px 22px 12px;
 }
 .lumi-sens-sectors {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 .lumi-sens-pose-note {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
-  margin-top: 4px;
+  margin-top: 6px;
   overflow-wrap: anywhere;
 }
 .lumi-sens-calib-row {
   margin-top: 8px;
-  padding: 12px 16px 14px;
+  padding: 16px 22px 18px;
   border-top: 1px solid var(--border-hairline);
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 12px;
+  gap: 18px;
 }
 .lumi-sens-slider-field {
   flex: 1 1 150px;
@@ -4734,27 +4957,24 @@ html[data-scene-motion="on"] .lumi-scene-fs-artwork .lumi-sc-shoot { animation: 
 .lumi-scene-gallery-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 20px;
 }
 .lumi-scene-card {
   background-color: var(--bg-surface);
-  border: 1.5px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
+  border: 1.5px solid transparent;
+  border-radius: 20px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  box-shadow: var(--shadow-xs);
-  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  transition: background-color 180ms var(--ease-google), border-color 180ms var(--ease-google), box-shadow 180ms var(--ease-google);
 }
 .lumi-scene-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--bg-subtle);
 }
 .lumi-scene-card.is-active {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 2px var(--focus-ring), var(--shadow-sm);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 .lumi-scene-preview {
   margin: 0;
@@ -4805,24 +5025,25 @@ html[data-scene-motion="on"] .lumi-scene-fs-artwork .lumi-sc-shoot { animation: 
   color: #F8FAFC;
 }
 .lumi-scene-card-body {
-  padding: 13px 14px 14px;
+  padding: 18px 20px 20px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   flex: 1 1 auto;
 }
 .lumi-scene-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
 }
 .lumi-scene-card-title {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 15.5px;
+  font-weight: 500;
   color: var(--text-primary);
-  line-height: 1.3;
+  line-height: 1.32;
 }
 .lumi-scene-aaa-tag {
   font-family: var(--font-sans);
@@ -4875,9 +5096,11 @@ html[data-scene-motion="on"] .lumi-scene-fs-artwork .lumi-sc-shoot { animation: 
   color: var(--text-muted);
 }
 .lumi-scene-card-foot .lumi-btn.is-selected {
-  background-color: var(--accent-primary);
-  color: var(--on-accent);
-  border-color: var(--accent-primary);
+  background-color: var(--surface-accent-tint);
+  color: var(--accent-soft-fg);
+  border-color: transparent;
+  cursor: default;
+  opacity: 1;
 }
 .lumi-scene-card-btns {
   display: inline-flex;
@@ -5137,9 +5360,9 @@ html[data-surface-style="glass"][data-scene-intensity="vivid"] .lumi-section-tab
 .lumi-subpane {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
   min-width: 0;
-  animation: lumiSubpaneFade 160ms ease;
+  animation: lumiSubpaneFade 160ms var(--ease-google);
 }
 
 @keyframes lumiSubpaneFade {
@@ -5156,7 +5379,7 @@ html[data-surface-style="glass"][data-scene-intensity="vivid"] .lumi-section-tab
 .lumi-subpane-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 20px;
   align-items: start;
 }
 

@@ -2510,57 +2510,84 @@
   async function renderAdminTuningTab() {
     const res = await apiJson('/api/config/tuning');
     const tuning = (res.ok && res.data.tuning) || Object.assign({}, DEFAULT_TUNING_RESET);
-    const numFields = [
-      ['followup_window_sec', 'Thời gian chờ hỏi tiếp sau khi gọi Lumi (giây)', 10, 120, 5],
-      ['mic_rms_threshold_db', 'Ngưỡng chống ồn micro tầm gần', -55, -20, 1],
-      ['utterance_debounce_ms', 'Độ trễ gộp câu khi người dùng ngập ngừng (mili giây)', 300, 1500, 50],
-      ['echo_cooldown_ms', 'Khoảng lặng khử vọng loa (mili giây)', 200, 1200, 50],
-      ['echo_similarity_pct', 'Độ tương đồng lọc giọng loa (phần trăm)', 50, 90, 5],
-      ['filler_audio_delay_ms', 'Thời gian chờ trước khi phát câu đệm (mili giây)', 800, 5000, 100],
-      ['tts_speaking_rate', 'Tốc độ đọc giọng nói mặc định', 0.75, 1.35, 0.05],
-      ['tts_volume_pct', 'Âm lượng phát loa (phần trăm)', 0, 100, 5],
-      ['privacy_reset_sec', 'Thời gian vắng người tự làm mới phiên (giây)', 30, 600, 10],
-      ['kb_match_threshold', 'Độ chính xác khi khớp kho tri thức', 0.65, 0.98, 0.01],
-      ['history_context_turns', 'Số lượt ghi nhớ ngữ cảnh trong phiên', 2, 12, 1],
-      ['daily_cloud_llm_limit', 'Giới hạn lượt hỏi AI mỗi ngày', 0, 10000, 10],
-      ['nav_max_linear_vel', 'Vận tốc di chuyển thẳng tối đa (mét trên giây)', 0.05, 0.50, 0.01],
-      ['obstacle_stop_dist_m', 'Khoảng cách phanh dừng trước vật cản (mét)', 0.25, 1.20, 0.05]
+    const groups = [
+      {
+        title: 'Âm thanh & Micro',
+        sub: 'Chế độ lắng nghe đầu vào, ngưỡng lọc ồn, khử vọng loa và tốc độ giọng đọc',
+        customHtml:
+          '<div class="lumi-field">' +
+            '<label for="tune_startup_listen_mode">Chế độ lắng nghe khi khởi động</label>' +
+            '<select id="tune_startup_listen_mode">' +
+              '<option value="AUTO_FREE"' + (listenMode === 'AUTO_FREE' ? ' selected' : '') + '>Nghe tự do liên tục ngay khi bật máy</option>' +
+              '<option value="WAKE_WORD"' + (listenMode === 'WAKE_WORD' ? ' selected' : '') + '>Chỉ nghe khi gọi từ khóa Lumi (nơi đông người)</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="lumi-field">' +
+            '<label for="tune_wake_words">Từ khóa gọi Lumi (ngăn cách bằng dấu phẩy)</label>' +
+            '<input type="text" id="tune_wake_words" value="' + escHtml(wakeStr) + '">' +
+          '</div>',
+        fields: [
+          ['mic_rms_threshold_db', 'Ngưỡng chống ồn micro tầm gần (dB)', -55, -20, 1],
+          ['utterance_debounce_ms', 'Độ trễ gộp câu khi ngập ngừng (ms)', 300, 1500, 50],
+          ['echo_cooldown_ms', 'Khoảng lặng khử vọng loa (ms)', 200, 1200, 50],
+          ['echo_similarity_pct', 'Độ tương đồng lọc giọng loa (%)', 50, 90, 5],
+          ['tts_speaking_rate', 'Tốc độ đọc giọng nói mặc định', 0.75, 1.35, 0.05],
+          ['tts_volume_pct', 'Âm lượng phát loa (%)', 0, 100, 5]
+        ]
+      },
+      {
+        title: 'Hội thoại & AI',
+        sub: 'Cửa sổ hội thoại liên tiếp, độ chính xác RAG, bộ nhớ ngữ cảnh và hạn mức đám mây',
+        customHtml: '',
+        fields: [
+          ['followup_window_sec', 'Thời gian chờ hỏi tiếp sau khi gọi Lumi (giây)', 10, 120, 5],
+          ['filler_audio_delay_ms', 'Thời gian chờ trước khi phát câu đệm (ms)', 800, 5000, 100],
+          ['kb_match_threshold', 'Độ chính xác khi khớp kho tri thức', 0.65, 0.98, 0.01],
+          ['history_context_turns', 'Số lượt ghi nhớ ngữ cảnh trong phiên', 2, 12, 1],
+          ['daily_cloud_llm_limit', 'Giới hạn lượt hỏi AI mỗi ngày', 0, 10000, 10]
+        ]
+      },
+      {
+        title: 'An toàn & Robot',
+        sub: 'Tự động xóa dữ liệu riêng tư Kiosk, giới hạn vận tốc và khoảng cách phanh khẩn cấp',
+        customHtml: '',
+        fields: [
+          ['privacy_reset_sec', 'Thời gian vắng người tự làm mới phiên (giây)', 30, 600, 10],
+          ['nav_max_linear_vel', 'Vận tốc di chuyển thẳng tối đa (m/s)', 0.05, 0.50, 0.01],
+          ['obstacle_stop_dist_m', 'Khoảng cách phanh dừng trước vật cản (m)', 0.25, 1.20, 0.05]
+        ]
+      }
     ];
-
-    const listenMode = String(tuning.startup_listen_mode || 'AUTO_FREE').toUpperCase();
-    const wakeStr = String(tuning.wake_words || DEFAULT_TUNING_RESET.wake_words);
 
     let html =
       '<div class="lumi-panel-head">' +
         '<h3>Tinh chỉnh thông số vận hành</h3>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
           '<button type="button" id="resetTuningBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Khôi phục mặc định</button>' +
           '<button type="button" id="saveTuningBtn" class="lumi-btn lumi-btn-sm">Lưu và áp dụng</button>' +
         '</div>' +
-      '</div>' +
-      '<div class="lumi-grid-2">' +
-        '<div class="lumi-field">' +
-          '<label for="tune_startup_listen_mode">Chế độ lắng nghe khi khởi động</label>' +
-          '<select id="tune_startup_listen_mode">' +
-            '<option value="AUTO_FREE"' + (listenMode === 'AUTO_FREE' ? ' selected' : '') + '>Nghe tự do liên tục ngay khi bật máy</option>' +
-            '<option value="WAKE_WORD"' + (listenMode === 'WAKE_WORD' ? ' selected' : '') + '>Chỉ nghe khi gọi từ khóa Lumi (nơi đông người)</option>' +
-          '</select>' +
-        '</div>' +
-        '<div class="lumi-field">' +
-          '<label for="tune_wake_words">Từ khóa gọi Lumi (ngăn cách bằng dấu phẩy)</label>' +
-          '<input type="text" id="tune_wake_words" value="' + escHtml(wakeStr) + '">' +
-        '</div>';
+      '</div>';
 
-    numFields.forEach(function (f) {
-      const key = f[0], label = f[1], min = f[2], max = f[3], step = f[4];
-      const val = tuning[key] !== undefined ? tuning[key] : DEFAULT_TUNING_RESET[key];
+    groups.forEach(function (grp) {
       html +=
-        '<div class="lumi-field">' +
-          '<label for="tune_' + key + '">' + escHtml(label) + '</label>' +
-          '<input type="number" id="tune_' + key + '" data-tune-key="' + key + '" value="' + escHtml(val) + '" min="' + min + '" max="' + max + '" step="' + step + '">' +
-        '</div>';
+        '<section class="lumi-tuning-group">' +
+          '<div class="lumi-tuning-group-head">' +
+            '<h4 class="lumi-tuning-group-title">' + escHtml(grp.title) + '</h4>' +
+            '<p class="lumi-tuning-group-sub">' + escHtml(grp.sub) + '</p>' +
+          '</div>' +
+          '<div class="lumi-grid-2">' +
+            grp.customHtml;
+      grp.fields.forEach(function (f) {
+        const key = f[0], label = f[1], min = f[2], max = f[3], step = f[4];
+        const val = tuning[key] !== undefined ? tuning[key] : DEFAULT_TUNING_RESET[key];
+        html +=
+          '<div class="lumi-field">' +
+            '<label for="tune_' + key + '">' + escHtml(label) + '</label>' +
+            '<input type="number" id="tune_' + key + '" data-tune-key="' + key + '" value="' + escHtml(val) + '" min="' + min + '" max="' + max + '" step="' + step + '">' +
+          '</div>';
+      });
+      html += '</div></section>';
     });
-    html += '</div>';
     dom.adminModalContent.innerHTML = html;
 
     document.getElementById('saveTuningBtn').addEventListener('click', async function () {
@@ -5980,6 +6007,7 @@
     bind('ovViewLogsBtn', function () { setActiveWorkspaceView('activity'); });
     bind('navScenesBtn', function () { setActiveWorkspaceView('scenes'); });
     bind('ovViewRobotBtn', function () { setActiveWorkspaceView('robotics'); });
+    bind('ovOpenRadar3dBtn', function () { setActiveWorkspaceView('robotics'); });
     bind('ovControlRobotBtn', function () { setActiveWorkspaceView('robotics'); });
     async function handleToggleMicClick() {
       if (store.getState().estopLocked) {

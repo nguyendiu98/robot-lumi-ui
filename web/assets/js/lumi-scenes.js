@@ -2089,8 +2089,8 @@
                   '</div>' +
                   '<div class="lumi-scene-card-btns">' +
                     '<button type="button" class="lumi-btn lumi-btn-sm lumi-btn-ghost" data-preview-scene="' + sc.id + '">Xem lớn</button>' +
-                    '<button type="button" class="lumi-btn lumi-btn-sm' + (isCurrent ? ' is-selected' : '') + '" data-apply-scene="' + sc.id + '">' +
-                      (isCurrent ? 'Đang áp dụng' : 'Áp dụng') +
+                    '<button type="button" class="lumi-btn lumi-btn-sm' + (isCurrent ? ' is-selected' : '') + '" data-apply-scene="' + sc.id + '"' + (isCurrent ? ' disabled aria-current="true"' : '') + '>' +
+                      (isCurrent ? 'Đang sử dụng' : 'Áp dụng') +
                     '</button>' +
                   '</div>' +
                 '</div>' +
