@@ -1495,7 +1495,10 @@
               <div class="lumi-hero-card">
                 <div class="lumi-hero-meta">
                   <span>Trợ lý hội thoại AI đa ngôn ngữ</span>
-                  <span id="heroTelemetryTag" class="lumi-mono">5 ngôn ngữ · Trực tuyến</span>
+                  <div class="lumi-hero-meta-right">
+                    <span id="heroTelemetryTag" class="lumi-mono">5 ngôn ngữ · Trực tuyến</span>
+                    <button type="button" id="requestHandoffBtn" class="lumi-mini-btn">Gọi nhân viên hỗ trợ</button>
+                  </div>
                 </div>
                 <div class="lumi-hero-main-row">
                   <div class="lumi-hero-copy">
@@ -1783,6 +1786,25 @@
     </div>
   </div>
 
+  <!-- HUMAN STAFF HANDOFF MODAL (P0 #1 - HIDDEN BY DEFAULT) -->
+  <div id="handoffModalBackdrop" class="lumi-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="handoffModalTitle" hidden>
+    <div class="lumi-handoff-dialog">
+      <div class="lumi-panel-head">
+        <h2 id="handoffModalTitle" class="lumi-modal-title">Yêu cầu nhân viên hỗ trợ trực tiếp</h2>
+        <button type="button" id="closeHandoffModalBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Đóng</button>
+      </div>
+      <div class="lumi-handoff-body">
+        <p id="handoffModalDesc" class="lumi-sig-muted">Chọn nội dung hoặc ghi chú ngắn để bàn trực cử cán bộ hỗ trợ tại chỗ.</p>
+        <div id="handoffTopicChips" class="lumi-sig-btn-row"></div>
+        <input type="text" id="handoffReasonInput" class="lumi-input" placeholder="Mô tả ngắn nhu cầu hỗ trợ (tùy chọn)...">
+        <div id="handoffResultNotice" class="lumi-notice" role="status" aria-live="polite" hidden></div>
+        <div class="lumi-handoff-foot">
+          <button type="button" id="submitHandoffBtn" class="lumi-btn lumi-btn-sm">Gửi yêu cầu ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST STACK -->
   <div id="toastStack" class="lumi-toast-stack" aria-live="polite"></div>
 
@@ -1796,6 +1818,7 @@
   <script src="/assets/js/lumi-galaxy-webgl.js?v=10.4"></script>
   <script src="/assets/js/lumi-scenes.js?v=10.4"></script>
   <script src="/assets/js/lumi-a11y.js?v=10.4"></script>
+  <script src="/assets/js/lumi-handoff.js?v=10.4"></script>
   <script src="/assets/js/lumi-app.js?v=10.4"></script>
 </body>
 </html>

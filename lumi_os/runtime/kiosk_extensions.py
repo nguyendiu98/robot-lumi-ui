@@ -252,3 +252,123 @@ class SessionFeedbackStore:
         }
 
 
+HANDOFF_CONFIRM_I18N = {
+    "vi": "Đã gửi yêu cầu #{code} tới bàn trực. Nhân viên hỗ trợ sẽ tới ngay.",
+    "en": "Support request #{code} sent. A staff member will assist you shortly.",
+    "zh": "人工协助请求 #{code} 已发送，工作人员将尽快为您服务。",
+    "ko": "직원 지원 요청 #{code}이 접수되었습니다. 곧 안내해 드리겠습니다.",
+    "ja": "スタッフ呼出リクエスト #{code} を送信しました。まもなく参ります。",
+}
+
+
+class HandoffTicketStore:
+    """Offline-first SQLite queue for Human Staff Handoff tickets (P0 #1) with CSPRNG codes."""
+
+    def __init__(self, db_path: str):
+        self.db_path = db_path
+        self._lock = threading.Lock()
+        self._schema_ready = False
+
+    def _connect(self) -> sqlite3.Connection:
+        os.makedirs(os.path.dirname(os.path.abspath(self.db_path)), exist_ok=True)
+        conn = sqlite3.connect(self.db_path, timeout=8.0)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _ensure_schema(self, conn: sqlite3.Connection) -> None:
+        if self._schema_ready:
+            return
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS HandoffTickets (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ticket_code TEXT NOT NULL UNIQUE,
+                reason TEXT NOT NULL,
+                lang TEXT NOT NULL DEFAULT 'vi',
+                location TEXT NOT NULL DEFAULT 'Sảnh HPC',
+                status TEXT NOT NULL DEFAULT 'OPEN',
+                idempotency_key TEXT UNIQUE,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.commit()
+        self._schema_ready = True
+
+    def create_ticket(
+        self,
+        reason: str = "",
+        lang: str = "vi",
+        location: str = "Sảnh HPC",
+        idempotency_key: str = "",
+    ) -> dict:
+        safe_lang = str(lang or "vi").strip().lower()[:2]
+        if safe_lang not in VALID_LANGS:
+            safe_lang = "vi"
+        clean_reason = " ".join(str(reason or "").split())[:240] or "Yêu cầu nhân viên hỗ trợ trực tiếp"
+        clean_loc = " ".join(str(location or "").split())[:80] or "Sảnh HPC"
+        ticket_code = f"HO-{secrets.token_hex(3).upper()}"
+        idem = str(idempotency_key or "").strip()[:80] or f"ho_{secrets.token_hex(8)}"
+        now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_schema(conn)
+                cur = conn.execute(
+                    """
+                    INSERT OR IGNORE INTO HandoffTickets
+                        (ticket_code, reason, lang, location, status, idempotency_key, created_at)
+                    VALUES (?, ?, ?, ?, 'OPEN', ?, ?)
+                    """,
+                    (ticket_code, clean_reason, safe_lang, clean_loc, idem, now_iso),
+                )
+                conn.commit()
+                duplicate = cur.rowcount == 0
+                row = conn.execute(
+                    "SELECT id, ticket_code, reason, lang, location, status, created_at FROM HandoffTickets WHERE idempotency_key = ?",
+                    (idem,),
+                ).fetchone()
+            finally:
+                conn.close()
+
+        item = dict(row) if row else {
+            "ticket_code": ticket_code,
+            "reason": clean_reason,
+            "lang": safe_lang,
+            "location": clean_loc,
+            "status": "OPEN",
+            "created_at": now_iso,
+        }
+        tpl = HANDOFF_CONFIRM_I18N.get(safe_lang, HANDOFF_CONFIRM_I18N["vi"])
+        return {
+            "success": True,
+            "duplicate": duplicate,
+            "ticket": item,
+            "message": tpl.format(code=item["ticket_code"]),
+        }
+
+    def list_tickets(self, status: str = "", limit: int = 30) -> dict:
+        cap = max(1, min(100, int(limit or 30)))
+        st_filter = str(status or "").strip().upper()
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_schema(conn)
+                if st_filter in {"OPEN", "RESOLVED"}:
+                    rows = conn.execute(
+                        "SELECT id, ticket_code, reason, lang, location, status, created_at FROM HandoffTickets WHERE status = ? ORDER BY id DESC LIMIT ?",
+                        (st_filter, cap),
+                    ).fetchall()
+                else:
+                    rows = conn.execute(
+                        "SELECT id, ticket_code, reason, lang, location, status, created_at FROM HandoffTickets ORDER BY id DESC LIMIT ?",
+                        (cap,),
+                    ).fetchall()
+            finally:
+                conn.close()
+        items = [dict(r) for r in rows]
+        return {"success": True, "total": len(items), "items": items}
+
+
+

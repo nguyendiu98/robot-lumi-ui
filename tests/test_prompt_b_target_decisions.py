@@ -6,6 +6,7 @@ import sqlite3
 import pytest
 
 from lumi_os.runtime.kiosk_extensions import (
+    HandoffTicketStore,
     SessionFeedbackStore,
     build_estop_escalation_notice,
     build_offline_status_snapshot,
@@ -191,6 +192,40 @@ def test_f4_zero_pii_session_feedback_store_idempotency_and_bounds(tmp_path):
     assert summary["total"] == 2
     assert summary["avg_rating"] == 4.0
     assert summary["distribution"]["5"] == 1 and summary["distribution"]["3"] == 1
+
+
+def test_f5_human_handoff_ticket_store_csprng_idempotency_and_5lang(tmp_path):
+    """Phase F-5 (P0 #1): Offline-first HandoffTickets queue with CSPRNG codes and 5-lang notices."""
+    store = HandoffTicketStore(db_path=str(tmp_path / "handoff.db"))
+
+    r1 = store.create_ticket(
+        reason="Cần hướng dẫn thủ tục nhập học",
+        lang="vi",
+        location="Kiosk Sảnh A1",
+        idempotency_key="idem_ho_1",
+    )
+    assert r1["success"] is True and r1["duplicate"] is False
+    code1 = r1["ticket"]["ticket_code"]
+    assert code1.startswith("HO-") and len(code1) == 9
+    assert code1 in r1["message"]
+
+    # Idempotency check
+    r_dup = store.create_ticket(reason="Gửi trùng", lang="vi", idempotency_key="idem_ho_1")
+    assert r_dup["duplicate"] is True
+    assert r_dup["ticket"]["ticket_code"] == code1
+
+    # Empty reason fallback & 5-language support
+    for lang in ("en", "zh", "ko", "ja"):
+        rl = store.create_ticket(reason="", lang=lang)
+        assert rl["ticket"]["ticket_code"].startswith("HO-")
+        assert rl["ticket"]["ticket_code"] in rl["message"]
+
+    listed = store.list_tickets(status="OPEN")
+    assert listed["total"] == 5
+
+    ho_js = open(os.path.join(ROOT_DIR, "web", "assets", "js", "lumi-handoff.js"), encoding="utf-8").read()
+    assert "<svg" not in ho_js
+
 
 
 
