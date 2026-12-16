@@ -102,10 +102,6 @@
             <span class="lumi-nav-item-label">Nhật ký hoạt động</span>
             <span id="sidebarHistoryCount" class="lumi-nav-meta">0</span>
           </button>
-          <button type="button" class="lumi-nav-item" data-nav-view="directory" id="navDirectoryBtn">
-            <span class="lumi-nav-ico" data-lumi-icon="directory" data-icon-size="15"></span>
-            <span class="lumi-nav-item-label">Danh bạ trường</span>
-          </button>
           <button type="button" class="lumi-nav-item" data-nav-view="scenes" id="navScenesBtn">
             <span class="lumi-nav-ico" data-lumi-icon="scene" data-icon-size="15"></span>
             <span class="lumi-nav-item-label">Phong cảnh</span>
@@ -1256,34 +1252,6 @@
           </div>
         </section>
 
-        <!-- VIEW F: DEDICATED CAMPUS DIRECTORY & 3D LANDMARKS CENTER (v10.1) -->
-        <section id="directoryStage" class="lumi-robotics-stage lumi-admin-only" aria-label="Danh bạ Khuôn viên HPC và Điểm mốc 3D" hidden>
-          <div class="lumi-robotics-inner">
-            <div class="lumi-ov-header">
-              <div>
-                <h2 class="lumi-ov-title">Danh bạ Khuôn viên HPC &amp; Điểm mốc Dẫn đường 3D</h2>
-                <p class="lumi-ov-subtitle">Tra cứu nhanh vị trí tòa nhà, giờ làm việc phòng ban HPC và ra lệnh dẫn đường trực tiếp tới Robot LUMI trong Gazebo Fortress 3D.</p>
-              </div>
-              <div class="lumi-studio-header-actions">
-                <span id="dirTotalBadge" class="lumi-studio-pill lumi-mono" data-live="true">0 địa điểm</span>
-                <button type="button" id="dirOpenGazeboBtn" class="lumi-btn lumi-btn-sm">Mở Gazebo 3D</button>
-              </div>
-            </div>
-
-            <div class="lumi-studio-toolbar">
-              <div class="lumi-segmented" role="group" aria-label="Lọc nhóm phòng ban">
-                <button type="button" class="lumi-seg-btn is-active" data-dir-cat="all">Tất cả</button>
-                <button type="button" class="lumi-seg-btn" data-dir-cat="admin">Học vụ &amp; Hành chính</button>
-                <button type="button" class="lumi-seg-btn" data-dir-cat="academic">Học tập &amp; Lab AI</button>
-                <button type="button" class="lumi-seg-btn" data-dir-cat="service">Tiện ích sinh viên</button>
-              </div>
-              <input type="search" id="dirPageSearchInput" class="lumi-inline-search" placeholder="Tìm phòng ban, tòa nhà (vd: A2-102, Thư viện, Lab AI)..." aria-label="Tìm phòng ban HPC">
-            </div>
-
-            <div id="dirPageGrid" class="lumi-dir-page-grid"></div>
-          </div>
-        </section>
-
         <!-- VIEW G: DEDICATED 10-SCENE LIGHT & DARK STUDIO & APPEARANCE SETTINGS (v10.2) -->
         <section id="scenesStage" class="lumi-robotics-stage lumi-admin-only" aria-labelledby="scenesPageTitle" hidden>
           <div class="lumi-robotics-inner">
@@ -1610,7 +1578,7 @@
         <div class="lumi-drawer-head">
           <div class="lumi-drawer-head-left">
             <span class="lumi-drawer-badge" id="drawerBadge">Thông tin</span>
-            <h2 id="drawerTitle" class="lumi-drawer-title">Danh bạ phòng ban</h2>
+            <h2 id="drawerTitle" class="lumi-drawer-title">Bảng thông tin mở rộng</h2>
           </div>
           <button type="button" id="closeDrawerBtn" class="lumi-btn-flat">Đóng</button>
         </div>

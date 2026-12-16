@@ -3833,64 +3833,6 @@ figure.lumi-spark-item {
   overflow-y: auto;
   padding: 12px 14px 14px;
 }
-.lumi-dir-page-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 14px;
-}
-.lumi-dir-page-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  box-shadow: var(--shadow-xs);
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
-}
-.lumi-dir-page-card:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
-}
-.lumi-dir-page-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-}
-.lumi-dir-page-title {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.3;
-}
-.lumi-dir-page-coord {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-hairline);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-.lumi-dir-page-meta {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.lumi-dir-page-desc {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.45;
-  flex: 1 1 auto;
-}
-.lumi-dir-page-actions {
-  display: flex;
-  gap: 8px;
-  padding-top: 6px;
-  border-top: 1px solid var(--border-hairline);
-}
 [data-theme="light"] .lumi-mic-toggle-btn[data-mic-live="false"],
 [data-theme="light"] .lumi-mic-sidebar-btn[data-mic-live="false"] {
   background-color: var(--surface-warn-tint);
@@ -4402,8 +4344,6 @@ html[data-surface-style="glass"][data-scene-intensity="subtle"] .lumi-hero-card,
 html[data-surface-style="glass"][data-scene-intensity="vivid"] .lumi-hero-card,
 html[data-surface-style="glass"][data-scene-intensity="subtle"] .lumi-starter-tile,
 html[data-surface-style="glass"][data-scene-intensity="vivid"] .lumi-starter-tile,
-html[data-surface-style="glass"][data-scene-intensity="subtle"] .lumi-dir-page-card,
-html[data-surface-style="glass"][data-scene-intensity="vivid"] .lumi-dir-page-card,
 html[data-surface-style="glass"][data-scene-intensity="subtle"] .lumi-scene-card,
 html[data-surface-style="glass"][data-scene-intensity="vivid"] .lumi-scene-card,
 html[data-surface-style="glass"][data-scene-intensity="subtle"] .lumi-scene-settings-panel,

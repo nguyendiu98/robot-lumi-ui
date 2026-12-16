@@ -191,7 +191,6 @@ def test_anti_clutter_dom_structure_and_kiosk_control_budget():
         "roboticsStage",
         "sensorsStage",
         "activityStage",
-        "directoryStage",
         "scenesStage",
         "sceneFullscreenOverlay",
         "globalEstopBanner",
@@ -200,6 +199,10 @@ def test_anti_clutter_dom_structure_and_kiosk_control_budget():
         m = re.search(rf'id="{elem_id}"[^>]*>', html)
         assert m, f"Missing element #{elem_id}"
         assert "hidden" in m.group(0), f"Element #{elem_id} must have hidden attribute by default"
+
+    # Static campus directory view & sidebar entry removed by decision UI-1 (Campus KB/RAG preserved)
+    assert 'id="directoryStage"' not in html
+    assert 'id="navDirectoryBtn"' not in html
 
     # Count fixed interactive controls visible in Kiosk mode inside <header> and <footer>
     VOID_TAGS = {"input", "img", "br", "hr", "meta", "link"}

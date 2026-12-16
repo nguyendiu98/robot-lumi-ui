@@ -12,6 +12,17 @@
 
 ---
 
+## 0. Cập Nhật Quyết Định Mặc Định Mới (Tối Ưu Giao Diện & Chế Độ Demo Nội Bộ LAN — 2026-12-16)
+
+*(Hai quyết định mặc định mới dưới đây được Chủ dự án phê duyệt trực tiếp tại phiên làm việc ngày `2026-12-16`, điều chỉnh/bổ sung các mục giao diện trước đó nếu có xung đột):*
+
+| # | Quyết định cập nhật | Quyết định | Phạm vi thực thi & Bảo toàn lõi | Rủi ro & Rollback |
+|---|---|---|---|---|
+| **0.1** | **Bỏ mục `Danh bạ trường` khỏi giao diện mặc định (`UI-1`)** | **`DO`** | Gỡ nút sidebar `#navDirectoryBtn`, view tĩnh `#directoryStage` (13 địa điểm HPC, bộ lọc nhóm, tìm kiếm danh bạ), entry Command Palette `v_directory`, CSS `.lumi-dir-page-*`, URL `?view=directory` trong `web/sitemap.xml`, và đổi gợi ý `01` ở màn Hội thoại AI sang hỏi trực tiếp qua Chat/RAG (`Hỏi Lumi vị trí phòng A2-102`). **BẢO TOÀN 100% (`KEEP`):** `lumi_os/ai/campus_kb.py`, `data/kb_seed.csv`, `/api/rag/*`, `/api/chat/*`, `/api/robot/nav_destinations`, `path_planner.py`, `sim3d_bridge.py` và toàn bộ test RAG/campus knowledge. | Rollback: `git revert <commit_UI_1>`. Giữ nguyên `.lumi-dir-card` vì đang dùng cho thẻ lịch sử phiên hội thoại. |
+| **0.2** | **Bỏ ô nhập `ADMIN_TOKEN` trong modal Quản trị `#adminModalBackdrop` cho chế độ demo nội bộ LAN (`UI-2`)** | **`DO`** | *(Điều chỉnh phần UI Gate của mục `#4b` cho chế độ demo nội bộ LAN)*: Gỡ cụm `#adminTokenControls` (badge `Chưa xác thực`, ô `Nhập ADMIN_TOKEN (.env)`, nút `Hiện`, nút `Xác thực`) khỏi modal Quản trị; giữ nguyên nút `Đóng` và đủ 6 tab quản trị; cho phép request quản trị nội bộ từ UI local/LAN truy cập trực tiếp mà không mở công khai ra Internet. **BẢO TOÀN 100% (`KEEP`):** `lumi_os/runtime/flight_recorder.py`, `.env.example` (`ADMIN_TOKEN=`), helper bảo mật nội bộ; ghi rõ cảnh báo chỉ dùng cho LAN nội bộ trong `README.md` và `PROJECT_LUMI.md`. | Rollback: `git revert <commit_UI_2>`. Không triển khai public Internet nếu chưa bật lại xác thực. |
+
+---
+
 ## 1. Bảng Quyết Định Cuối Cùng (`DO` / `DO_NOT` / `DEFER`)
 
 | # | Quyết định kiến trúc | Quyết định A4 | Căn cứ từ A1 / A2 / A3 (`HEAD = 40e588d`) | Rủi ro & Rollback |

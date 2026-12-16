@@ -33,3 +33,27 @@
   6. `lumi_os/server/app.py`
   7. `tests/test_100_hyper_dimensions.py`
   8. `tests/test_v10_new_features_and_hardening.py` (bổ sung kiểm chứng HTTP `404` cho `GET /api/scira/status` và `POST /api/scira/search`).
+
+### 2. `Commit UI-1` — Gỡ giao diện tĩnh `Danh bạ trường`, bảo toàn 100% `campus_kb` / `kb_seed.csv` / Hybrid RAG / Waypoints
+- **Ngày thực thi:** `2026-12-16`
+- **Ánh xạ `TARGET_DECISION.md`:** Mục `0.1` (`DO`)
+- **Commit Message:** `remove(ui): drop campus directory sidebar and static view (keep campus KB/RAG)`
+- **Điểm khôi phục trước commit (Parent Hash):** `cef9a8a48df6c8238b571f110c1679827516b523`
+- **Lệnh Rollback:** `git revert <commit_hash_UI1>` (hoặc `git reset --hard cef9a8a48df6c8238b571f110c1679827516b523` khi chưa push).
+- **Lý do & Bằng chứng (`FACT`):**
+  - Màn hình danh bạ tĩnh `#directoryStage` và mục sidebar `#navDirectoryBtn` làm dày mật độ điều hướng, trùng lặp chức năng tra cứu phòng ban vốn đã được phục vụ trực tiếp qua Hội thoại AI / Hybrid RAG (`/api/chat*`, `/api/rag/*`) và điều hướng 3D tại màn `Điều khiển Robot`.
+  - **Bảo toàn tri thức & điều hướng lõi:** Giữ nguyên 100% `lumi_os/ai/campus_kb.py`, `data/kb_seed.csv`, `/api/rag/*`, `/api/chat/*`, `/api/robot/nav_destinations`, `path_planner.py`, `sim3d_bridge.py`, hàm `loadNavDestinations()` (nhận diện phòng ban trong hội thoại và gửi câu hỏi chi tiết trực tiếp qua Chat/RAG) và class `.lumi-dir-card` (đang dùng cho thẻ lịch sử phiên hội thoại).
+- **Danh sách tệp thay đổi (`13` tệp):**
+  1. `web/dialogue_1on1.html`
+  2. `web/sitemap.xml`
+  3. `web/assets/css/lumi-design-system.css`
+  4. `web/assets/js/lumi-app.js`
+  5. `web/assets/js/lumi-sensors-hub.js`
+  6. `web/assets/js/lumi-robotics-studio.js`
+  7. `web/assets/js/lumi-ui-store.js`
+  8. `tests/test_ui_international_standards.py`
+  9. `docs/audit/TARGET_DECISION.md`
+  10. `docs/audit/FEATURE_INVENTORY.md`
+  11. `PROJECT_LUMI.md`
+  12. `TECHNICAL_DECISIONS.md`
+  13. `CHANGELOG.md`

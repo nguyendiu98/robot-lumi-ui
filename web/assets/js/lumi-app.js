@@ -82,7 +82,6 @@
   let cameraStream = null;
   let tapCount = 0;
   let tapResetTimer = null;
-  let lastMatchedRoomId = null;
   let kioskRemainingSec = null;
   let translateTargetLang = safeStorageGet(localStorage, 'lumi_translate_to', 'en') || 'en';
   let roleplayScenario = safeStorageGet(localStorage, 'lumi_roleplay_scenario', 'library_card') || 'library_card';
@@ -117,7 +116,6 @@
     headerApiKeyBtn: document.getElementById('headerApiKeyBtn'),
     headerSim3dBtn: document.getElementById('headerSim3dBtn'),
     sidebarNewChatBtn: document.getElementById('sidebarNewChatBtn'),
-    sidebarDirectoryBtn: document.getElementById('sidebarDirectoryBtn'),
     sidebarApiKeyPill: document.getElementById('sidebarApiKeyPill'),
     sidebarApiKeyState: document.getElementById('sidebarApiKeyState'),
     sidebarProfileBtn: document.getElementById('sidebarProfileBtn'),
@@ -1330,9 +1328,6 @@
         dom.activeThreadTitle.textContent = (firstUser && firstUser.text ? firstUser.text : 'Phiên điều khiển Robot Lumi').slice(0, 72);
       }
     }
-    if (dom.sidebarDirectoryBtn) {
-      dom.sidebarDirectoryBtn.classList.toggle('is-active', state.activeDrawer === 'directory');
-    }
     renderStateTruthfulHero(state);
     renderModeContextBar(state);
 
@@ -1390,7 +1385,7 @@
 
   const SOURCE_LABELS = {
     campus_kb: 'Tri thức HPC',
-    campus_directory: 'Danh bạ HPC',
+    campus_directory: 'Tri thức khuôn viên HPC',
     robot_motion_control: 'Điều khiển 3D',
     sim3d_motion: 'Điều khiển 3D',
     sim3d_vision: 'Thị giác Robot',
@@ -1663,10 +1658,9 @@
               '<span class="lumi-artifact-sub">' + escHtml(dict.action_location) + '</span>' +
             '</span>' +
           '</span>' +
-          '<span class="lumi-artifact-cta">Xem phòng</span>';
+          '<span class="lumi-artifact-cta">Hỏi chi tiết</span>';
         roomCard.addEventListener('click', function () {
-          lastMatchedRoomId = turn.matchedRoom.id;
-          openDrawer('directory');
+          submitManualText(turn.matchedRoom.name + ' ở đâu và mở cửa giờ nào?');
         });
         article.appendChild(roomCard);
       }
@@ -2230,11 +2224,6 @@
       setActiveWorkspaceView('robotics');
       return;
     }
-    if (kind === 'directory' && !IS_KIOSK) {
-      closeDrawer();
-      setActiveWorkspaceView('directory');
-      return;
-    }
     if (kind === 'history' && !IS_KIOSK) {
       closeDrawer();
       setActiveWorkspaceView('activity');
@@ -2247,11 +2236,7 @@
     dom.drawer.hidden = false;
     dom.drawer.setAttribute('data-open', 'true');
     if (dom.drawerBackdrop) dom.drawerBackdrop.hidden = false;
-    if (kind === 'directory') {
-      if (dom.drawerBadge) dom.drawerBadge.textContent = 'Danh bạ';
-      dom.drawerTitle.textContent = 'Danh bạ phòng ban';
-      await renderDirectoryDrawer();
-    } else if (kind === 'pronounce') {
+    if (kind === 'pronounce') {
       if (dom.drawerBadge) dom.drawerBadge.textContent = 'Phát âm';
       dom.drawerTitle.textContent = 'Luyện phát âm chuẩn quốc tế';
       await renderPronounceDrawer();
@@ -2367,84 +2352,6 @@
     if (res.ok && Array.isArray(res.data.destinations)) {
       navDestinations = res.data.destinations;
     }
-  }
-
-  async function renderDirectoryDrawer() {
-    if (!navDestinations.length) await loadNavDestinations();
-    const lang = store.getState().activeLang;
-    dom.drawerBody.innerHTML =
-      '<div class="lumi-field">' +
-        '<label for="dirSearchInput">Tìm kiếm phòng ban hoặc tòa nhà</label>' +
-        '<input type="search" id="dirSearchInput" placeholder="Ví dụ: Thư viện, A2-102, Canteen...">' +
-      '</div>' +
-      '<div id="dirCardsList" style="display:flex;flex-direction:column;gap:10px;"></div>';
-
-    const listEl = document.getElementById('dirCardsList');
-    const searchEl = document.getElementById('dirSearchInput');
-
-    function drawList(filterText) {
-      const q = String(filterText || '').trim().toLowerCase();
-      listEl.innerHTML = '';
-      const filtered = navDestinations.filter(function (d) {
-        if (!q) return true;
-        const hay = (d.name + ' ' + d.building + ' ' + d.desc + ' ' + (d.aliases || []).join(' ')).toLowerCase();
-        return hay.indexOf(q) !== -1;
-      });
-      if (!filtered.length) {
-        listEl.innerHTML = '<div class="lumi-notice">Không tìm thấy phòng ban phù hợp.</div>';
-        return;
-      }
-      filtered.forEach(function (d) {
-        const card = document.createElement('div');
-        card.className = 'lumi-dir-card' + (lastMatchedRoomId === d.id ? ' is-highlighted' : '');
-        const descText = (d.translations && d.translations[lang]) || d.desc || '';
-        card.innerHTML =
-          '<div class="lumi-dir-name">' + escHtml(d.name) + '</div>' +
-          '<div class="lumi-dir-meta">' + escHtml(d.building) + '</div>' +
-          '<div class="lumi-dir-meta">Giờ làm việc: ' + escHtml(d.hours || '07:30 - 17:00') + '</div>' +
-          '<div style="font-size:13px;margin-top:4px;">' + escHtml(descText) + '</div>';
-
-        const acts = document.createElement('div');
-        acts.className = 'lumi-dir-actions';
-        const askBtn = document.createElement('button');
-        askBtn.type = 'button';
-        askBtn.className = 'lumi-btn lumi-btn-sm';
-        askBtn.textContent = 'Hỏi chi tiết';
-        askBtn.addEventListener('click', function () {
-          closeDrawer();
-          submitManualText(d.name + ' ở đâu và mở cửa giờ nào?');
-        });
-        acts.appendChild(askBtn);
-
-        if (!IS_KIOSK) {
-          const navBtn = document.createElement('button');
-          navBtn.type = 'button';
-          navBtn.className = 'lumi-btn lumi-btn-sm lumi-btn-ghost';
-          navBtn.textContent = 'Dẫn đường 3D';
-          navBtn.addEventListener('click', async function () {
-            const res = await apiJson('/api/robot/move', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'nav_goal', id: d.id, name: d.name, x: d.x, y: d.y })
-            });
-            closeDrawer();
-            if (res && res.ok) {
-              showToast(res.data && res.data.dispatched
-                ? ('Đã gửi lệnh dẫn đường Gazebo 3D tới: ' + d.name)
-                : ('Đã ghi nhận điểm đến ' + d.name + ' trên bản đồ 3D.'));
-              setActiveWorkspaceView('robotics');
-            }
-          });
-          acts.appendChild(navBtn);
-        }
-
-        card.appendChild(acts);
-        listEl.appendChild(card);
-      });
-    }
-
-    searchEl.addEventListener('input', function () { drawList(searchEl.value); });
-    drawList('');
   }
 
   async function renderPronounceDrawer() {
@@ -4638,15 +4545,6 @@
       });
     });
 
-    function toggleDirectoryDrawer() {
-      if (store.getState().activeDrawer === 'directory') {
-        closeDrawer();
-      } else {
-        openDrawer('directory');
-      }
-    }
-    if (dom.sidebarDirectoryBtn) dom.sidebarDirectoryBtn.addEventListener('click', toggleDirectoryDrawer);
-
     function openGazeboStudioView() {
       closeDrawer();
       setActiveWorkspaceView('robotics');
@@ -4967,11 +4865,6 @@
         desc: 'Theo dõi luồng sự kiện thời gian thực SSE, độ trễ phản hồi AI (P50/P95) và quản lý các phiên hội thoại đã lưu của Robot LUMI OS v10.0.',
         canonical: 'https://lumi-robot.vn/dialogue_1on1.html?view=activity'
       },
-      directory: {
-        title: 'Danh bạ Khuôn viên HPC & Điểm mốc Dẫn đường 3D - Robot LUMI OS v10.0',
-        desc: 'Tra cứu thông tin 13 phòng ban Trường Cao đẳng Công nghệ Bách khoa Hà Nội (HPC) và ra lệnh dẫn đường tự chủ tới Robot LUMI trên Gazebo Fortress 3D.',
-        canonical: 'https://lumi-robot.vn/dialogue_1on1.html?view=directory'
-      },
       scenes: {
         title: 'Studio 10 Phong cảnh Sáng & Tối - Robot LUMI OS v10.0',
         desc: 'Tùy biến 10 phong cảnh Sáng và Tối nghệ thuật (Trung thu ban đêm, Đêm Hội An, Cực quang, Bình minh Hồ Tây, Xuân Hoa Đào...) với lịch tự động theo giờ chuẩn WCAG 2.2 AAA.',
@@ -4998,7 +4891,6 @@
       robotics: 'roboticsStage',
       sensors: 'sensorsStage',
       activity: 'activityStage',
-      directory: 'directoryStage',
       scenes: 'scenesStage'
     };
     if (IS_KIOSK) {
@@ -5011,7 +4903,7 @@
       document.documentElement.setAttribute('data-view', 'dialogue');
       return;
     }
-    const allowed = ['overview', 'dialogue', 'robotics', 'sensors', 'activity', 'directory', 'scenes'];
+    const allowed = ['overview', 'dialogue', 'robotics', 'sensors', 'activity', 'scenes'];
     const target = allowed.indexOf(viewName) !== -1 ? viewName : 'overview';
     activeWorkspaceView = target;
     document.documentElement.setAttribute('data-view', target);
@@ -5029,7 +4921,6 @@
       robotics: 'sidebarOpen3dBtn',
       sensors: 'navSensorsBtn',
       activity: 'navActivityBtn',
-      directory: 'navDirectoryBtn',
       scenes: 'navScenesBtn'
     };
     Object.keys(navMap).forEach(function (key) {
@@ -6270,7 +6161,6 @@
     bind('navSensorsBtn', function () { setActiveWorkspaceView('sensors'); });
     bind('navActivityBtn', function () { setActiveWorkspaceView('activity'); });
     bind('ovViewLogsBtn', function () { setActiveWorkspaceView('activity'); });
-    bind('navDirectoryBtn', function () { setActiveWorkspaceView('directory'); });
     bind('navScenesBtn', function () { setActiveWorkspaceView('scenes'); });
     bind('ovViewRobotBtn', function () { setActiveWorkspaceView('robotics'); });
     bind('ovControlRobotBtn', function () { setActiveWorkspaceView('robotics'); });
@@ -6544,7 +6434,7 @@
       sensorsHub.start();
     }
     const reqView = qs.get('view');
-    const validViews = ['overview', 'dialogue', 'robotics', 'sensors', 'activity', 'directory', 'scenes'];
+    const validViews = ['overview', 'dialogue', 'robotics', 'sensors', 'activity', 'scenes'];
     const initialView = IS_KIOSK
       ? 'dialogue'
       : (validViews.indexOf(reqView) !== -1 ? reqView : 'overview');

@@ -45,14 +45,6 @@
     <priority>0.90</priority>
   </url>
 
-  <!-- Danh bạ Khuôn viên HPC & Điểm mốc 3D -->
-  <url>
-    <loc>https://lumi-robot.vn/dialogue_1on1.html?view=directory</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-
   <!-- Studio 10 Phong cảnh Sáng & Tối -->
   <url>
     <loc>https://lumi-robot.vn/dialogue_1on1.html?view=scenes</loc>

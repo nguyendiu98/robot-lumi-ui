@@ -19,7 +19,6 @@
       mode_pronounce: 'Phát âm',
       mode_roleplay: 'Nhập vai',
       mode_translate: 'Dịch thuật',
-      btn_directory: 'Danh bạ',
       btn_system: 'Hệ thống',
       btn_estop: 'Dừng khẩn cấp',
       btn_attach: 'Đính kèm',
@@ -35,9 +34,9 @@
       new_reply_pill: 'Có phản hồi mới - Cuộn xuống',
       action_replay: 'Đọc lại',
       action_report: 'Báo chưa chuẩn',
-      action_location: 'Xem vị trí phòng',
+      action_location: 'Hỏi chi tiết vị trí phòng',
       chips: [
-        { idx: '01', badge: 'Danh bạ', label: 'Phòng Đào tạo A2-102 ở đâu?', hint: 'Tra cứu vị trí tòa nhà, tầng, giờ tiếp sinh viên & chỉ đường', prompt: 'Phòng Đào tạo A2-102 ở đâu?' },
+        { idx: '01', badge: 'Hỏi đáp AI', label: 'Hỏi Lumi vị trí phòng A2-102', hint: 'Hỏi trực tiếp qua Chat/RAG về tòa nhà, tầng & giờ tiếp sinh viên', prompt: 'Phòng Đào tạo A2-102 ở đâu?' },
         { idx: '02', badge: 'Dẫn đường 3D', label: 'Đưa tôi tới Khuê Văn Các', hint: 'Điều hướng Robot Lumi 3D trong quần thể Văn Miếu Quốc Tử Giám', prompt: 'Đưa tôi tới Khuê Văn Các' },
         { idx: '03', badge: 'Thị giác AI', label: 'Trước mặt robot đang có gì?', hint: 'Hợp nhất Camera mắt Robot và cảm biến quét LiDAR 5 vùng', prompt: 'Trước mặt robot đang có gì?' },
         { idx: '04', badge: 'Ngoại ngữ', label: 'Luyện phát âm & Phiên dịch', hint: 'Mở bài luyện phát âm chuẩn IPA hoặc dịch song ngữ 5 ngôn ngữ', mode: 'pronounce' }
@@ -60,7 +59,6 @@
       mode_pronounce: 'Pronounce',
       mode_roleplay: 'Roleplay',
       mode_translate: 'Translate',
-      btn_directory: 'Directory',
       btn_system: 'System',
       btn_estop: 'Emergency Stop',
       btn_attach: 'Attach',
@@ -76,9 +74,9 @@
       new_reply_pill: 'New reply available - Scroll down',
       action_replay: 'Replay audio',
       action_report: 'Flag answer',
-      action_location: 'View room info',
+      action_location: 'Ask for room details',
       chips: [
-        { idx: '01', badge: 'Directory', label: 'Where is Academic Affairs A2-102?', hint: 'Building, floor, service hours & indoor directions', prompt: 'Where is Academic Affairs room A2-102?' },
+        { idx: '01', badge: 'Campus QA', label: 'Ask Lumi where Room A2-102 is', hint: 'Ask via Chat/RAG for building, floor & office hours', prompt: 'Where is Academic Affairs room A2-102?' },
         { idx: '02', badge: '3D Guide', label: 'Guide me to Khue Van Cac', hint: 'Navigate Robot Lumi 3D inside Temple of Literature', prompt: 'Guide me to Khue Van Cac pavilion' },
         { idx: '03', badge: 'AI Vision', label: 'What is in front of the robot?', hint: 'Fuse eye camera frame with 5-zone LiDAR distance scan', prompt: 'What is in front of the robot?' },
         { idx: '04', badge: 'Languages', label: 'Pronunciation & 5-Lang Translate', hint: 'Start interactive IPA drill or live interpreter mode', mode: 'pronounce' }
@@ -101,7 +99,6 @@
       mode_pronounce: '发音练习',
       mode_roleplay: '情景对话',
       mode_translate: '双语翻译',
-      btn_directory: '校园目录',
       btn_system: '系统管理',
       btn_estop: '紧急停止',
       btn_attach: '附加图像',
@@ -117,9 +114,9 @@
       new_reply_pill: '有新回复 - 点击查看',
       action_replay: '重播语音',
       action_report: '反馈有误',
-      action_location: '查看位置',
+      action_location: '询问位置详情',
       chips: [
-        { idx: '01', badge: '校园目录', label: '教务处 A2-102 在哪里？', hint: '查询楼栋、楼层、办公时间与路线导航', prompt: '教务处 A2-102 在哪里？' },
+        { idx: '01', badge: '智能问答', label: '询问 Lumi 教务处 A2-102 位置', hint: '通过对话知识库查询楼栋、楼层与办公时间', prompt: '教务处 A2-102 在哪里？' },
         { idx: '02', badge: '3D导览', label: '带我去奎文阁', hint: '控制 Robot Lumi 3D 漫游文庙国子监', prompt: '带我去奎文阁' },
         { idx: '03', badge: '视觉感知', label: '机器人前面有什么？', hint: '融合视觉摄像头与五区激光雷达测距', prompt: '机器人前面有什么？' },
         { idx: '04', badge: '五语学习', label: '发音评测与五语翻译', hint: '开启逐词发音指导或实时双语口译', mode: 'pronounce' }
@@ -142,7 +139,6 @@
       mode_pronounce: '발음 평가',
       mode_roleplay: '역할극',
       mode_translate: '통역',
-      btn_directory: '시설 안내',
       btn_system: '시스템',
       btn_estop: '비상 정지',
       btn_attach: '이미지',
@@ -158,9 +154,9 @@
       new_reply_pill: '새 응답이 있습니다',
       action_replay: '다시 듣기',
       action_report: '오류 신고',
-      action_location: '위치 보기',
+      action_location: '위치 상세 질문',
       chips: [
-        { idx: '01', badge: '시설 안내', label: '교무처 A2-102는 어디에 있나요?', hint: '건물, 층수, 운영 시간 및 실내 길안내 조회', prompt: '교무처 A2-102는 어디에 있나요?' },
+        { idx: '01', badge: 'AI 질의응답', label: 'Lumi에게 교무처 A2-102 위치 묻기', hint: '대화형 지식베이스로 건물, 층수 및 운영 시간 질문', prompt: '교무처 A2-102는 어디에 있나요?' },
         { idx: '02', badge: '3D 안내', label: '쿠에반각으로 안내해 주세요', hint: '3D 문묘 환경에서 Lumi 로봇 자율 주행', prompt: '쿠에반각으로 안내해 주세요' },
         { idx: '03', badge: 'AI 비전', label: '로봇 앞에 무엇이 있나요?', hint: '카메라 비전과 5구역 LiDAR 센서 통합 분석', prompt: '로봇 앞에 무엇이 있나요?' },
         { idx: '04', badge: '다국어', label: '발음 평가 & 5개국 통역', hint: '실시간 발음 교정 및 다국어 통역 모드 시작', mode: 'pronounce' }
@@ -183,7 +179,6 @@
       mode_pronounce: '発音評価',
       mode_roleplay: 'ロールプレイ',
       mode_translate: '翻訳',
-      btn_directory: '施設案内',
       btn_system: 'システム',
       btn_estop: '緊急停止',
       btn_attach: '画像添付',
@@ -199,9 +194,9 @@
       new_reply_pill: '新しい応答があります',
       action_replay: 'もう一度再生',
       action_report: '誤りを報告',
-      action_location: '場所を確認',
+      action_location: '場所の詳細を質問',
       chips: [
-        { idx: '01', badge: '施設案内', label: '教務課 A2-102 はどこですか？', hint: '建物・階数・窓口時間と館内ルート案内', prompt: '教務課 A2-102 はどこですか？' },
+        { idx: '01', badge: 'AI質問応答', label: 'Lumiに教務課 A2-102 の場所を聞く', hint: 'チャット知識ベースで建物・階数・窓口時間を直接質問', prompt: '教務課 A2-102 はどこですか？' },
         { idx: '02', badge: '3D案内', label: '奎文閣へ案内してください', hint: '文廟3D空間でLumiロボットを自律移動', prompt: '奎文閣へ案内してください' },
         { idx: '03', badge: 'AIビジョン', label: 'ロボットの前に何がありますか？', hint: 'アイカメラと5方向LiDAR距離センサーを統合解析', prompt: 'ロボットの前に何がありますか？' },
         { idx: '04', badge: '多言語', label: '発音評価・5言語通訳', hint: '単語別の発音判定または5言語通訳を開始', mode: 'pronounce' }

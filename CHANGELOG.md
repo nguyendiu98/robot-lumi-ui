@@ -1,5 +1,9 @@
 # Changelog
 
+## [UI-1] - 2026-12-16
+- Thực thi quyết định mặc định `TARGET_DECISION.md` Mục `0.1` (`remove(ui): drop campus directory sidebar and static view (keep campus KB/RAG)`): gỡ mục sidebar `Danh bạ trường` (`#navDirectoryBtn`), màn hình danh bạ tĩnh `#directoryStage`, mục `v_directory` trong Command Palette, URL `?view=directory` trong `web/sitemap.xml` và nhóm CSS `.lumi-dir-page-*`; cập nhật thẻ gợi ý `01` ở 5 ngôn ngữ (`VI/EN/ZH/KO/JA`) sang hỏi trực tiếp vị trí phòng `A2-102` qua Chat/RAG.
+- Bảo toàn nguyên vẹn 100% kho tri thức và điều hướng lõi: `lumi_os/ai/campus_kb.py`, `data/kb_seed.csv`, `/api/rag/*`, `/api/chat/*`, `/api/robot/nav_destinations`, `path_planner.py`, `sim3d_bridge.py` và bộ kiểm thử RAG/campus knowledge.
+
 ## [Phase D-1] - 2026-12-15
 - Thực thi `TARGET_DECISION.md` Mục `5a` (`remove(phase-D-1): scira port 3000 gateway and /api/scira endpoints`): xóa 2 route `GET /api/scira/status` & `POST /api/scira/search` trong `lumi_os/server/app.py`, bỏ kiểm tra cổng `:3000` trong `lumi_os/ai/language.py`, gỡ `SCIRA_SERVICE_URL` và chuẩn hóa lớp tra cứu nhúng về `LiveWebSearchTool` trong `lumi_os/ai/tools.py`.
 - Bổ sung kiểm thử xác nhận HTTP `404` cho `/api/scira/status` và `/api/scira/search` tại `tests/test_v10_new_features_and_hardening.py`; khởi tạo `TECHNICAL_DECISIONS.md` và `ARCHITECTURE.md`.

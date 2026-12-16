@@ -117,13 +117,6 @@
     );
   }
 
-  function classifyDirectoryCategory(dest) {
-    const id = String((dest && dest.id) || '').toLowerCase();
-    if (['academic', 'student_affairs', 'president', 'hall'].indexOf(id) !== -1) return 'admin';
-    if (['library', 'lab_ai'].indexOf(id) !== -1) return 'academic';
-    return 'service';
-  }
-
   function createSensorsHub(deps) {
     const apiJson = deps.apiJson;
     const showToast = deps.showToast || function () {};
@@ -143,9 +136,6 @@
     let lastActivities = [];
     let activityCatFilter = '';
     let activitySearchQuery = '';
-    let dirDestinations = [];
-    let dirCatFilter = 'all';
-    let dirSearchQuery = '';
     let testCamStream = null;
     let faceTrackerOn = false;
 
@@ -163,7 +153,7 @@
 
     const SOURCE_FRIENDLY = {
       campus_kb: 'Tri thức HPC',
-      campus_directory: 'Danh bạ HPC',
+      campus_directory: 'Tri thức khuôn viên HPC',
       offline_rules: 'Trợ lý Lumi',
       local_rules: 'Trợ lý Lumi',
       offline_persona: 'Trí tuệ Cục bộ',
@@ -634,86 +624,6 @@
       renderSavedSessionsList();
     }
 
-    /* ========================================================================
-       CAMPUS DIRECTORY & 3D LANDMARKS FULL-CANVAS VIEW
-       ======================================================================== */
-    function renderDirectoryGrid() {
-      const grid = document.getElementById('dirPageGrid');
-      const badge = document.getElementById('dirTotalBadge');
-      if (!grid) return;
-      const lang = getActiveLang();
-      const q = dirSearchQuery.trim().toLowerCase();
-      const filtered = dirDestinations.filter(function (d) {
-        if (dirCatFilter !== 'all' && classifyDirectoryCategory(d) !== dirCatFilter) return false;
-        if (q) {
-          const hay = (d.name + ' ' + d.building + ' ' + (d.desc || '') + ' ' + (d.aliases || []).join(' ')).toLowerCase();
-          if (hay.indexOf(q) === -1) return false;
-        }
-        return true;
-      });
-      if (badge) badge.textContent = filtered.length + ' địa điểm';
-      if (!filtered.length) {
-        grid.innerHTML = '<div class="lumi-notice">Không tìm thấy phòng ban hoặc địa điểm phù hợp.</div>';
-        return;
-      }
-      grid.innerHTML = '';
-      filtered.forEach(function (d) {
-        const card = document.createElement('article');
-        card.className = 'lumi-dir-page-card';
-        const descText = (d.translations && d.translations[lang]) || d.desc || '';
-        card.innerHTML =
-          '<div class="lumi-dir-page-head">' +
-            '<div class="lumi-dir-page-title">' + escHtml(d.name) + '</div>' +
-            '<span class="lumi-dir-page-coord lumi-mono">(' + Number(d.x || 0).toFixed(1) + ', ' + Number(d.y || 0).toFixed(1) + ')</span>' +
-          '</div>' +
-          '<div class="lumi-dir-page-meta">' + escHtml(d.building || 'Khuôn viên HPC') + ' · ' + escHtml(d.hours || '07:30 - 17:00') + '</div>' +
-          '<div class="lumi-dir-page-desc">' + escHtml(descText) + '</div>';
-
-        const acts = document.createElement('div');
-        acts.className = 'lumi-dir-page-actions';
-
-        const askBtn = document.createElement('button');
-        askBtn.type = 'button';
-        askBtn.className = 'lumi-btn lumi-btn-sm';
-        askBtn.textContent = 'Hỏi Lumi chi tiết';
-        askBtn.addEventListener('click', function () {
-          setActiveWorkspaceView('dialogue');
-          submitManualText(d.name + ' ở đâu và giờ làm việc thế nào?');
-        });
-
-        const navBtn = document.createElement('button');
-        navBtn.type = 'button';
-        navBtn.className = 'lumi-btn lumi-btn-sm lumi-btn-ghost';
-        navBtn.textContent = 'Dẫn đường Gazebo 3D';
-        navBtn.addEventListener('click', async function () {
-          const res = await apiJson('/api/robot/move', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'nav_goal', id: d.id, name: d.name, x: d.x, y: d.y })
-          });
-          if (res && res.ok) {
-            showToast(res.data && res.data.dispatched
-              ? ('Đã gửi lệnh dẫn đường Gazebo 3D tới: ' + d.name)
-              : ('Đã ghi nhận mục tiêu ' + d.name + ' (hãy mở Gazebo 3D để robot di chuyển).'));
-            setActiveWorkspaceView('robotics');
-          }
-        });
-
-        acts.appendChild(askBtn);
-        acts.appendChild(navBtn);
-        card.appendChild(acts);
-        grid.appendChild(card);
-      });
-    }
-
-    async function refreshDirectoryNow() {
-      const res = await apiJson('/api/robot/nav_destinations?lang=' + encodeURIComponent(getActiveLang()));
-      if (res && res.ok && Array.isArray(res.data.destinations)) {
-        dirDestinations = res.data.destinations;
-      }
-      renderDirectoryGrid();
-    }
-
     function stopTestCamera() {
       if (testCamStream) {
         try { testCamStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_e) {}
@@ -975,22 +885,6 @@
         renderSavedSessionsList();
         showToast('Đã xóa toàn bộ phiên hội thoại cục bộ.');
       });
-
-      // Directory Center controls
-      bind('dirOpenGazeboBtn', 'click', function () { setActiveWorkspaceView('robotics'); });
-      bind('dirPageSearchInput', 'input', function (e) {
-        dirSearchQuery = e.target.value || '';
-        renderDirectoryGrid();
-      });
-      document.querySelectorAll('[data-dir-cat]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          dirCatFilter = btn.getAttribute('data-dir-cat') || 'all';
-          document.querySelectorAll('[data-dir-cat]').forEach(function (b) {
-            b.classList.toggle('is-active', b === btn);
-          });
-          renderDirectoryGrid();
-        });
-      });
     }
 
     function onViewChanged(viewName) {
@@ -1015,8 +909,6 @@
       } else if (activeView === 'activity') {
         refreshActivityNow();
         pollTimer = setInterval(refreshActivityNow, 4000);
-      } else if (activeView === 'directory') {
-        refreshDirectoryNow();
       }
     }
 
@@ -1031,8 +923,7 @@
       onViewChanged: onViewChanged,
       pushAcousticTelemetry: pushAcousticTelemetry,
       refreshSensorsNow: refreshSensorsNow,
-      refreshActivityNow: refreshActivityNow,
-      refreshDirectoryNow: refreshDirectoryNow
+      refreshActivityNow: refreshActivityNow
     };
   }
 

@@ -20,10 +20,10 @@
   4. **Điều khiển Robot (`robotics`)** — gồm 4 subtab: `drive`, `map`, `behavior`, `hardware`
   5. **Cảm biến & Hệ thống (`sensors`)** — gồm 4 subtab: `lidar`, `av`, `system`, `datastore`
   6. **Hoạt động & Nhật ký (`activity`)** — gồm 2 subtab: `events`, `sessions`
-  7. **Thư mục & Tác vụ (`directory`)** — nhắc việc, flashcard, nhiệm vụ, ghi chú học tập, bộ nhớ người dùng
-  8. **Bối cảnh & Không gian (`scenes`)** — gồm 2 subtab: `gallery`, `settings`
-  9. **Cài đặt & Quản trị (`#adminModalBackdrop`)** — gồm 6 tab: `tuning`, `audio`, `providers`, `training`, `configs`, `diagnostics` (có Auth Gate)
-  10. **Bảng lệnh nhanh (`#cmdPaletteBackdrop`)** — mở từ Topbar hoặc phím tắt
+  7. **Bối cảnh & Không gian (`scenes`)** — gồm 2 subtab: `gallery`, `settings`
+  8. **Cài đặt & Quản trị (`#adminModalBackdrop`)** — gồm 6 tab: `tuning`, `audio`, `providers`, `training`, `configs`, `diagnostics`
+  9. **Bảng lệnh nhanh (`#cmdPaletteBackdrop`)** — mở từ Topbar hoặc phím tắt
+  *(Ghi chú quyết định `UI-1`: Đã gỡ màn hình tĩnh `Danh bạ trường` khỏi sidebar; toàn bộ kho tri thức khuôn viên `campus_kb.py`, `data/kb_seed.csv`, Hybrid RAG và tọa độ dẫn đường Nav2/Gazebo 3D được giữ nguyên để hỏi đáp trực tiếp qua `dialogue` và điều hướng tại `robotics`).*
 
 ---
 
@@ -37,7 +37,6 @@ graph TD
     App --> Robotics["Điều khiển Robot (robotics)"]
     App --> Sensors["Cảm biến & Hệ thống (sensors)"]
     App --> Activity["Hoạt động & Nhật ký (activity)"]
-    App --> Directory["Thư mục & Tác vụ (directory)"]
     App --> Scenes["Bối cảnh & Không gian (scenes)"]
 
     App -->|Nút Cài đặt & Quản trị| Admin["Quản trị & Cấu hình (#adminModalBackdrop)"]
@@ -168,11 +167,11 @@ flowchart TD
     FlightCheck --> ExportFlight["Xuất log qua GET /api/flight_recorder/export"]
 ```
 
-### Luồng 5: Thư mục học tập, Tiện ích & Quản trị + Đồng bộ Fleet Backend
+### Luồng 5: Tiện ích học tập hội thoại & Quản trị + Đồng bộ Fleet Backend
 
 ```mermaid
 flowchart TD
-    DirAct["Thao tác tại Thư mục (directory)"] --> CrudCall{"Loại dữ liệu"}
+    DirAct["Hội thoại AI / API tiện ích cá nhân"] --> CrudCall{"Loại dữ liệu"}
     CrudCall -->|Nhắc việc| RemAPI["GET/POST/DELETE /api/reminders -> bảng Reminders"]
     CrudCall -->|Flashcards| CardAPI["GET/POST/DELETE /api/flashcards & POST /api/flashcards/review -> PersonalFlashcards"]
     CrudCall -->|Nhiệm vụ| TaskAPI["GET/POST/DELETE /api/tasks & POST /api/tasks/complete -> SmartTasks & StudyActivityLog"]
