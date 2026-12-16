@@ -9,6 +9,8 @@ services:
       - "9001:9001"
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl.conf:/etc/mosquitto/acl.conf:ro
+      - ${MOSQUITTO_PASSWD_FILE:-./mosquitto/passwd.example}:/etc/mosquitto/passwd:ro
       - mosquitto_data:/mosquitto/data
       - mosquitto_log:/mosquitto/log
     healthcheck:

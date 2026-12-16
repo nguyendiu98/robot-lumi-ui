@@ -63,3 +63,27 @@ def test_c1_audio_params_5_languages_schema_and_tts_profiles():
         assert voices[lang].get("offline_model")
         assert lang in prosody, f"Missing tts_engine.prosody[{lang}]"
 
+
+def test_s1_mosquitto_mqtt_auth_and_acl_hardened_for_campus_lan():
+    """Phase S-1 (#4c): Mosquitto forbids allow_anonymous true and enforces password_file + acl_file."""
+    conf_path = os.path.join(ROOT_DIR, "infra", "mosquitto", "mosquitto.conf")
+    acl_path = os.path.join(ROOT_DIR, "infra", "mosquitto", "acl.conf")
+    compose_path = os.path.join(ROOT_DIR, "infra", "docker-compose.yml")
+
+    conf = open(conf_path, encoding="utf-8").read()
+    acl = open(acl_path, encoding="utf-8").read()
+    compose = open(compose_path, encoding="utf-8").read()
+
+    assert "allow_anonymous false" in conf
+    assert "allow_anonymous true" not in conf
+    assert "password_file /etc/mosquitto/passwd" in conf
+    assert "acl_file /etc/mosquitto/acl.conf" in conf
+
+    assert "user lumi-01" in acl
+    assert "user laravel" in acl
+    assert "user kiosk" in acl
+    assert "topic write lumi/lumi-01/cmd/say" in acl
+
+    assert "./mosquitto/acl.conf:/etc/mosquitto/acl.conf:ro" in compose
+
+
