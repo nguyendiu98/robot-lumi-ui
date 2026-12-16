@@ -104,6 +104,7 @@
   let lastFocusBeforeModal = null;
   let sidebarSim3dTimer = null;
   let sceneManager = null;
+  let lastOfflineStatusLabels = null;
 
   // DOM References
   const dom = {
@@ -1317,6 +1318,11 @@
     }
     renderStateTruthfulHero(state);
     renderModeContextBar(state);
+    const heroTagEl = document.getElementById('heroTelemetryTag');
+    if (heroTagEl && lastOfflineStatusLabels) {
+      const langKey = String(state.activeLang || 'vi').slice(0, 2);
+      heroTagEl.textContent = lastOfflineStatusLabels[langKey] || lastOfflineStatusLabels.vi || '5 ngôn ngữ · Tự chủ Ngoại tuyến';
+    }
 
     if (dom.newReplyPill) {
       dom.newReplyPill.hidden = !state.hasUnreadReply;
@@ -6247,11 +6253,20 @@
 
     // Fetch live tuning, hardware capabilities & campus directory (fast local calls)
     try {
-      const [tuneRes, capRes] = await Promise.all([
+      const [tuneRes, capRes, offRes] = await Promise.all([
         apiJson('/api/config/tuning'),
         apiJson('/api/system/capabilities'),
+        apiJson('/api/system/offline_status'),
         loadNavDestinations()
       ]);
+      if (offRes && offRes.ok && offRes.data && offRes.data.labels) {
+        lastOfflineStatusLabels = offRes.data.labels;
+        const heroTagEl = document.getElementById('heroTelemetryTag');
+        if (heroTagEl) {
+          const langKey = String(store.getState().activeLang || 'vi').slice(0, 2);
+          heroTagEl.textContent = lastOfflineStatusLabels[langKey] || lastOfflineStatusLabels.vi;
+        }
+      }
       if (tuneRes.ok && tuneRes.data.tuning) {
         const srv = tuneRes.data.tuning;
         if (localStorage.getItem('lumi_music_guard') === null && srv.music_guard_enabled !== undefined) {

@@ -106,6 +106,7 @@ from lumi_os.runtime import (
     segment_multilingual_speech,
     split_sentences_for_streaming,
 )
+from lumi_os.runtime.kiosk_extensions import build_offline_status_snapshot
 from lumi_os.server.camera import HardwareCameraManager
 from lumi_os.server.ros2_hw_client import get_ros2_hardware_client
 from lumi_os.server.scene_worlds_3d import (
@@ -1903,6 +1904,11 @@ class Handler(SimpleHTTPRequestHandler):
             force = qs.get('refresh', ['0'])[0] in ('1', 'true', 'yes')
             caps = RUNTIME_SUPERVISOR.discover_capabilities(force_refresh=force)
             return self._reply(200, {'success': True, **caps})
+
+        if path == '/api/system/offline_status':
+            kb_total = len(CAMPUS_LOCATIONS) if isinstance(CAMPUS_LOCATIONS, (list, tuple, dict)) else 0
+            snap = build_offline_status_snapshot(RUNTIME_SUPERVISOR, kb_entries_count=kb_total)
+            return self._reply(200, snap)
 
         # 1a4. API Đọc 16 thông số tinh chỉnh nóng: /api/config/tuning
         if path == '/api/config/tuning':

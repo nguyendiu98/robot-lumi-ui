@@ -3,6 +3,7 @@ import json
 import os
 import sqlite3
 
+from lumi_os.runtime.kiosk_extensions import build_offline_status_snapshot
 from lumi_os.runtime.training import TrainingEngine
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -93,6 +94,36 @@ def test_s2_no_hardcoded_demo_admin_token_fallback_uses_csprng():
     assert 'or "lumi_demo_admin_token"' not in app_py
     assert "secrets.token_urlsafe(24)" in app_py
     assert "_WEAK_PLACEHOLDER_TOKENS" in app_py
+
+
+def test_f1_offline_status_snapshot_and_5lang_hero_tag(tmp_path):
+    """Phase F-1 (P0 #7): Deterministic offline/online readiness snapshot with 5-lang labels."""
+    kb_csv = tmp_path / "kb_seed.csv"
+    kb_csv.write_text("id,q,a\n1,hello,world\n", encoding="utf-8")
+    wav_dir = tmp_path / "audio_fixed"
+    wav_dir.mkdir()
+    for idx in range(6):
+        (wav_dir / f"sample_{idx}.wav").write_bytes(b"RIFF0000WAVE")
+
+    class _FakeSupervisor:
+        def __init__(self, cloud_ready: bool):
+            self.kb_csv_path = str(kb_csv)
+            self.audio_fixed_dir = str(wav_dir)
+            self._cloud = cloud_ready
+
+        def discover_capabilities(self, force_refresh: bool = False):
+            return {"cloud_llm": {"ready": self._cloud}, "local_llm": {"ready": False}}
+
+    off_snap = build_offline_status_snapshot(_FakeSupervisor(False), kb_entries_count=49)
+    assert off_snap["mode"] == "OFFLINE_AUTONOMOUS"
+    assert off_snap["offline_ready"] is True
+    assert off_snap["labels"]["vi"] == "5 ngôn ngữ · Tự chủ Ngoại tuyến"
+    assert set(off_snap["labels"].keys()) == {"vi", "en", "zh", "ko", "ja"}
+
+    on_snap = build_offline_status_snapshot(_FakeSupervisor(True), kb_entries_count=49)
+    assert on_snap["mode"] == "ONLINE_HYBRID"
+    assert on_snap["labels"]["en"] == "5 Languages · Online AI"
+
 
 
 
