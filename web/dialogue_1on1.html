@@ -55,6 +55,15 @@
   </script>
   <link rel="stylesheet" href="/assets/fonts/fonts.css">
   <link rel="stylesheet" href="/assets/css/lumi-design-system.css?v=10.4">
+  <style id="lumiGoogleFoundation">
+    .lumi-mono, .lumi-kpi-value, .lumi-data-table, td, th { font-variant-numeric: tabular-nums lining-nums; }
+    select, .lumi-select, .lumi-sens-select { appearance: none; -webkit-appearance: none; }
+    button:hover, .lumi-btn:hover, .lumi-btn-flat:hover { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent-primary, #0B57D0);
+      outline-offset: 2px;
+    }
+  </style>
 </head>
 <body>
   <div id="lumiSceneBackdrop" class="lumi-scene-backdrop" aria-hidden="true"></div>
@@ -1401,19 +1410,19 @@
                     <div class="lumi-scene-setting-label">Cấu hình Dải Ngân Hà WebGL (60fps)</div>
                     <div class="lumi-galaxy-palette-grid" role="group" aria-label="Bảng màu thiên văn Dải Ngân Hà">
                       <button type="button" class="lumi-galaxy-palette-btn is-active" data-galaxy-palette="classic" aria-pressed="true">
-                        <span class="lumi-galaxy-swatch" style="background:linear-gradient(135deg,#fde68a,#60a5fa);" aria-hidden="true"></span>
+                        <span class="lumi-galaxy-swatch is-classic" aria-hidden="true"></span>
                         <span>Ngân Hà Cổ Điển</span>
                       </button>
                       <button type="button" class="lumi-galaxy-palette-btn" data-galaxy-palette="arctic" aria-pressed="false">
-                        <span class="lumi-galaxy-swatch" style="background:linear-gradient(135deg,#a5f3fc,#2563eb);" aria-hidden="true"></span>
+                        <span class="lumi-galaxy-swatch is-arctic" aria-hidden="true"></span>
                         <span>Đêm Bắc Cực</span>
                       </button>
                       <button type="button" class="lumi-galaxy-palette-btn" data-galaxy-palette="violet" aria-pressed="false">
-                        <span class="lumi-galaxy-swatch" style="background:linear-gradient(135deg,#f0abfc,#6366f1);" aria-hidden="true"></span>
-                        <span>Tinh Vân Tím</span>
+                        <span class="lumi-galaxy-swatch is-nebula" aria-hidden="true"></span>
+                        <span>Tinh Vân Xanh</span>
                       </button>
                       <button type="button" class="lumi-galaxy-palette-btn" data-galaxy-palette="gold" aria-pressed="false">
-                        <span class="lumi-galaxy-swatch" style="background:linear-gradient(135deg,#fcd34d,#d97706);" aria-hidden="true"></span>
+                        <span class="lumi-galaxy-swatch is-gold" aria-hidden="true"></span>
                         <span>Ánh Vàng Vũ Trụ</span>
                       </button>
                     </div>
