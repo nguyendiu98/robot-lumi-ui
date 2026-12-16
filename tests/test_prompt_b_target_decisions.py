@@ -141,6 +141,24 @@ def test_f2_estop_safety_escalation_5_languages():
     assert fallback["lang"] == "vi"
 
 
+def test_f3_accessibility_mode_module_and_48px_touch_targets():
+    """Phase F-3 (P0 #5): Isolated lumi-a11y.js 5-language support and >= 48px touch CSS."""
+    a11y_js = open(os.path.join(ROOT_DIR, "web", "assets", "js", "lumi-a11y.js"), encoding="utf-8").read()
+    css = open(os.path.join(ROOT_DIR, "web", "assets", "css", "lumi-design-system.css"), encoding="utf-8").read()
+    dialogue_html = open(os.path.join(ROOT_DIR, "web", "dialogue_1on1.html"), encoding="utf-8").read()
+    kiosk_html = open(os.path.join(ROOT_DIR, "web", "kiosk.html"), encoding="utf-8").read()
+
+    for lang in ("vi:", "en:", "zh:", "ko:", "ja:"):
+        assert lang in a11y_js
+    assert "<svg" not in a11y_js
+    assert 'html[data-a11y="large"]' in css
+    assert "min-height: 48px;" in css
+    assert 'id="a11yToggleBtn"' in dialogue_html
+    assert 'id="kioskA11yBtn"' in kiosk_html
+    assert "lumi-a11y.js" in dialogue_html and "lumi-a11y.js" in kiosk_html
+
+
+
 
 
 

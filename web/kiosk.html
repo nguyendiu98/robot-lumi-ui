@@ -215,6 +215,7 @@
           <button type="button" class="kiosk-lang-btn" data-kiosk-lang="ja">JA</button>
         </div>
         <span id="kioskTimerLabel" class="kiosk-timer" data-warn="false">Tự xóa riêng tư sau: 180s</span>
+        <button type="button" id="kioskA11yBtn" class="kiosk-strip-btn" aria-pressed="false">Chữ lớn</button>
         <button type="button" id="kioskSunlightBtn" class="kiosk-strip-btn" aria-pressed="false">Chống chói</button>
         <button type="button" id="kioskEndSessionBtn" class="kiosk-strip-btn">Kết thúc &amp; Xóa phiên</button>
       </div>
@@ -405,5 +406,6 @@
       requestWakeLock();
     })();
   </script>
+  <script src="/assets/js/lumi-a11y.js?v=10.4"></script>
 </body>
 </html>

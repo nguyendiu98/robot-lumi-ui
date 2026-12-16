@@ -703,6 +703,37 @@ textarea:focus-visible,
   background: var(--bg-subtle);
 }
 
+.lumi-topbar-util-cluster > .lumi-btn-flat[aria-pressed="true"] {
+  background: var(--surface-accent-tint);
+  color: var(--accent-soft-fg);
+}
+
+/* Accessibility Mode (P0 #5: Large Text & >= 48px Touch Targets) */
+html[data-a11y="large"] {
+  font-size: 17.5px;
+}
+
+html[data-a11y="large"] .lumi-btn,
+html[data-a11y="large"] .lumi-btn-flat,
+html[data-a11y="large"] .lumi-nav-item,
+html[data-a11y="large"] .lumi-seg-btn,
+html[data-a11y="large"] .lumi-starter-tile,
+html[data-a11y="large"] .kiosk-strip-btn {
+  min-height: 48px;
+}
+
+html[data-a11y="large"] .lumi-input-field,
+html[data-a11y="large"] .lumi-turn-body,
+html[data-a11y="large"] .lumi-welcome-subtitle,
+html[data-a11y="large"] .lumi-data-table {
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+html[data-a11y="large"] .lumi-welcome-title {
+  font-size: 30px;
+}
+
 .lumi-model-pill {
   flex-shrink: 1 !important;
   min-width: 0;
