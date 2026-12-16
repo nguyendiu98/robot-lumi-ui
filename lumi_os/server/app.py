@@ -7,6 +7,7 @@ Robot LUMI Autonomous OS v10.0 — Unified Modular HTTP & Real-Time SSE Server.
 import base64
 import ctypes
 import glob
+import ipaddress
 import json
 import math
 import os
@@ -1094,6 +1095,18 @@ def _ensure_sse_sampler():
     threading.Thread(target=_loop, daemon=True, name="lumi-sse-sampler").start()
 
 
+_TRUSTED_LAN_NETWORKS = (
+    ipaddress.ip_network('127.0.0.0/8'),
+    ipaddress.ip_network('10.0.0.0/8'),
+    ipaddress.ip_network('172.16.0.0/12'),
+    ipaddress.ip_network('192.168.0.0/16'),
+    ipaddress.ip_network('169.254.0.0/16'),
+    ipaddress.ip_network('::1/128'),
+    ipaddress.ip_network('fc00::/7'),
+    ipaddress.ip_network('fe80::/10'),
+)
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=os.path.join(ROOT, 'web'), **kwargs)
@@ -1244,6 +1257,35 @@ class Handler(SimpleHTTPRequestHandler):
     def _client_ip(self) -> str:
         return self.client_address[0] if self.client_address else '127.0.0.1'
 
+    def _is_trusted_lan_ui_request(self) -> bool:
+        """Chế độ demo nội bộ LAN: cho phép request cùng-origin từ UI local/LAN đọc ngầm ADMIN_TOKEN (.env), chặn IP public Internet và cross-site CSRF."""
+        if (self.headers.get('X-Lumi-Local-UI') or '').strip() != '1':
+            return False
+        sec_site = (self.headers.get('Sec-Fetch-Site') or '').strip().lower()
+        if sec_site and sec_site not in ('same-origin', 'none'):
+            return False
+        origin = (self.headers.get('Origin') or '').strip()
+        host = (self.headers.get('Host') or '').strip().lower()
+        if origin and host:
+            if (urlparse(origin).netloc or '').strip().lower() != host:
+                return False
+        xff = (self.headers.get('X-Forwarded-For') or '').strip()
+        candidates = [p.strip() for p in xff.split(',') if p.strip()] if xff else []
+        candidates.append(self._client_ip())
+        for raw_ip in candidates:
+            norm_ip = '127.0.0.1' if raw_ip == 'localhost' else raw_ip
+            if '%' in norm_ip:
+                norm_ip = norm_ip.split('%', 1)[0]
+            try:
+                addr = ipaddress.ip_address(norm_ip)
+                if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped:
+                    addr = addr.ipv4_mapped
+                if not any(addr in net for net in _TRUSTED_LAN_NETWORKS):
+                    return False
+            except ValueError:
+                return False
+        return True
+
     def _extract_token(self) -> str:
         tok = self.headers.get('X-Robot-Token') or ''
         if not tok:
@@ -1252,7 +1294,10 @@ class Handler(SimpleHTTPRequestHandler):
                 tok = auth[7:].strip()
         if not tok:
             tok = parse_qs(urlparse(self.path).query).get('token', [''])[0]
-        return tok.strip()
+        tok = tok.strip()
+        if not tok and self._is_trusted_lan_ui_request():
+            return get_active_admin_token()
+        return tok
 
     def _require_admin_token(self):
         """Xác thực chặt bằng X-Robot-Token (hmac.compare_digest + khóa 15 phút sau 5 lần sai)."""

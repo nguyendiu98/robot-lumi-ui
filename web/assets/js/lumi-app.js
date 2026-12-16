@@ -72,9 +72,6 @@
     activeLang: qs.get('lang') || safeStorageGet(localStorage, 'lumi_lang', '') || 'vi'
   });
 
-  let adminToken = safeStorageGet(sessionStorage, 'lumi_admin_token', '') || safeStorageGet(localStorage, 'lumi_admin_token', '') || '';
-  let adminVerified = false;
-  let adminVerifyingPromise = null;
   let activeAdminTab = 'tuning';
   let navDestinations = [];
   let drillsCache = [];
@@ -208,12 +205,6 @@
     runtimeMetaText: document.getElementById('runtimeMetaText'),
     sessionMetaText: document.getElementById('sessionMetaText'),
     adminModalBackdrop: document.getElementById('adminModalBackdrop'),
-    adminTokenControls: document.getElementById('adminTokenControls'),
-    adminAuthBadge: document.getElementById('adminAuthBadge'),
-    adminTokenInput: document.getElementById('adminTokenInput'),
-    toggleAdminTokenBtn: document.getElementById('toggleAdminTokenBtn'),
-    verifyTokenBtn: document.getElementById('verifyTokenBtn'),
-    logoutAdminTokenBtn: document.getElementById('logoutAdminTokenBtn'),
     closeAdminModalBtn: document.getElementById('closeAdminModalBtn'),
     adminRailItems: Array.from(document.querySelectorAll('.lumi-rail-item[data-admin-tab]')),
     adminModalContent: document.getElementById('adminModalContent'),
@@ -272,9 +263,10 @@
   }
 
   function adminHeaders(extra) {
-    const h = Object.assign({ 'Content-Type': 'application/json' }, extra || {});
-    if (adminToken) h['X-Robot-Token'] = adminToken;
-    return h;
+    return Object.assign({
+      'Content-Type': 'application/json',
+      'X-Lumi-Local-UI': '1'
+    }, extra || {});
   }
 
   async function apiJson(url, opts) {
@@ -2468,11 +2460,6 @@
   }
 
   async function unlockEstop() {
-    if (!adminToken) {
-      openConfigModal('diagnostics');
-      showToast('Vui lòng nhập mã xác thực quản trị để mở khóa an toàn.');
-      return;
-    }
     const res = await apiJson('/api/robot/estop/unlock', {
       method: 'POST',
       headers: adminHeaders(),
@@ -2483,153 +2470,19 @@
       fsm.setEstopLocked(false);
       showToast('Đã mở khóa an toàn E-Stop thành công.');
     } else {
-      showToast('Mở khóa thất bại: cần mã xác thực quản trị hợp lệ.');
+      showToast('Mở khóa thất bại: ' + extractApiError(res.data, 'không thể mở khóa an toàn E-Stop.'));
     }
   }
 
   /* ==========================================================================
      LEFT-RAIL 2-COLUMN ADMIN MODAL (6 PANELS - 1 PANEL SHOWN AT A TIME)
      ========================================================================== */
-  function syncAdminAuthUi(customState) {
-    if (dom.adminAuthBadge) {
-      if (customState === 'checking') {
-        dom.adminAuthBadge.className = 'lumi-tag';
-        dom.adminAuthBadge.textContent = 'Đang kiểm tra';
-      } else if (customState === 'invalid') {
-        dom.adminAuthBadge.className = 'lumi-tag lumi-tag-danger';
-        dom.adminAuthBadge.textContent = 'Sai mã xác thực';
-      } else if (adminVerified) {
-        dom.adminAuthBadge.className = 'lumi-tag lumi-tag-safe';
-        dom.adminAuthBadge.textContent = 'Đã xác thực';
-      } else {
-        dom.adminAuthBadge.className = 'lumi-tag lumi-tag-warn';
-        dom.adminAuthBadge.textContent = 'Chưa xác thực';
-      }
-    }
-    if (dom.adminTokenInput) {
-      dom.adminTokenInput.hidden = adminVerified;
-      if (!adminVerified && adminToken && !dom.adminTokenInput.value) {
-        dom.adminTokenInput.value = adminToken;
-      }
-    }
-    if (dom.toggleAdminTokenBtn) dom.toggleAdminTokenBtn.hidden = adminVerified;
-    if (dom.verifyTokenBtn) dom.verifyTokenBtn.hidden = adminVerified;
-    if (dom.logoutAdminTokenBtn) dom.logoutAdminTokenBtn.hidden = !adminVerified;
-  }
-
-  async function verifyAdminTokenNow(silent, overrideToken, rememberBrowser) {
-    const raw = (overrideToken !== undefined)
-      ? String(overrideToken || '').trim()
-      : ((dom.adminTokenInput && !dom.adminTokenInput.hidden ? dom.adminTokenInput.value : adminToken) || '').trim();
-    adminToken = raw;
-    if (!adminToken) {
-      adminVerified = false;
-      syncAdminAuthUi();
-      if (!silent) showToast('Vui lòng nhập mã xác thực quản trị.');
-      return { ok: false, message: 'Vui lòng nhập mã xác thực quản trị.' };
-    }
-    syncAdminAuthUi('checking');
-    if (dom.verifyTokenBtn) dom.verifyTokenBtn.disabled = true;
-    const r = await apiJson('/api/autonomous/status', { headers: adminHeaders() });
-    if (dom.verifyTokenBtn) dom.verifyTokenBtn.disabled = false;
-    adminVerified = Boolean(r.ok);
-    if (r.ok) {
-      sessionStorage.setItem('lumi_admin_token', adminToken);
-      const shouldRemember = (rememberBrowser === true) || (rememberBrowser === undefined && Boolean(localStorage.getItem('lumi_admin_token')));
-      if (shouldRemember) {
-        localStorage.setItem('lumi_admin_token', adminToken);
-      } else if (rememberBrowser === false) {
-        localStorage.removeItem('lumi_admin_token');
-      }
-      if (dom.adminTokenInput) dom.adminTokenInput.value = '';
-      syncAdminAuthUi();
-      if (!silent) showToast('Xác thực quản trị thành công.');
-      if (dom.adminModalBackdrop && !dom.adminModalBackdrop.hidden) {
-        renderAdminTab(activeAdminTab);
-      }
-      return { ok: true, message: '' };
-    }
-    const errMsg = extractApiError(r.data, 'Mã xác thực quản trị không chính xác hoặc đang tạm khóa.');
-    if (silent) {
-      adminToken = '';
-      sessionStorage.removeItem('lumi_admin_token');
-      localStorage.removeItem('lumi_admin_token');
-      syncAdminAuthUi();
-    } else {
-      syncAdminAuthUi('invalid');
-      showToast(errMsg);
-    }
-    return { ok: false, status: r.status, message: errMsg };
-  }
-
-  function logoutAdminToken() {
-    adminToken = '';
-    adminVerified = false;
-    sessionStorage.removeItem('lumi_admin_token');
-    localStorage.removeItem('lumi_admin_token');
-    if (dom.adminTokenInput) {
-      dom.adminTokenInput.value = '';
-      dom.adminTokenInput.type = 'password';
-    }
-    if (dom.toggleAdminTokenBtn) dom.toggleAdminTokenBtn.textContent = 'Hiện';
-    syncAdminAuthUi();
-    showToast('Đã đăng xuất phiên quản trị.');
-    if (dom.adminModalBackdrop && !dom.adminModalBackdrop.hidden) {
-      renderAdminTab(activeAdminTab);
-    }
-  }
-
-  function renderAdminAuthGate(opts) {
-    const o = opts || {};
-    const title = o.title || 'Yêu cầu ADMIN_TOKEN (Demo nội bộ)';
-    const desc = o.description || 'Nhập mã ADMIN_TOKEN cấu hình trong tệp .env vào ô xác thực ở góc trên cửa sổ Quản trị.';
-    const initErr = o.errorMsg || '';
-
-    dom.adminModalContent.innerHTML =
-      '<div class="lumi-auth-gate">' +
-        '<div class="lumi-auth-gate-head">' +
-          '<h3 class="lumi-auth-gate-title">' + escHtml(title) + '</h3>' +
-          '<p class="lumi-auth-gate-desc">' + escHtml(desc) + '</p>' +
-        '</div>' +
-        '<div class="lumi-secret-row">' +
-          '<button type="button" id="focusHeaderAdminTokenBtn" class="lumi-btn lumi-btn-sm">Nhập ADMIN_TOKEN ở thanh trên</button>' +
-        '</div>' +
-        '<div id="inlineAuthErr" class="lumi-notice lumi-notice-danger"' + (initErr ? '' : ' hidden') + '>' + escHtml(initErr) + '</div>' +
-      '</div>';
-
-    if (dom.adminTokenControls) dom.adminTokenControls.hidden = false;
-    const focusBtn = document.getElementById('focusHeaderAdminTokenBtn');
-    if (focusBtn) {
-      focusBtn.addEventListener('click', function () {
-        if (dom.adminTokenInput) {
-          dom.adminTokenInput.hidden = false;
-          dom.adminTokenInput.focus();
-        }
-      });
-    }
-    if (dom.adminTokenInput && !dom.adminTokenInput.hidden) {
-      setTimeout(function () { try { dom.adminTokenInput.focus(); } catch (_e) {} }, 20);
-    }
-  }
-
   function openConfigModal(tabName) {
     if (!dom.adminModalBackdrop) return;
     lastFocusBeforeModal = document.activeElement;
     if (tabName) activeAdminTab = tabName;
-    syncAdminAuthUi();
     dom.adminModalBackdrop.hidden = false;
-    if (adminToken && !adminVerified && !adminVerifyingPromise) {
-      adminVerifyingPromise = verifyAdminTokenNow(true).finally(function () {
-        adminVerifyingPromise = null;
-      });
-      adminVerifyingPromise.then(function () {
-        if (dom.adminModalBackdrop && !dom.adminModalBackdrop.hidden) {
-          renderAdminTab(activeAdminTab);
-        }
-      });
-    } else {
-      renderAdminTab(activeAdminTab);
-    }
+    renderAdminTab(activeAdminTab);
     if (dom.closeAdminModalBtn) dom.closeAdminModalBtn.focus();
   }
 
@@ -2645,10 +2498,6 @@
 
   async function renderAdminTab(tab) {
     activeAdminTab = tab;
-    syncAdminAuthUi();
-    if (dom.adminTokenControls) {
-      dom.adminTokenControls.hidden = (tab === 'providers');
-    }
     dom.adminRailItems.forEach(function (btn) {
       btn.classList.toggle('is-active', btn.getAttribute('data-admin-tab') === tab);
     });
@@ -2738,7 +2587,7 @@
         store.setState({ tuning: saved }, 'tuning');
         showToast('Đã lưu nguyên tử và áp dụng nóng 16 thông số vận hành.');
       } else {
-        showToast('Không thể lưu: ' + ((r.data.error && r.data.error.message) || 'cần nhập mã xác thực quản trị hợp lệ.'));
+        showToast('Không thể lưu: ' + extractApiError(r.data, 'không thể lưu thông số vận hành.'));
       }
     });
 
@@ -2755,7 +2604,7 @@
         showToast('Đã khôi phục toàn bộ 16 thông số mặc định chuẩn.');
         renderAdminTuningTab();
       } else {
-        showToast('Cần nhập mã xác thực quản trị để khôi phục mặc định.');
+        showToast('Không thể khôi phục thông số mặc định.');
       }
     });
   }
@@ -3007,19 +2856,17 @@
         await fsm.setMicDevice(acousticPrefs.micDeviceId);
         syncAcousticButtons();
 
-        if (adminToken) {
-          await apiJson('/api/config/tuning', {
-            method: 'POST',
-            headers: adminHeaders(),
-            body: JSON.stringify({
-              tuning: {
-                music_guard_enabled: acousticPrefs.musicGuard,
-                require_wake_word_during_music: acousticPrefs.wakeDuringMusic,
-                mic_auto_gain_control: acousticPrefs.autoGainControl
-              }
-            })
-          });
-        }
+        await apiJson('/api/config/tuning', {
+          method: 'POST',
+          headers: adminHeaders(),
+          body: JSON.stringify({
+            tuning: {
+              music_guard_enabled: acousticPrefs.musicGuard,
+              require_wake_word_during_music: acousticPrefs.wakeDuringMusic,
+              mic_auto_gain_control: acousticPrefs.autoGainControl
+            }
+          })
+        });
         const activeMicEl = document.getElementById('tab2ActiveMicLabel');
         if (activeMicEl && fsm.activeMicLabel) activeMicEl.textContent = fsm.activeMicLabel;
         const loopAlert = document.getElementById('tab2LoopbackAlert');
@@ -3106,10 +2953,7 @@
         fsm.applyTuning({ earcon_enabled: earOn, dual_voice_enabled: dualOn });
         showToast('Đã lưu cấu hình âm thanh 5 ngôn ngữ vào config/audio_params.json.');
       } else {
-        showToast('Không thể lưu: ' + extractApiError(r.data, 'Cần xác thực mã quản trị ở góc trên.'));
-        if (r.status === 401 && dom.adminTokenInput && !dom.adminTokenInput.hidden) {
-          dom.adminTokenInput.focus();
-        }
+        showToast('Không thể lưu: ' + extractApiError(r.data, 'không thể lưu cấu hình âm thanh.'));
       }
     });
     document.getElementById('testActiveVoiceBtn').addEventListener('click', function () {
@@ -3337,10 +3181,6 @@
         }).join('') +
       '</optgroup>';
     }).join('');
-
-    if (!authed && dom.adminTokenControls) {
-      dom.adminTokenControls.hidden = false;
-    }
 
     const initModelVal = (firstCloud === 'ollama') ? (oll.model || 'qwen2.5:3b') : (oai.model || 'gpt-4o-mini');
     const initBaseVal = (firstCloud === 'ollama') ? (oll.base_url || 'http://127.0.0.1:11434') : (oai.base_url || 'http://127.0.0.1:20128/v1');
@@ -3591,7 +3431,6 @@
         })
       });
       if (!r.ok) {
-        if (r.status === 401 && dom.adminTokenControls) dom.adminTokenControls.hidden = false;
         const errMsg = (r.data && r.data.error && r.data.error.message) || 'Không thể kiểm tra kết nối máy chủ.';
         if (checkResult) {
           checkResult.setAttribute('data-state', 'error');
@@ -3707,7 +3546,6 @@
         showToast('Đã lưu mô hình AI thành công.');
         renderAdminProvidersTab({ state: probeOk ? 'ok' : 'error', text: noticeText });
       } else {
-        if (r.status === 401 && dom.adminTokenControls) dom.adminTokenControls.hidden = false;
         const errMsg = (r.data && r.data.error && r.data.error.message) || 'Không thể lưu cấu hình.';
         if (checkResult) {
           checkResult.hidden = false;
@@ -3727,20 +3565,11 @@
       apiJson('/api/training/runs', { headers: adminHeaders() })
     ]);
     if (!qRes.ok) {
-      if (qRes.status === 401) {
-        adminVerified = false;
-        syncAdminAuthUi();
-      }
-      renderAdminAuthGate({
-        title: 'Mở khóa mục Huấn luyện và Duyệt lỗi',
-        description: 'Nhập mã xác thực quản trị để xem hàng đợi lỗi tự động, dạy tri thức chuẩn mới cho Robot LUMI và chạy đánh giá độ chính xác.',
-        errorMsg: qRes.status === 429 ? extractApiError(qRes.data, '') : ''
-      });
+      dom.adminModalContent.innerHTML =
+        '<div class="lumi-notice lumi-notice-danger">' +
+          escHtml(extractApiError(qRes.data, 'Không thể tải dữ liệu huấn luyện (chỉ cho phép truy cập nội bộ LAN).')) +
+        '</div>';
       return;
-    }
-    if (!adminVerified) {
-      adminVerified = true;
-      syncAdminAuthUi();
     }
     const queue = qRes.data.items || [];
     const kbItems = (kbRes.ok && kbRes.data.items) || [];
@@ -4128,20 +3957,11 @@
     if (probeResp.status === 401 || probeResp.status === 429) {
       let errData = {};
       try { errData = await probeResp.json(); } catch (_e) {}
-      if (probeResp.status === 401) {
-        adminVerified = false;
-        syncAdminAuthUi();
-      }
-      renderAdminAuthGate({
-        title: 'Mở khóa trình chỉnh sửa Tệp cấu hình',
-        description: 'Nhập mã xác thực quản trị để xem và chỉnh sửa 6 tệp cấu hình hệ thống (JSON/YAML) kèm sao lưu an toàn tự động.',
-        errorMsg: probeResp.status === 429 ? extractApiError(errData, '') : ''
-      });
+      dom.adminModalContent.innerHTML =
+        '<div class="lumi-notice lumi-notice-danger">' +
+          escHtml(extractApiError(errData, 'Không thể tải tệp cấu hình (chỉ cho phép truy cập nội bộ LAN).')) +
+        '</div>';
       return;
-    }
-    if (!adminVerified && probeResp.ok) {
-      adminVerified = true;
-      syncAdminAuthUi();
     }
     const initialText = probeResp.ok ? await probeResp.text() : '';
 
@@ -4207,10 +4027,9 @@
       saveBtn.textContent = 'Đang lưu...';
       const resp = await fetch('/api/config?file=' + encodeURIComponent(fname), {
         method: 'POST',
-        headers: {
-          'Content-Type': fname.endsWith('.json') ? 'application/json' : 'text/plain',
-          'X-Robot-Token': adminToken
-        },
+        headers: adminHeaders({
+          'Content-Type': fname.endsWith('.json') ? 'application/json' : 'text/plain'
+        }),
         body: ed.value
       });
       saveBtn.disabled = false;
@@ -4235,10 +4054,6 @@
     ]);
     const caps = (capRes.ok && capRes.data.capabilities) || {};
     const autoData = autoRes.ok ? autoRes.data : null;
-    if (autoRes.ok && !adminVerified) {
-      adminVerified = true;
-      syncAdminAuthUi();
-    }
     const metrics = metRes.ok ? metRes.data : {};
     const arb = (arbRes.ok && (arbRes.data.status || arbRes.data)) || {};
 
@@ -4292,13 +4107,6 @@
       ? (escHtml(bat.pct) + '%')
       : (bat.mode === 'AC_POWER' || autoData ? 'Cắm điện' : '--');
 
-    const authBannerHtml = autoRes.ok
-      ? ''
-      : ('<div class="lumi-notice" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
-          '<span>Nhập mã xác thực quản trị ở góc trên để xem báo cáo kiểm tra khởi động 10 bước, độ trễ chi tiết và thực hiện sao lưu.</span>' +
-          '<button type="button" id="diagFocusTokenBtn" class="lumi-btn lumi-btn-sm">Nhập mã ngay</button>' +
-        '</div>');
-
     dom.adminModalContent.innerHTML =
       '<div class="lumi-panel-head">' +
         '<h3>Chẩn đoán và an toàn hệ thống</h3>' +
@@ -4308,7 +4116,6 @@
           '<button type="button" id="diagUnlockBtn" class="lumi-btn lumi-btn-sm">Mở khóa an toàn</button>' +
         '</div>' +
       '</div>' +
-      authBannerHtml +
       '<div class="lumi-kpi-row">' +
         '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Độ trễ trung bình</div><div class="lumi-kpi-value">' + (metRes.ok ? (escHtml(metrics.latency_p50_ms || 0) + ' ms') : '--') + '</div></div>' +
         '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Độ trễ cao nhất</div><div class="lumi-kpi-value">' + (metRes.ok ? (escHtml(metrics.latency_p95_ms || 0) + ' ms') : '--') + '</div></div>' +
@@ -4330,21 +4137,13 @@
       '<div class="lumi-kpi-label">Kiểm tra khởi động hệ thống (10 bước POST)</div>' +
       '<div class="lumi-table-card"><div class="lumi-table-wrap"><table class="lumi-table">' +
         '<thead><tr><th>Bước</th><th>Hạng mục kiểm tra</th><th>Kết quả</th><th>Chi tiết</th></tr></thead>' +
-        '<tbody>' + (postRows || '<tr><td colspan="4" style="color:var(--text-muted);">Chưa xác thực quản trị — nhập mã ở góc trên để xem báo cáo kiểm tra khởi động.</td></tr>') + '</tbody>' +
+        '<tbody>' + (postRows || '<tr><td colspan="4" style="color:var(--text-muted);">Chưa có báo cáo kiểm tra khởi động.</td></tr>') + '</tbody>' +
       '</table></div></div>' +
       '<div class="lumi-kpi-label">Trạng thái các thành phần hệ thống (9 năng lực)</div>' +
       '<div class="lumi-table-card"><div class="lumi-table-wrap"><table class="lumi-table">' +
         '<thead><tr><th>Thành phần</th><th>Trạng thái</th><th>Mô tả</th></tr></thead>' +
         '<tbody>' + (capRows || '<tr><td colspan="3">Không có dữ liệu trạng thái.</td></tr>') + '</tbody>' +
       '</table></div></div>';
-
-    const focusTokBtn = document.getElementById('diagFocusTokenBtn');
-    if (focusTokBtn) {
-      focusTokBtn.addEventListener('click', function () {
-        if (dom.adminTokenControls) dom.adminTokenControls.hidden = false;
-        if (dom.adminTokenInput && !dom.adminTokenInput.hidden) dom.adminTokenInput.focus();
-      });
-    }
 
     document.getElementById('saveArbiterBtn').addEventListener('click', async function () {
       const payload = {
@@ -4366,7 +4165,7 @@
         if (st.angular_speed !== undefined) document.getElementById('arbAngVel').value = st.angular_speed;
         showToast('Đã cập nhật 4 tham số an toàn Arbiter thành công.');
       } else {
-        showToast('Không thể lưu: ' + extractApiError(r.data, 'Cần nhập mã xác thực quản trị để lưu thông số an toàn.'));
+        showToast('Không thể lưu: ' + extractApiError(r.data, 'không thể lưu thông số an toàn.'));
       }
     });
     document.getElementById('diagBackupBtn').addEventListener('click', async function () {
@@ -4377,7 +4176,7 @@
       if (r.ok) {
         showToast('Đã tạo bản sao lưu dữ liệu tại ' + (r.data.path || 'data/backups/'));
       } else {
-        showToast('Sao lưu thất bại: ' + extractApiError(r.data, 'Cần nhập mã xác thực quản trị để sao lưu dữ liệu.'));
+        showToast('Sao lưu thất bại: ' + extractApiError(r.data, 'không thể sao lưu dữ liệu.'));
       }
     });
     document.getElementById('diagEstopBtn').addEventListener('click', triggerEstop);
@@ -4617,32 +4416,6 @@
     if (dom.estopBtn) dom.estopBtn.addEventListener('click', triggerEstop);
     if (dom.bannerUnlockBtn) dom.bannerUnlockBtn.addEventListener('click', unlockEstop);
     if (dom.newSessionBtn) dom.newSessionBtn.addEventListener('click', function () { resetSession(false); });
-
-    if (dom.toggleAdminTokenBtn && dom.adminTokenInput) {
-      dom.toggleAdminTokenBtn.addEventListener('click', function () {
-        const show = dom.adminTokenInput.type === 'password';
-        dom.adminTokenInput.type = show ? 'text' : 'password';
-        dom.toggleAdminTokenBtn.textContent = show ? 'Ẩn' : 'Hiện';
-      });
-    }
-    if (dom.logoutAdminTokenBtn) {
-      dom.logoutAdminTokenBtn.addEventListener('click', logoutAdminToken);
-    }
-    if (dom.verifyTokenBtn) {
-      dom.verifyTokenBtn.addEventListener('click', function () {
-        const rem = localStorage.getItem('lumi_admin_remember') !== '0';
-        verifyAdminTokenNow(false, undefined, rem);
-      });
-    }
-    if (dom.adminTokenInput) {
-      dom.adminTokenInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          const rem = localStorage.getItem('lumi_admin_remember') !== '0';
-          verifyAdminTokenNow(false, undefined, rem);
-        }
-      });
-    }
 
     dom.adminRailItems.forEach(function (btn) {
       btn.addEventListener('click', function () {

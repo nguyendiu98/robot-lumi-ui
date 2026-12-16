@@ -204,6 +204,20 @@ def test_anti_clutter_dom_structure_and_kiosk_control_budget():
     assert 'id="directoryStage"' not in html
     assert 'id="navDirectoryBtn"' not in html
 
+    # Admin modal token input gate removed by decision UI-2 (local LAN demo; Close + 6 tabs preserved)
+    for removed_id in (
+        "adminTokenControls",
+        "adminAuthBadge",
+        "adminTokenInput",
+        "toggleAdminTokenBtn",
+        "verifyTokenBtn",
+        "logoutAdminTokenBtn",
+    ):
+        assert f'id="{removed_id}"' not in html, f"Expected #{removed_id} to be removed in UI-2"
+    assert 'id="closeAdminModalBtn"' in html
+    for tab_id in ("tuning", "audio", "providers", "training", "configs", "diagnostics"):
+        assert f'data-admin-tab="{tab_id}"' in html, f"Missing admin tab '{tab_id}'"
+
     # Count fixed interactive controls visible in Kiosk mode inside <header> and <footer>
     VOID_TAGS = {"input", "img", "br", "hr", "meta", "link"}
 
@@ -448,6 +462,72 @@ def test_ten_scenic_themes_wcag_2_2_aaa_contrast_and_controls():
         "sceneSaveServerBtn",
     ):
         assert f'id="{elem_id}"' in dialogue_html, f"Missing scene UI element #{elem_id}"
+
+
+def test_admin_lan_ui_implicit_token_blocks_public_ip_and_cross_site():
+    from lumi_os.server import app as app_srv
+
+    class _DummyHandler:
+        def __init__(self, client_ip, headers, path="/api/config?file=audio_params.json"):
+            self.client_address = (client_ip, 54321)
+            self.headers = headers
+            self.path = path
+
+        _client_ip = app_srv.Handler._client_ip
+        _is_trusted_lan_ui_request = app_srv.Handler._is_trusted_lan_ui_request
+        _extract_token = app_srv.Handler._extract_token
+
+    expected_tok = app_srv.get_active_admin_token()
+
+    # 1. Trusted same-origin local/RFC1918 LAN UI request gets server .env token implicitly
+    lan_ok = _DummyHandler(
+        "192.168.1.42",
+        {
+            "X-Lumi-Local-UI": "1",
+            "Host": "192.168.1.10:8085",
+            "Origin": "http://192.168.1.10:8085",
+            "Sec-Fetch-Site": "same-origin",
+        },
+    )
+    assert lan_ok._is_trusted_lan_ui_request() is True
+    assert lan_ok._extract_token() == expected_tok
+
+    # 2. Raw request without X-Lumi-Local-UI header does NOT get implicit token
+    raw_lan = _DummyHandler("192.168.1.42", {"Host": "192.168.1.10:8085"})
+    assert raw_lan._is_trusted_lan_ui_request() is False
+    assert raw_lan._extract_token() == ""
+
+    # 3. Public Internet IP or proxied public X-Forwarded-For is strictly rejected
+    pub_direct = _DummyHandler("203.0.113.55", {"X-Lumi-Local-UI": "1"})
+    assert pub_direct._is_trusted_lan_ui_request() is False
+    assert pub_direct._extract_token() == ""
+
+    pub_xff = _DummyHandler(
+        "127.0.0.1",
+        {"X-Lumi-Local-UI": "1", "X-Forwarded-For": "8.8.8.8, 127.0.0.1"},
+    )
+    assert pub_xff._is_trusted_lan_ui_request() is False
+    assert pub_xff._extract_token() == ""
+
+    # 4. Cross-site browser request (CSRF attempt on LAN) is strictly rejected
+    csrf_sec = _DummyHandler(
+        "192.168.1.42",
+        {"X-Lumi-Local-UI": "1", "Sec-Fetch-Site": "cross-site"},
+    )
+    assert csrf_sec._is_trusted_lan_ui_request() is False
+    assert csrf_sec._extract_token() == ""
+
+    csrf_origin = _DummyHandler(
+        "192.168.1.42",
+        {
+            "X-Lumi-Local-UI": "1",
+            "Host": "192.168.1.10:8085",
+            "Origin": "https://evil.example.com",
+        },
+    )
+    assert csrf_origin._is_trusted_lan_ui_request() is False
+    assert csrf_origin._extract_token() == ""
+
 
 
 

@@ -21,7 +21,7 @@
   5. **Cảm biến & Hệ thống (`sensors`)** — gồm 4 subtab: `lidar`, `av`, `system`, `datastore`
   6. **Hoạt động & Nhật ký (`activity`)** — gồm 2 subtab: `events`, `sessions`
   7. **Bối cảnh & Không gian (`scenes`)** — gồm 2 subtab: `gallery`, `settings`
-  8. **Cài đặt & Quản trị (`#adminModalBackdrop`)** — gồm 6 tab: `tuning`, `audio`, `providers`, `training`, `configs`, `diagnostics`
+  8. **Cài đặt & Quản trị (`#adminModalBackdrop`)** — gồm 6 tab: `tuning`, `audio`, `providers`, `training`, `configs`, `diagnostics` *(Chế độ demo nội bộ LAN: gỡ Auth Gate nhập token trên UI quản trị; không triển khai public internet nếu chưa bật lại xác thực)*
   9. **Bảng lệnh nhanh (`#cmdPaletteBackdrop`)** — mở từ Topbar hoặc phím tắt
   *(Ghi chú quyết định `UI-1`: Đã gỡ màn hình tĩnh `Danh bạ trường` khỏi sidebar; toàn bộ kho tri thức khuôn viên `campus_kb.py`, `data/kb_seed.csv`, Hybrid RAG và tọa độ dẫn đường Nav2/Gazebo 3D được giữ nguyên để hỏi đáp trực tiếp qua `dialogue` và điều hướng tại `robotics`).*
 
@@ -177,9 +177,9 @@ flowchart TD
     CrudCall -->|Nhiệm vụ| TaskAPI["GET/POST/DELETE /api/tasks & POST /api/tasks/complete -> SmartTasks & StudyActivityLog"]
     CrudCall -->|Bộ nhớ / Sự thật| MemAPI["GET/POST/DELETE /api/memory & /api/learned_facts -> UserMemory & lumi_learned_facts"]
 
-    AdminAct["Mở #adminModalBackdrop"] --> AuthCheck{"Đã xác thực Token Quản trị?"}
-    AuthCheck -->|Chưa / Token hết hạn| AuthGate["Chặn sửa đổi, yêu cầu nhập Admin Token"]
-    AuthCheck -->|Hợp lệ| AdminOps{"Thao tác quản trị"}
+    AdminAct["Mở #adminModalBackdrop (Demo nội bộ LAN)"] --> LanCheck{"Request cùng-origin local/LAN?"}
+    LanCheck -->|Không phải LAN / Cross-site không có X-Robot-Token| Reject401["Từ chối 401 Unauthorized"]
+    LanCheck -->|Local / LAN hợp lệ| AdminOps{"Truy cập trực tiếp 6 tab quản trị"}
     AdminOps -->|Tinh chỉnh nóng| SaveTune["POST /api/config/tuning -> ghi tách biệt data/runtime/runtime_tuning.json"]
     AdminOps -->|Cấu hình Provider AI| SaveProv["POST /api/admin/providers & test kết nối /api/admin/providers/test"]
     AdminOps -->|Duyệt tri thức tự học| ReviewKB["GET/POST /api/training/review_queue -> cập nhật LearnedKnowledge & FTS"]
@@ -190,6 +190,8 @@ flowchart TD
     PushLaravel -->|200 OK| MarkSynced["Cập nhật trạng thái đã đồng bộ trong SQLite & lưu vào MySQL 8 (robots, turns, telemetry, events)"]
     PushLaravel -->|Mất mạng / 5xx| RetryBackoff["Giữ nguyên trong OutboxSyncQueue, thử lại sau"]
 ```
+
+> **Lưu ý bảo mật LAN (`UI-2`):** Chế độ demo nội bộ LAN: gỡ Auth Gate nhập token trên UI quản trị; không triển khai public internet nếu chưa bật lại xác thực.
 
 ---
 

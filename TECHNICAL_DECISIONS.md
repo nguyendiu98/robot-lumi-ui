@@ -57,3 +57,24 @@
   11. `PROJECT_LUMI.md`
   12. `TECHNICAL_DECISIONS.md`
   13. `CHANGELOG.md`
+
+### 3. `Commit UI-2` — Gỡ cổng nhập `ADMIN_TOKEN` khỏi modal Quản trị cho chế độ demo nội bộ LAN
+- **Ngày thực thi:** `2026-12-16`
+- **Ánh xạ `TARGET_DECISION.md`:** Mục `0.2` (`DO`)
+- **Commit Message:** `remove(ui): drop ADMIN_TOKEN input gate from admin modal (local LAN demo)`
+- **Điểm khôi phục trước commit (Parent Hash):** `e0b95bc5ef9b4c9320e9c92e3370ca45df0d6063`
+- **Lệnh Rollback:** `git revert <commit_hash_UI2>` (hoặc `git reset --hard e0b95bc5ef9b4c9320e9c92e3370ca45df0d6063` khi chưa push).
+- **Lý do & Biện pháp kiểm soát bù trừ (Compensating Controls — `FACT`):**
+  - Gỡ cụm `#adminTokenControls` (badge `Chưa xác thực`, ô `Nhập ADMIN_TOKEN (.env)`, nút `Hiện`, nút `Xác thực`, nút `Đăng xuất`) giúp người vận hành demo nội bộ LAN mở thẳng 6 tab quản trị (`Tinh chỉnh vận hành`, `Giọng đọc & Micro`, `Model AI và Khóa kết nối`, `Huấn luyện và Duyệt lỗi`, `Tệp cấu hình`, `Chẩn đoán hệ thống`) mà không phải nhập mã thủ công trên giao diện.
+  - **Không mở công khai ra Internet & chống CSRF:** Giữ nguyên `SecurityGuard.verify_admin_token` (`lumi_os/runtime/security.py`), `lumi_os/runtime/flight_recorder.py` và `.env.example` (`ADMIN_TOKEN=`); hàm `_is_trusted_lan_ui_request()` trong `lumi_os/server/app.py` chỉ cho phép đọc ngầm `ADMIN_TOKEN` từ `.env` khi đồng thời thỏa mãn: (1) có header nội bộ `X-Lumi-Local-UI: 1` (không khai báo trong `Access-Control-Allow-Headers` nên bị CORS preflight chặn ở trình duyệt khác nguồn), (2) `Sec-Fetch-Site` cùng-origin và `Origin` khớp `Host`, (3) toàn bộ chuỗi IP client / `X-Forwarded-For` nằm trong dải loopback hoặc LAN riêng RFC1918/ULA (`!addr.is_global`). Các request không có `X-Robot-Token` từ bên ngoài vẫn trả `401`.
+- **Danh sách tệp thay đổi (`10` tệp):**
+  1. `web/dialogue_1on1.html`
+  2. `web/assets/css/lumi-design-system.css`
+  3. `web/assets/js/lumi-app.js`
+  4. `lumi_os/server/app.py`
+  5. `tests/test_ui_international_standards.py`
+  6. `README.md`
+  7. `PROJECT_LUMI.md`
+  8. `docs/audit/FEATURE_INVENTORY.md`
+  9. `TECHNICAL_DECISIONS.md`
+  10. `CHANGELOG.md`

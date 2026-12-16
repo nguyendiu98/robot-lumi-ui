@@ -2097,13 +2097,6 @@ textarea.lumi-input-field:focus {
   flex-shrink: 0;
 }
 
-.lumi-token-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
 .lumi-inline-input {
   width: 196px;
   max-width: 100%;
@@ -2200,49 +2193,6 @@ textarea.lumi-input-field:focus {
   border-radius: var(--radius-md);
   background-color: var(--bg-surface);
   overflow: hidden;
-}
-
-/* Inline Executive Auth Gate for Protected Admin Tabs */
-.lumi-auth-gate {
-  max-width: 560px;
-  width: 100%;
-  margin: 12px auto;
-  padding: 24px 26px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.lumi-auth-gate-head {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.lumi-auth-gate-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.lumi-auth-gate-desc {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-.lumi-auth-gate-meta {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-muted);
-  padding-top: 10px;
-  border-top: 1px solid var(--border-hairline);
 }
 
 .lumi-check-row {
@@ -3317,7 +3267,6 @@ input[type="range"] {
 [data-theme="light"] .lumi-studio-toolbar,
 [data-theme="light"] .lumi-ov-clock-pill,
 [data-theme="light"] .lumi-table-card,
-[data-theme="light"] .lumi-auth-gate,
 [data-theme="light"] .lumi-turn-bot {
   background-color: var(--bg-surface);
   border-color: var(--border-hairline);
