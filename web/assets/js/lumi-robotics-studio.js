@@ -133,6 +133,7 @@
 
       const snap = lastSim3d || { running: false, telemetry: null, stations: currentStations, world: currentWorld };
       const tel = snap.telemetry || null;
+      renderOverviewMiniRadar(snap);
 
       // Update world buttons active state & synced 3D scenic world label
       document.querySelectorAll('[data-studio-world]').forEach(function (btn) {
@@ -221,7 +222,6 @@
           return (
             '<button type="button" class="lumi-station-pill" data-nav-id="' + escHtml(st.id) + '" ' +
             'data-nav-name="' + escHtml(st.name) + '" data-nav-x="' + st.x + '" data-nav-y="' + st.y + '">' +
-            Icons.svg('mapPin', 13) +
             '<span>' + escHtml(st.name) + '</span>' +
             '<span class="lumi-mono lumi-text-muted">(' + Number(st.x).toFixed(1) + ', ' + Number(st.y).toFixed(1) + ')</span>' +
             '</button>'
@@ -600,7 +600,6 @@
       listEl.innerHTML = cmdFilteredItems.map(function (it, idx) {
         return (
           '<button type="button" class="lumi-cmd-item' + (idx === cmdSelectedIndex ? ' is-selected' : '') + '" data-cmd-idx="' + idx + '">' +
-            '<span class="lumi-cmd-ico">' + Icons.svg(it.icon, 16) + '</span>' +
             '<span class="lumi-cmd-main">' +
               '<span class="lumi-cmd-title">' + escHtml(it.title) + '</span>' +
               '<span class="lumi-cmd-hint">' + escHtml(it.hint) + '</span>' +
@@ -909,6 +908,11 @@
         onConnectionChange: function (ok) {
           if (sseBadge) sseBadge.textContent = ok ? 'Kết nối trực tiếp' : 'Đang kết nối lại';
           if (sseDot) sseDot.className = 'lumi-status-dot ' + (ok ? 'is-safe' : 'is-warn');
+          const fsmEl = document.getElementById('fsmBadge');
+          if (fsmEl) {
+            fsmEl.setAttribute('data-sse', ok ? 'live' : 'reconnecting');
+            fsmEl.title = (ok ? 'Luồng thời gian thực: Kết nối trực tiếp' : 'Luồng thời gian thực: Đang kết nối lại') + ' — Nhấn để bật hoặc tạm dừng Micro';
+          }
         },
         onSystem: function (sys) {
           onSystemStats(sys);

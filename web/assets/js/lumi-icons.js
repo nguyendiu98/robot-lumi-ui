@@ -64,17 +64,11 @@
     const scope = rootEl || (typeof document !== 'undefined' ? document : null);
     if (!scope || !scope.querySelectorAll) return 0;
     const nodes = scope.querySelectorAll('[data-lumi-icon]');
-    let count = 0;
     for (let i = 0; i < nodes.length; i++) {
-      const el = nodes[i];
-      const name = el.getAttribute('data-lumi-icon');
-      const sz = Number(el.getAttribute('data-icon-size') || '16');
-      if (name && PATHS[name]) {
-        el.innerHTML = svg(name, sz);
-        count++;
-      }
+      nodes[i].innerHTML = '';
+      nodes[i].hidden = true;
     }
-    return count;
+    return 0;
   }
 
   return {

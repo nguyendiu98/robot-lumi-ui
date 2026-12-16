@@ -778,9 +778,9 @@
       const blockedEl = document.getElementById('tab2BlockedCount');
       if (blockedEl) blockedEl.textContent = String(count);
       const nowMs = Date.now();
-      if (nowMs - lastMusicBlockToastMs > 18000) {
+      if (nowMs - lastMusicBlockToastMs > 30000) {
         lastMusicBlockToastMs = nowMs;
-        showToast('Đã chặn âm thanh nhạc từ Laptop (' + count + ' lần). Hãy gọi "Lumi..." nếu muốn ra lệnh khi đang mở nhạc.');
+        pushOverviewActivity('Âm thanh', 'Đã lọc ' + count + ' đoạn nhạc nền từ loa máy tính.', 'safe');
       }
     },
     onInterimTranscript: function (text) {
@@ -809,7 +809,9 @@
     },
     onUnclearSpeech: function () {
       notifyParentActivity();
-      showToast('Lumi chưa nghe rõ câu lệnh, vui lòng nói lại gần micro hơn một chút.');
+      if (IS_KIOSK || activeWorkspaceView === 'dialogue') {
+        showToast('Lumi chưa nghe rõ câu lệnh, vui lòng nói lại gần micro hơn một chút.');
+      }
     },
     onAudioLevel: function (level) {
       const ratio = Math.max(0, Math.min(1, Number(level || 0)));
@@ -1258,12 +1260,9 @@
     const isMicOn = (state.fsmState === 'LISTENING' || state.fsmState === 'DEBOUNCING');
     const isMicBusy = (state.fsmState === 'PROCESSING' || state.fsmState === 'SPEAKING' || state.fsmState === 'COOLDOWN');
     const micLiveFlag = (isMicOn || isMicBusy) ? 'true' : 'false';
-    const micIconName = (isMicOn || isMicBusy) ? 'mic' : 'micOff';
-    const iconsApi = window.LumiIcons;
 
     const compMicBtn = document.getElementById('composerMicToggleBtn');
     const compMicLbl = document.getElementById('composerMicLabel');
-    const compMicIco = document.getElementById('composerMicIcon');
     if (compMicBtn) {
       compMicBtn.setAttribute('data-mic-live', micLiveFlag);
       compMicBtn.setAttribute('aria-pressed', isMicOn ? 'true' : 'false');
@@ -1272,13 +1271,9 @@
     if (compMicLbl) {
       compMicLbl.textContent = isMicOn ? 'Micro: Đang nghe' : (isMicBusy ? 'Micro: Đang xử lý' : 'Bật Micro');
     }
-    if (compMicIco && iconsApi && typeof iconsApi.svg === 'function') {
-      compMicIco.innerHTML = iconsApi.svg(micIconName, 14);
-    }
 
     const sbMicBtn = document.getElementById('sidebarMicToggleBtn');
     const sbMicLbl = document.getElementById('sidebarMicLabel');
-    const sbMicIco = document.getElementById('sidebarMicIcon');
     if (sbMicBtn) {
       sbMicBtn.setAttribute('data-mic-live', micLiveFlag);
       sbMicBtn.setAttribute('aria-pressed', isMicOn ? 'true' : 'false');
@@ -1286,9 +1281,6 @@
     }
     if (sbMicLbl) {
       sbMicLbl.textContent = isMicOn ? 'Tắt Micro (Đang nghe)' : (isMicBusy ? 'Micro đang hoạt động' : 'Bật Micro');
-    }
-    if (sbMicIco && iconsApi && typeof iconsApi.svg === 'function') {
-      sbMicIco.innerHTML = iconsApi.svg(micIconName, 14);
     }
 
     const sensMicBtn = document.getElementById('sensToggleMicTestBtn');
@@ -3036,7 +3028,7 @@
     }
     if (dom.composerModelLabel) {
       dom.composerModelLabel.textContent = anyReady
-        ? ('AI Trực tuyến · ' + modelTitle)
+        ? modelTitle
         : 'Lumi Tự chủ';
     }
     if (dom.sidebarApiKeyBtn) {

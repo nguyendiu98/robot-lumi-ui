@@ -54,7 +54,7 @@
   }
   </script>
   <link rel="stylesheet" href="/assets/fonts/fonts.css">
-  <link rel="stylesheet" href="/assets/css/lumi-design-system.css">
+  <link rel="stylesheet" href="/assets/css/lumi-design-system.css?v=10.4">
 </head>
 <body>
   <div id="lumiSceneBackdrop" class="lumi-scene-backdrop" aria-hidden="true"></div>
@@ -77,66 +77,65 @@
         </div>
 
         <nav class="lumi-nav-menu" aria-label="Điều hướng chính">
-          <button type="button" class="lumi-nav-item is-active" data-nav-view="overview" id="navOverviewBtn">
-            <span class="lumi-nav-ico" data-lumi-icon="overview" data-icon-size="15"></span>
+          <button type="button" class="lumi-nav-item is-active" data-nav-view="overview" id="navOverviewBtn" title="Bảng điều khiển Tổng quan">
             <span class="lumi-nav-item-label">Tổng quan</span>
           </button>
-          <button type="button" class="lumi-nav-item" data-nav-view="dialogue" id="navDialogueBtn">
-            <span class="lumi-nav-ico" data-lumi-icon="dialogue" data-icon-size="15"></span>
+          <button type="button" class="lumi-nav-item" data-nav-view="dialogue" id="navDialogueBtn" title="Hội thoại AI 5 ngôn ngữ">
             <span class="lumi-nav-item-label">Hội thoại AI</span>
           </button>
-          <button type="button" class="lumi-nav-item" data-nav-view="robotics" id="sidebarOpen3dBtn" data-live="false">
-            <span class="lumi-nav-ico" data-lumi-icon="robot" data-icon-size="15"></span>
+          <button type="button" class="lumi-nav-item" data-nav-view="robotics" id="sidebarOpen3dBtn" data-live="false" title="Điều khiển Robot và Mô phỏng Gazebo 3D">
             <span class="lumi-nav-item-label">Điều khiển Robot</span>
             <span id="sidebarSim3dBadge" class="lumi-nav-meta" data-live="false">
               <span id="sidebarSim3dText">Chờ</span>
             </span>
           </button>
-          <button type="button" class="lumi-nav-item" data-nav-view="sensors" id="navSensorsBtn">
-            <span class="lumi-nav-ico" data-lumi-icon="radar" data-icon-size="15"></span>
-            <span class="lumi-nav-item-label">Cảm biến &amp; Dữ liệu</span>
+          <button type="button" class="lumi-nav-item" data-nav-view="sensors" id="navSensorsBtn" title="Cảm biến &amp; Dữ liệu Thời gian thực">
+            <span class="lumi-nav-item-label">Cảm biến &amp; DL</span>
             <span id="sidebarSensorsBadge" class="lumi-nav-meta">--/9</span>
           </button>
-          <button type="button" class="lumi-nav-item" data-nav-view="activity" id="navActivityBtn">
-            <span class="lumi-nav-ico" data-lumi-icon="activity" data-icon-size="15"></span>
+          <button type="button" class="lumi-nav-item" data-nav-view="activity" id="navActivityBtn" title="Nhật ký hoạt động và Lịch sử phiên">
             <span class="lumi-nav-item-label">Nhật ký hoạt động</span>
             <span id="sidebarHistoryCount" class="lumi-nav-meta">0</span>
           </button>
-          <button type="button" class="lumi-nav-item" data-nav-view="scenes" id="navScenesBtn">
-            <span class="lumi-nav-ico" data-lumi-icon="scene" data-icon-size="15"></span>
+          <button type="button" class="lumi-nav-item" data-nav-view="scenes" id="navScenesBtn" title="Studio 10 Phong cảnh Sáng và Tối">
             <span class="lumi-nav-item-label">Phong cảnh</span>
-            <span id="sidebarSceneBadge" class="lumi-nav-meta">Tối</span>
+            <span id="sidebarSceneBadge" class="lumi-nav-meta">Sáng</span>
           </button>
-          <button type="button" class="lumi-nav-item" id="sidebarSystemBtn">
-            <span class="lumi-nav-ico" data-lumi-icon="settings" data-icon-size="15"></span>
+          <button type="button" class="lumi-nav-item" id="sidebarSystemBtn" title="Cài đặt &amp; Quản trị Hệ thống">
             <span class="lumi-nav-item-label">Cài đặt &amp; Quản trị</span>
           </button>
         </nav>
 
         <!-- Compact Acoustic & Session Quick Controls inside Sidebar -->
         <div class="lumi-nav-section">
-          <div class="lumi-nav-section-head">
-            <span>Âm thanh và Lọc nhiễu</span>
-            <span id="acousticSourceBadge" class="lumi-acoustic-badge" data-cls="SILENCE">Yên tĩnh</span>
-          </div>
           <button type="button" id="sidebarMicToggleBtn" class="lumi-mini-btn lumi-mic-sidebar-btn" data-mic-live="false" title="Bật hoặc tắt Micro nhận giọng nói">
-            <span id="sidebarMicIcon" class="lumi-nav-ico" data-lumi-icon="mic" data-icon-size="14"></span>
             <span id="sidebarMicLabel">Bật Micro</span>
           </button>
-          <div class="lumi-nav-mini-actions">
-            <button type="button" id="musicGuardToggleBtn" class="lumi-mini-btn" data-live="true" title="Bật hoặc tắt bộ lọc nhạc nền">Lọc nhạc: Bật</button>
-            <button type="button" id="sysAudioRefBtn" class="lumi-mini-btn" data-live="false" title="Đo âm thanh loa máy tính chống nhiễu">Đo loa máy</button>
-          </div>
-        </div>
 
-        <!-- Pinned System Version Card (Bottom-Left Executive Block) -->
-        <div class="lumi-nav-footer">
-          <div class="lumi-nav-footer-label">Phiên bản hệ thống</div>
-          <div class="lumi-nav-footer-ver">v10.0.0</div>
-          <div class="lumi-nav-footer-state">
-            <span class="lumi-status-dot is-safe" aria-hidden="true"></span>
-            <span>Trạng thái: <strong id="sidebarSysHealthText">Ổn định</strong></span>
-          </div>
+          <details class="lumi-nav-compact-details">
+            <summary class="lumi-nav-compact-summary" title="Mở tùy chọn lọc nhiễu âm thanh và thông tin phiên bản hệ thống">
+              <span>Âm thanh &amp; Hệ thống</span>
+              <span class="lumi-nav-compact-ver lumi-mono">v10.0</span>
+            </summary>
+            <div class="lumi-nav-compact-body">
+              <div class="lumi-nav-section-head">
+                <span>Môi trường âm</span>
+                <span id="acousticSourceBadge" class="lumi-acoustic-badge" data-cls="SILENCE">Yên tĩnh</span>
+              </div>
+              <div class="lumi-nav-mini-actions">
+                <button type="button" id="musicGuardToggleBtn" class="lumi-mini-btn" data-live="true" title="Bật hoặc tắt bộ lọc nhạc nền">Lọc nhạc: Bật</button>
+                <button type="button" id="sysAudioRefBtn" class="lumi-mini-btn" data-live="false" title="Đo âm thanh loa máy tính chống nhiễu">Đo loa máy</button>
+              </div>
+              <div class="lumi-nav-footer">
+                <div class="lumi-nav-footer-label">Phiên bản hệ thống</div>
+                <div class="lumi-nav-footer-ver">v10.0.0</div>
+                <div class="lumi-nav-footer-state">
+                  <span class="lumi-status-dot is-safe" aria-hidden="true"></span>
+                  <span>Trạng thái: <strong id="sidebarSysHealthText">Ổn định</strong></span>
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
       </aside>
 
@@ -157,10 +156,22 @@
               Danh mục
             </button>
 
-            <span id="fsmBadge" class="lumi-fsm-badge" data-state="BOOTING" role="button" tabindex="0" aria-live="polite" title="Nhấn để bật hoặc tạm dừng Micro nhận giọng nói">
-              <span class="lumi-status-dot" aria-hidden="true"></span>
-              <span id="fsmBadgeLabel">Đang khởi động</span>
-            </span>
+            <div class="lumi-topbar-status-cluster" role="group" aria-label="Trạng thái hệ thống và Model AI">
+              <span id="fsmBadge" class="lumi-fsm-badge" data-state="BOOTING" role="button" tabindex="0" aria-live="polite" title="Nhấn để bật hoặc tạm dừng Micro nhận giọng nói">
+                <span class="lumi-status-dot" aria-hidden="true"></span>
+                <span id="fsmBadgeLabel">Đang khởi động</span>
+              </span>
+
+              <button
+                type="button"
+                id="composerApiKeyBtn"
+                class="lumi-btn-flat lumi-model-pill lumi-admin-only"
+                data-live="false"
+                title="Cấu hình Model AI và Kết nối đám mây"
+              >
+                <span id="composerModelLabel">Lumi Tự chủ</span>
+              </button>
+            </div>
           </div>
 
           <div class="lumi-topbar-center">
@@ -191,27 +202,18 @@
               class="lumi-btn-flat lumi-cmd-trigger lumi-admin-only lumi-wide-only"
               title="Mở bảng lệnh nhanh (Ctrl+K)"
             >
-              <span class="lumi-nav-ico" data-lumi-icon="search" data-icon-size="13"></span>
               <span>Tìm nhanh</span>
               <kbd class="lumi-kbd lumi-mono">Ctrl+K</kbd>
             </button>
 
-            <button
-              type="button"
-              id="composerApiKeyBtn"
-              class="lumi-btn-flat lumi-model-pill lumi-admin-only"
-              data-live="false"
-              title="Cấu hình Model AI và Kết nối đám mây"
-            >
-              <span class="lumi-status-dot" aria-hidden="true"></span>
-              <span id="composerModelLabel">Lumi Tự chủ</span>
-            </button>
+            <div class="lumi-topbar-util-cluster" role="group" aria-label="Giao diện và Ngôn ngữ">
+              <button type="button" id="sceneQuickBtn" class="lumi-btn-flat lumi-scene-quick-btn lumi-admin-only" aria-haspopup="menu" aria-expanded="false" title="Chọn nhanh 10 phong cảnh Sáng và Tối">
+                <span id="sceneQuickSwatch" class="lumi-scene-quick-swatch" aria-hidden="true"></span>
+                <span id="sceneQuickLabel">Sáng Tinh khiết</span>
+              </button>
+              <button type="button" id="langMenuBtn" class="lumi-btn-flat lumi-mono" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn ngôn ngữ" title="Đổi ngôn ngữ hội thoại">VI</button>
+            </div>
 
-            <button type="button" id="sceneQuickBtn" class="lumi-btn-flat lumi-scene-quick-btn lumi-admin-only" aria-haspopup="menu" aria-expanded="false" title="Chọn nhanh 10 phong cảnh Sáng và Tối">
-              <span id="sceneQuickSwatch" class="lumi-scene-quick-swatch" aria-hidden="true"></span>
-              <span id="sceneQuickLabel">Đêm Obsidian</span>
-            </button>
-            <button type="button" id="langMenuBtn" class="lumi-btn-flat lumi-mono" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn ngôn ngữ">VI</button>
             <button type="button" id="estopBtn" class="lumi-btn lumi-btn-danger-hw" data-i18n="btn_estop">Dừng khẩn</button>
           </div>
         </header>
@@ -226,15 +228,15 @@
                 <h1 class="lumi-ov-title">Bảng điều khiển tổng quan</h1>
                 <p class="lumi-ov-subtitle">Theo dõi trạng thái, điều khiển và đối thoại trực tiếp với Robot LUMI trên một nền tảng thống nhất.</p>
               </div>
-              <div class="lumi-ov-clock-pill">
+              <div class="lumi-ov-clock-pill" title="Đồng hồ vận hành thời gian thực">
                 <span class="lumi-ov-clock-label">Thời gian thực:</span>
                 <span id="ovClockVal" class="lumi-mono">--/--/---- --:--:--</span>
-                <span class="lumi-ov-sep" aria-hidden="true"></span>
-                <span id="ovSseStatusDot" class="lumi-status-dot is-warn" aria-hidden="true"></span>
-                <span id="ovSseStatusText" class="lumi-mono">Đang kết nối</span>
-                <span class="lumi-ov-sep" aria-hidden="true"></span>
-                <span class="lumi-status-dot is-safe" aria-hidden="true"></span>
-                <span id="ovLiveStateText" class="lumi-text-safe">Đang hoạt động</span>
+                <span class="lumi-ov-sep" aria-hidden="true" hidden></span>
+                <span id="ovSseStatusDot" class="lumi-status-dot is-warn" aria-hidden="true" hidden></span>
+                <span id="ovSseStatusText" class="lumi-mono" hidden>Đang kết nối</span>
+                <span class="lumi-ov-sep" aria-hidden="true" hidden></span>
+                <span class="lumi-status-dot is-safe" aria-hidden="true" hidden></span>
+                <span id="ovLiveStateText" class="lumi-text-safe" hidden>Đang hoạt động</span>
               </div>
             </div>
 
@@ -1547,7 +1549,6 @@
                   aria-pressed="false"
                   title="Bật hoặc tắt Micro nhận giọng nói"
                 >
-                  <span id="composerMicIcon" class="lumi-nav-ico" data-lumi-icon="mic" data-icon-size="14"></span>
                   <span id="composerMicLabel">Bật Micro</span>
                 </button>
 
@@ -1676,7 +1677,6 @@
   <div id="cmdPaletteBackdrop" class="lumi-modal-backdrop lumi-cmd-backdrop" role="dialog" aria-modal="true" aria-label="Bảng lệnh nhanh Robot LUMI" hidden>
     <div class="lumi-cmd-modal">
       <div class="lumi-cmd-head">
-        <span class="lumi-nav-ico" data-lumi-icon="search" data-icon-size="16"></span>
         <input type="text" id="cmdPaletteInput" class="lumi-cmd-input" placeholder="Tìm nhanh màn hình, chế độ 3D, ngôn ngữ, cài đặt AI..." autocomplete="off">
         <button type="button" id="closeCmdPaletteBtn" class="lumi-mini-btn">ESC</button>
       </div>
@@ -1707,15 +1707,15 @@
   <!-- TOAST STACK -->
   <div id="toastStack" class="lumi-toast-stack" aria-live="polite"></div>
 
-  <script src="/assets/js/lumi-icons.js"></script>
-  <script src="/assets/js/lumi-charts.js"></script>
-  <script src="/assets/js/lumi-sse.js"></script>
-  <script src="/assets/js/lumi-ui-store.js"></script>
-  <script src="/assets/js/lumi-autonomous.js"></script>
-  <script src="/assets/js/lumi-robotics-studio.js"></script>
-  <script src="/assets/js/lumi-sensors-hub.js"></script>
-  <script src="/assets/js/lumi-galaxy-webgl.js"></script>
-  <script src="/assets/js/lumi-scenes.js"></script>
-  <script src="/assets/js/lumi-app.js"></script>
+  <script src="/assets/js/lumi-icons.js?v=10.4"></script>
+  <script src="/assets/js/lumi-charts.js?v=10.4"></script>
+  <script src="/assets/js/lumi-sse.js?v=10.4"></script>
+  <script src="/assets/js/lumi-ui-store.js?v=10.4"></script>
+  <script src="/assets/js/lumi-autonomous.js?v=10.4"></script>
+  <script src="/assets/js/lumi-robotics-studio.js?v=10.4"></script>
+  <script src="/assets/js/lumi-sensors-hub.js?v=10.4"></script>
+  <script src="/assets/js/lumi-galaxy-webgl.js?v=10.4"></script>
+  <script src="/assets/js/lumi-scenes.js?v=10.4"></script>
+  <script src="/assets/js/lumi-app.js?v=10.4"></script>
 </body>
 </html>
