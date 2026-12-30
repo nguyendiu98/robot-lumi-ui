@@ -1,7 +1,6 @@
 import os
 
-# Mở rộng __path__ vào gói con tb3_avoid/tb3_avoid để `import tb3_avoid.<module>`
-# hoạt động đồng nhất từ thư mục gốc dự án mà không bị shadowing.
+# Mở rộng __path__ vào gói con simulation/tb3_avoid để hỗ trợ import từ thư mục gốc dự án.
 _pkg_dir = os.path.dirname(os.path.abspath(__file__))
 _inner_dir = os.path.join(_pkg_dir, "tb3_avoid")
 if os.path.isdir(_inner_dir) and _inner_dir not in __path__:

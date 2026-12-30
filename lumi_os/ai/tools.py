@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Live Weather, Scira Research, Web Search, App Launcher & ROS Environment Tools (LUMI OS v10.0)."""
+"""Live Weather, Web Search, App Launcher & ROS Environment Tools (LUMI OS v10.0)."""
 import json
 import math
 import os
@@ -290,28 +290,15 @@ class LiveWeatherEngine:
             }
 
 
-class SciraResearchGateway:
+class LiveWebSearchTool:
     """
-    Cổng kết nối Nền tảng Nghiên cứu & Tìm kiếm Đa nguồn Scira (Scira Agentic Research Gateway).
-    Tích hợp các thế mạnh từ Scira:
-    1. Phân loại chế độ tìm kiếm (Modes): Crypto (CoinGecko), Weather (Open-Meteo), Academic (CrossRef / arXiv), Web (Wikipedia & DuckDuckGo).
-    2. Thuật toán lọc trùng lặp miền & URL (deduplicate_by_domain_and_url).
-    3. Trích xuất nguồn kiểm chứng (Sources) với domain, favicon, tiêu đề, tóm tắt và huy hiệu xác minh.
-    4. Gắn chú dẫn có kiểm chứng theo chuẩn học thuật ([1], [2]).
-    5. Hỗ trợ kết nối máy chủ Next.js Scira (:3000) và chế độ nhúng độc lập (Embedded Engine).
+    Công cụ Tra cứu Dữ liệu Mạng Thời gian Thực (Lớp 3: Hành động).
+    - Tìm kiếm đa nguồn (CoinGecko, Open-Meteo, CrossRef, Wikipedia, DuckDuckGo).
+    - Thuật toán lọc trùng lặp miền & URL (deduplicate_sources).
+    - Trích xuất nguồn kiểm chứng (Sources) và chú dẫn số [1], [2].
     """
-    SCIRA_SERVICE_URL = "http://127.0.0.1:3000"
     TIMEOUT = 5.0
     VN_TZ = timezone(timedelta(hours=7))
-
-    @classmethod
-    def is_service_alive(cls) -> bool:
-        try:
-            req = urllib.request.Request(f"{cls.SCIRA_SERVICE_URL}/api/search", method="HEAD")
-            with urllib.request.urlopen(req, timeout=0.8) as resp:
-                return resp.status < 500
-        except Exception:
-            return False
 
     @classmethod
     def extract_domain(cls, url: str) -> str:
@@ -480,7 +467,7 @@ class SciraResearchGateway:
         lower_q = q_clean.lower()
         lower_q_no = strip_accents(lower_q)
 
-        # 0. Xác định chế độ tìm kiếm Scira (Search Mode Routing)
+        # 0. Xác định chế độ tìm kiếm (Search Mode Routing)
         effective_mode = mode
         if effective_mode == "auto":
             has_crypto_kw = bool(
@@ -627,7 +614,7 @@ class SciraResearchGateway:
                         "status": "SUCCESS",
                         "tool": "web_search",
                         "mode": "crypto",
-                        "engine": "scira_embedded",
+                        "engine": "web_search_embedded",
                         "query": q_clean,
                         "text": summary,
                         "title": f"Thị trường {token_full} ({token_sym})",
@@ -676,7 +663,7 @@ class SciraResearchGateway:
                     "error": str(e)
                 }
 
-        # 2. Chế độ Khí tượng & Thời tiết (Scira Weather Mode - LiveWeatherEngine)
+        # 2. Chế độ Khí tượng & Thời tiết (Weather Mode - LiveWeatherEngine)
         if effective_mode == "weather":
             try:
                 w_info = LiveWeatherEngine.fetch_weather(q_clean, target_lang=target_lang)
@@ -695,7 +682,7 @@ class SciraResearchGateway:
                     "status": "SUCCESS",
                     "tool": "web_search",
                     "mode": "weather",
-                    "engine": "scira_embedded",
+                    "engine": "web_search_embedded",
                     "query": q_clean,
                     "text": summary_cited,
                     "title": w_info.get("action", {}).get("title", f"Thời tiết tại {loc_name}"),
@@ -717,12 +704,12 @@ class SciraResearchGateway:
                     "error": str(e)
                 }
 
-        # 3. Chế độ Nghiên cứu Học thuật (Scira Academic Mode - CrossRef API)
+        # 3. Chế độ Nghiên cứu Học thuật (Academic Mode - CrossRef API)
         if effective_mode == "academic":
             try:
                 cr_q = urllib.parse.quote(q_clean)
                 cr_url = f"https://api.crossref.org/works?query={cr_q}&rows=3"
-                cr_req = urllib.request.Request(cr_url, headers={'User-Agent': 'RobotLumi-Scira/2.0 (mailto:contact@lumi-robot.vn)'})
+                cr_req = urllib.request.Request(cr_url, headers={'User-Agent': 'RobotLumi-Search/2.0 (mailto:contact@lumi-robot.vn)'})
                 with urllib.request.urlopen(cr_req, timeout=cls.TIMEOUT) as cr_resp:
                     cr_data = json.loads(cr_resp.read().decode('utf-8'))
                     items = cr_data.get("message", {}).get("items", [])
@@ -751,7 +738,7 @@ class SciraResearchGateway:
                             "status": "SUCCESS",
                             "tool": "web_search",
                             "mode": "academic",
-                            "engine": "scira_embedded",
+                            "engine": "web_search_embedded",
                             "query": q_clean,
                             "text": summary,
                             "title": f"Nghiên cứu học thuật: {q_clean}",
@@ -836,7 +823,7 @@ class SciraResearchGateway:
                 "status": "SUCCESS",
                 "tool": "web_search",
                 "mode": "economy",
-                "engine": "scira_embedded",
+                "engine": "web_search_embedded",
                 "query": q_clean,
                 "text": summary_econ,
                 "title": f"Lịch kinh tế Mỹ & Chỉ số Vĩ mô Hoa Kỳ ({now_dt.strftime('%d/%m/%Y')})",
@@ -880,7 +867,7 @@ class SciraResearchGateway:
                 }
             }
 
-        # 4. Chế độ Bách khoa & Tổng hợp Mạng (Scira Web Mode - Wikipedia & DuckDuckGo)
+        # 4. Chế độ Bách khoa & Tổng hợp Mạng (Web Mode - Wikipedia & DuckDuckGo)
         raw_sources = []
         wiki_lang = target_lang if target_lang in ["vi", "en", "zh", "ja", "ko"] else "vi"
 
@@ -895,7 +882,7 @@ class SciraResearchGateway:
             if not cand: continue
             try:
                 w_url = f"https://{wiki_lang}.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(cand)}"
-                w_req = urllib.request.Request(w_url, headers={'User-Agent': 'RobotLumi-Scira/2.0'})
+                w_req = urllib.request.Request(w_url, headers={'User-Agent': 'RobotLumi-Search/2.0'})
                 with urllib.request.urlopen(w_req, timeout=cls.TIMEOUT) as w_resp:
                     w_res = json.loads(w_resp.read().decode('utf-8'))
                     ext = w_res.get("extract", "").strip()
@@ -928,7 +915,7 @@ class SciraResearchGateway:
         if not raw_sources and q_clean:
             try:
                 sr_url = f"https://{wiki_lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch={urllib.parse.quote(q_clean)}&format=json"
-                sr_req = urllib.request.Request(sr_url, headers={'User-Agent': 'RobotLumi-Scira/2.0'})
+                sr_req = urllib.request.Request(sr_url, headers={'User-Agent': 'RobotLumi-Search/2.0'})
                 with urllib.request.urlopen(sr_req, timeout=cls.TIMEOUT) as sr_resp:
                     sr_data = json.loads(sr_resp.read().decode('utf-8'))
                     sr_items = sr_data.get('query', {}).get('search', [])
@@ -939,7 +926,7 @@ class SciraResearchGateway:
                         if top_title:
                             try:
                                 sum_url = f"https://{wiki_lang}.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(top_title)}"
-                                sum_req = urllib.request.Request(sum_url, headers={'User-Agent': 'RobotLumi-Scira/2.0'})
+                                sum_req = urllib.request.Request(sum_url, headers={'User-Agent': 'RobotLumi-Search/2.0'})
                                 with urllib.request.urlopen(sum_req, timeout=cls.TIMEOUT) as sum_resp:
                                     sum_res = json.loads(sum_resp.read().decode('utf-8'))
                                     sum_ext = re.sub(r'<[^>]+>', '', (sum_res.get("extract") or "")).strip()
@@ -962,7 +949,7 @@ class SciraResearchGateway:
         # Tra cứu DuckDuckGo Instant Answer
         try:
             ddg_url = f"https://api.duckduckgo.com/?q={urllib.parse.quote(q_clean)}&format=json&no_html=1&skip_disambig=1"
-            d_req = urllib.request.Request(ddg_url, headers={'User-Agent': 'RobotLumi-Scira/2.0'})
+            d_req = urllib.request.Request(ddg_url, headers={'User-Agent': 'RobotLumi-Search/2.0'})
             with urllib.request.urlopen(d_req, timeout=cls.TIMEOUT) as d_resp:
                 d_res = json.loads(d_resp.read().decode('utf-8'))
                 d_abs = d_res.get("AbstractText", "").strip()
@@ -1049,7 +1036,7 @@ class SciraResearchGateway:
             }
         ]
 
-        # Áp dụng thuật toán deduplicate_by_domain_and_url chuẩn Scira
+        # Áp dụng thuật toán deduplicate_sources
         unique_sources = cls.deduplicate_sources(raw_sources)
 
         # Tích hợp các cổng đích trực tuyến phát hiện từ kết quả tìm kiếm vào Các Cổng Liên Quan
@@ -1098,7 +1085,7 @@ class SciraResearchGateway:
                 "status": "SUCCESS",
                 "tool": "web_search",
                 "mode": "web",
-                "engine": "scira_embedded",
+                "engine": "web_search_embedded",
                 "query": q_clean,
                 "text": summary_text,
                 "title": p_src["title"],
@@ -1128,7 +1115,7 @@ class SciraResearchGateway:
             "status": "SUCCESS",
             "tool": "web_search",
             "mode": "web",
-            "engine": "scira_embedded",
+            "engine": "web_search_embedded",
             "query": q_clean,
             "text": f"Mình chưa tìm thấy bản tóm tắt trực tiếp cho '{q_clean}', nhưng đã mở sẵn liên kết tra cứu nhanh bên dưới để bạn xem chi tiết.",
             "title": f"Tra cứu Google: {q_clean}",
@@ -1143,26 +1130,6 @@ class SciraResearchGateway:
             "has_fact_snippet": False,
             "citations": [1]
         }
-
-
-class LiveWebSearchTool:
-    """
-    Công cụ Tra cứu Dữ liệu Mạng Thời gian Thực (Lớp 3: Hành động).
-    Được nâng cấp toàn diện bởi Scira Research Gateway:
-    - Tìm kiếm đa nguồn (CoinGecko, Open-Meteo, CrossRef, Wikipedia, DuckDuckGo).
-    - Lọc trùng lặp miền & URL (deduplicate_by_domain_and_url).
-    - Chú dẫn số kiểm chứng [1], [2].
-    - Bảo toàn tương thích ngược 100% với các bài kiểm thử hiện có.
-    """
-    TIMEOUT = 3.5
-
-    @classmethod
-    def search(cls, query: str, target_lang: str = "vi", mode: str = "auto") -> dict:
-        return SciraResearchGateway.search(query, mode=mode, target_lang=target_lang)
-
-    _vn_time_of_day = staticmethod(SciraResearchGateway._vn_time_of_day)
-    _format_vnd_compact = staticmethod(SciraResearchGateway._format_vnd_compact)
-    _format_usd_vn = staticmethod(SciraResearchGateway._format_usd_vn)
 
 
 class AppLauncherTool:

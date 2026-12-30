@@ -11,16 +11,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from legacy_standalone.outbox_sync import OutboxSyncWorker
-from legacy_standalone.provider_vault import ProviderVault
-from legacy_standalone.security_guard import (
+from lumi_os.runtime.outbox import OutboxSyncWorker
+from lumi_os.runtime.provider_vault import ProviderVault
+from lumi_os.runtime.security import (
     SecurityGuard,
     detect_prompt_injection,
     redact_pii,
     scrub_secrets,
     validate_env_value,
 )
-from legacy_standalone.training_engine import TrainingEngine
+from lumi_os.runtime.training import TrainingEngine
 
 
 def test_provider_vault_masking_crlf_and_token_rotation(tmp_path, monkeypatch):
@@ -59,12 +59,12 @@ def test_provider_vault_masking_crlf_and_token_rotation(tmp_path, monkeypatch):
     assert status["providers"]["gemini"]["configured"] is True
     assert status["failover_order"] == ["kb", "gemini", "openai", "offline_rules"]
 
-    # Rotate admin token: reject short < 12, accept strong >= 12
-    with pytest.raises(ValueError):
-        vault.rotate_admin_token("short")
-    new_tok = vault.rotate_admin_token("lumi_rotated_token_2026_secure")
-    assert new_tok == "lumi_rotated_token_2026_secure"
-    assert os.environ.get("ROBOT_ADMIN_TOKEN") == "lumi_rotated_token_2026_secure"
+    # Admin token is managed plainly via .env (ADMIN_TOKEN); token rotation removed in demo mode
+    assert not hasattr(vault, "rotate_admin_token")
+    res_adm = vault.save_updates({"ADMIN_TOKEN": "demo_admin_token_2026"})
+    assert "ADMIN_TOKEN" in res_adm["updated_keys"]
+    assert os.environ.get("ADMIN_TOKEN") == "demo_admin_token_2026"
+    assert "demo_admin_token_2026" not in json.dumps(vault.get_masked_status())
 
     # Candidate Check Key (probe_provider with direct pasted api_key/model/base_url)
     bad_crlf = vault.probe_provider("gemini", api_key="AIza\nEvil", model="gemini-2.5-flash")

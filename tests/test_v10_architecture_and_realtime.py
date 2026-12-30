@@ -17,8 +17,6 @@ import lumi_os  # noqa: E402
 import lumi_os.ai as lumi_ai  # noqa: E402
 import lumi_os.runtime as lumi_rt  # noqa: E402
 import lumi_os.server.app as app_srv  # noqa: E402
-import legacy_standalone.server as legacy_srv  # noqa: E402
-import legacy_standalone.intelligence as legacy_intel  # noqa: E402
 from scripts import deploy_verify  # noqa: E402
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -57,12 +55,11 @@ def _find_node() -> str:
     return shutil.which("node") or ""
 
 
-def test_v10_modular_architecture_and_legacy_shim_identity():
+def test_v10_modular_architecture_and_core_exports():
     assert lumi_os.__version__ == "10.0.0"
-    # Singleton & class identity preserved across lumi_os and legacy_standalone shims
-    assert legacy_srv.Handler is app_srv.Handler
-    assert legacy_srv.CONVERSATION_ENGINE is app_srv.CONVERSATION_ENGINE
-    assert legacy_intel.EmbodiedReasoningAgent is lumi_ai.EmbodiedReasoningAgent
+    assert hasattr(app_srv, "Handler")
+    assert hasattr(app_srv, "CONVERSATION_ENGINE")
+    assert hasattr(lumi_ai, "EmbodiedReasoningAgent")
     assert hasattr(lumi_rt, "ProviderVault")
     assert hasattr(lumi_rt, "TrainingEngine")
     assert hasattr(lumi_rt, "SecurityGuard")
@@ -287,7 +284,7 @@ def test_direct_app_launch_fast_healthz_and_lf_shell_script():
         launcher_main._terminate_proc_tree(proc, timeout=2.0)
 
     # 3. WSL Gazebo shell script must retain pure LF line endings
-    sh_bytes = open(os.path.join(ROOT_DIR, "tb3_avoid", "scripts", "run_gazebo_foxglove.sh"), "rb").read()
+    sh_bytes = open(os.path.join(ROOT_DIR, "simulation", "scripts", "run_gazebo_foxglove.sh"), "rb").read()
     assert b"\r\n" not in sh_bytes, "run_gazebo_foxglove.sh must use LF line endings for WSL bash"
 
 

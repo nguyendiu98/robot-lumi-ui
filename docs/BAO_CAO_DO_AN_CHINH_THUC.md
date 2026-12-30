@@ -209,12 +209,12 @@ Dịch vụ MQTT Broker đảm nhiệm việc đồng bộ trạng thái giữa 
 - Cổng `1883`: Giao thức TCP nhị phân cho `mqtt_bridge_node` trên ROS 2 và Laravel Worker.
 - Cổng `9001`: Giao thức WebSockets cho Màn hình Kiosk trên trình duyệt.
 
-Hệ thống thiết lập phân quyền ACL chặt chẽ trong `server/mosquitto/acl.conf`:
+Hệ thống thiết lập phân quyền ACL chặt chẽ trong `infra/mosquitto/acl.conf`:
 - Người dùng `lumi-01`: Chỉ được phép ghi vào `lumi/lumi-01/turn`, `lumi/lumi-01/telemetry`, `lumi/lumi-01/status` và đọc lệnh điều khiển `lumi/lumi-01/cmd/#`.
 - Người dùng `laravel`: Toàn quyền đọc ghi trên toàn bộ nhánh `lumi/#`.
 
 ### 5.2. Hệ thống quản trị trung tâm Laravel 11 & MySQL 8
-Được đóng gói hoàn chỉnh bằng Docker Compose (`server/docker-compose.yml`), mang lại khả năng khởi động 1 chạm (`server/start_server.bat` / `start_server.sh`):
+Được đóng gói hoàn chỉnh bằng Docker Compose (`infra/docker-compose.yml`), mang lại khả năng khởi động 1 chạm (`infra/start_server.bat`):
 - 5 bảng dữ liệu quan hệ: `robots`, `turns`, `knowledge_items`, `telemetry`, `events`.
 - Tiến trình nền Artisan: `php artisan mqtt:listen` hoạt động liên tục, tự động bóc tách JSON và ghi trực tiếp vào cơ sở dữ liệu.
 - Bảng điều khiển Web Dashboard hiển thị trực quan thông số phần cứng của robot (nhiệt độ CPU, RAM, cường độ Wi-Fi) và chi tiết độ trễ từng lượt hội thoại ($T_{stt}, T_{llm}, T_{tts}, T_{total}$).

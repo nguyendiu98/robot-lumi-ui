@@ -12,8 +12,8 @@ import wave
 import pytest
 
 import main as launcher_main
-from legacy_standalone.runtime_supervisor import RuntimeSupervisor
-from legacy_standalone.tts_normalizer import (
+from lumi_os.runtime.supervisor import RuntimeSupervisor
+from lumi_os.runtime.tts_normalizer import (
     normalize_for_speech,
     normalize_pcm16_wav_bytes,
     segment_multilingual_speech,
@@ -39,7 +39,7 @@ def test_zero_touch_browser_cmd_and_start_bat():
     )
     assert any(a.startswith("--user-data-dir=") for a in cmd)
     assert "--autoplay-policy=no-user-gesture-required" in cmd
-    assert "--use-fake-ui-for-media-stream" in cmd
+    assert "--use-fake-ui-for-media-stream" not in cmd
     assert "--no-first-run" in cmd
     assert "--disable-session-crashed-bubble" in cmd
     assert "--app=http://127.0.0.1:8085/dialogue_1on1.html?autonomous=1" in cmd
@@ -415,23 +415,23 @@ def test_companion_3d_command_and_api_contract():
     for removed_rel in [
         ("scripts", "rviz2.bat"),
         ("scripts", "dieu_khien_3d.bat"),
-        ("tb3_avoid", "scripts", "run_rviz_simulation.sh"),
-        ("tb3_avoid", "scripts", "run_manual_drive_3d.sh"),
-        ("tb3_avoid", "launch", "simulation_rviz.launch.py"),
-        ("tb3_avoid", "rviz", "tb3_rviz_config.rviz"),
+        ("simulation", "scripts", "run_rviz_simulation.sh"),
+        ("simulation", "scripts", "run_manual_drive_3d.sh"),
+        ("simulation", "launch", "simulation_rviz.launch.py"),
+        ("simulation", "rviz", "tb3_rviz_config.rviz"),
     ]:
         assert not os.path.exists(os.path.join(ROOT_DIR, *removed_rel)), (
             f"Obsolete RViz asset must be deleted: {'/'.join(removed_rel)}"
         )
 
     for rel, must_contain in [
-        (("tb3_avoid", "scripts", "run_gazebo_foxglove.sh"), ["ign gazebo", "ros_gz_bridge", "rosbridge_websocket", "foxglove_bridge", "BRIDGE_HOST"]),
-        (("tb3_avoid", "scripts", "gazebo_lumi_controller.py"), ["_detect_bridge_host", "_poll_cmd_inbox", "sim3d_cmd_inbox.jsonl", "bridge_host"]),
-        (("tb3_avoid", "worlds", "vietnam_heritage_lumi_world.sdf"), ["robot_lumi", "DiffDrive", "gpu_lidar"]),
-        (("tb3_avoid", "worlds", "hpc_campus_lumi_world.sdf"), ["robot_lumi", "DiffDrive", "gpu_lidar", "front_camera"]),
-        (("tb3_avoid", "config", "lumi_gazebo_bridge.yaml"), ["/cmd_vel", "/odom", "/scan", "/camera/image_raw"]),
-        (("tb3_avoid", "config", "lumi_gazebo_gui.config"), ["MinimalScene", "camera_pose", "WorldControl"]),
-        (("tb3_avoid", "config", "lumi_foxglove_layout.json"), ["/camera/image_raw", "/scan", "/robot_hud"]),
+        (("simulation", "scripts", "run_gazebo_foxglove.sh"), ["ign gazebo", "ros_gz_bridge", "rosbridge_websocket", "foxglove_bridge", "BRIDGE_HOST"]),
+        (("simulation", "scripts", "gazebo_lumi_controller.py"), ["_detect_bridge_host", "_poll_cmd_inbox", "sim3d_cmd_inbox.jsonl", "bridge_host"]),
+        (("simulation", "worlds", "vietnam_heritage_lumi_world.sdf"), ["robot_lumi", "DiffDrive", "gpu_lidar"]),
+        (("simulation", "worlds", "hpc_campus_lumi_world.sdf"), ["robot_lumi", "DiffDrive", "gpu_lidar", "front_camera"]),
+        (("simulation", "config", "lumi_gazebo_bridge.yaml"), ["/cmd_vel", "/odom", "/scan", "/camera/image_raw"]),
+        (("simulation", "config", "lumi_gazebo_gui.config"), ["MinimalScene", "camera_pose", "WorldControl"]),
+        (("simulation", "config", "lumi_foxglove_layout.json"), ["/camera/image_raw", "/scan", "/robot_hud"]),
     ]:
         fpath = os.path.join(ROOT_DIR, *rel)
         assert os.path.isfile(fpath), f"Missing Pure Gazebo 3D asset: {fpath}"
@@ -470,8 +470,8 @@ def test_companion_3d_command_and_api_contract():
 def test_voice_3d_motion_parser_vi_and_en():
     import importlib.util
     spec = importlib.util.spec_from_file_location(
-        "lumi_legacy_server_mod",
-        os.path.join(ROOT_DIR, "legacy_standalone", "server.py"),
+        "lumi_app_server_mod",
+        os.path.join(ROOT_DIR, "lumi_os", "server", "app.py"),
     )
     lumi_srv = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(lumi_srv)
@@ -559,9 +559,9 @@ def test_capability_registry_1200_expressions_18_and_smart_modes_8():
     assert parse_capability_inquiry("Bạn có những chức năng gì?") is True
 
     # Verify all 12 articulated face/body joints exist in SDF & Bridge YAML
-    with open(os.path.join(ROOT_DIR, "tb3_avoid", "worlds", "hpc_campus_lumi_world.sdf"), "r", encoding="utf-8") as f:
+    with open(os.path.join(ROOT_DIR, "simulation", "worlds", "hpc_campus_lumi_world.sdf"), "r", encoding="utf-8") as f:
         sdf = f.read()
-    with open(os.path.join(ROOT_DIR, "tb3_avoid", "config", "lumi_gazebo_bridge.yaml"), "r", encoding="utf-8") as f:
+    with open(os.path.join(ROOT_DIR, "simulation", "config", "lumi_gazebo_bridge.yaml"), "r", encoding="utf-8") as f:
         br = f.read()
     for jn in (
         "head_yaw", "head_pitch", "arm_left", "arm_right",
@@ -574,7 +574,7 @@ def test_capability_registry_1200_expressions_18_and_smart_modes_8():
         assert obj_name in sdf, f"Missing lobby perception object {obj_name} in SDF"
 
     # Verify Vietnamese Heritage 3D World (Van Mieu - Quoc Tu Giam & Iconic Landmarks)
-    vn_sdf_path = os.path.join(ROOT_DIR, "tb3_avoid", "worlds", "vietnam_heritage_lumi_world.sdf")
+    vn_sdf_path = os.path.join(ROOT_DIR, "simulation", "worlds", "vietnam_heritage_lumi_world.sdf")
     assert os.path.isfile(vn_sdf_path), "Missing vietnam_heritage_lumi_world.sdf"
     with open(vn_sdf_path, "r", encoding="utf-8") as f:
         vn_sdf = f.read()
@@ -596,17 +596,17 @@ def test_capability_registry_1200_expressions_18_and_smart_modes_8():
     ):
         assert landmark in vn_sdf, f"Missing {landmark} in vietnam_heritage_lumi_world.sdf"
     for asset_rel in (
-        ("tb3_avoid", "models", "vietnam_heritage", "meshes", "khue_van_cac.obj"),
-        ("tb3_avoid", "models", "vietnam_heritage", "meshes", "chua_mot_cot.obj"),
-        ("tb3_avoid", "models", "vietnam_heritage", "meshes", "ngo_mon_hue.obj"),
-        ("tb3_avoid", "models", "vietnam_heritage", "meshes", "ho_guom_the_huc.obj"),
-        ("tb3_avoid", "models", "vietnam_heritage", "meshes", "hoi_an_shophouse.obj"),
-        ("tb3_avoid", "models", "vietnam_heritage", "meshes", "bia_tien_si.obj"),
-        ("tb3_avoid", "models", "vietnam_heritage", "meshes", "visitor_ao_dai.obj"),
-        ("tb3_avoid", "models", "vietnam_heritage", "textures", "dong_son_drum.png"),
-        ("tb3_avoid", "models", "vietnam_heritage", "textures", "khue_van_plaque.png"),
-        ("tb3_avoid", "models", "vietnam_heritage", "textures", "roof_ngoi_do.png"),
-        ("tb3_avoid", "models", "vietnam_heritage", "textures", "lumi_kiosk_ui.png"),
+        ("simulation", "models", "vietnam_heritage", "meshes", "khue_van_cac.obj"),
+        ("simulation", "models", "vietnam_heritage", "meshes", "chua_mot_cot.obj"),
+        ("simulation", "models", "vietnam_heritage", "meshes", "ngo_mon_hue.obj"),
+        ("simulation", "models", "vietnam_heritage", "meshes", "ho_guom_the_huc.obj"),
+        ("simulation", "models", "vietnam_heritage", "meshes", "hoi_an_shophouse.obj"),
+        ("simulation", "models", "vietnam_heritage", "meshes", "bia_tien_si.obj"),
+        ("simulation", "models", "vietnam_heritage", "meshes", "visitor_ao_dai.obj"),
+        ("simulation", "models", "vietnam_heritage", "textures", "dong_son_drum.png"),
+        ("simulation", "models", "vietnam_heritage", "textures", "khue_van_plaque.png"),
+        ("simulation", "models", "vietnam_heritage", "textures", "roof_ngoi_do.png"),
+        ("simulation", "models", "vietnam_heritage", "textures", "lumi_kiosk_ui.png"),
     ):
         assert os.path.isfile(os.path.join(ROOT_DIR, *asset_rel)), f"Missing 3D studio asset: {asset_rel}"
 
@@ -629,8 +629,8 @@ def test_backend_stt_music_isolation_and_tuning_keys(tmp_path):
 
     # 2. Verify backend STT music hallucination & spectral WAV classifier
     spec = importlib.util.spec_from_file_location(
-        "lumi_legacy_server_ac_mod",
-        os.path.join(ROOT_DIR, "legacy_standalone", "server.py"),
+        "lumi_app_server_ac_mod",
+        os.path.join(ROOT_DIR, "lumi_os", "server", "app.py"),
     )
     lumi_srv = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(lumi_srv)
@@ -672,8 +672,8 @@ def test_backend_stt_music_isolation_and_tuning_keys(tmp_path):
 
 
 def test_adaptive_super_intelligent_communication_styles_and_anti_repetition(tmp_path):
-    from legacy_standalone.intelligence import ConversationEngine, EmbodiedReasoningAgent
-    from legacy_standalone.runtime_supervisor import RuntimeSupervisor
+    from lumi_os.ai.engine import ConversationEngine, EmbodiedReasoningAgent
+    from lumi_os.runtime.supervisor import RuntimeSupervisor
 
     # 1. Tuning persistence & validation for ai_persona_style
     sup = RuntimeSupervisor(root_dir=str(tmp_path))
@@ -759,8 +759,8 @@ def test_adaptive_super_intelligent_communication_styles_and_anti_repetition(tmp
 
 
 def test_brain_driven_dynamic_mp3_bar_any_random_song_and_controls():
-    from legacy_standalone.intelligence import ConversationEngine, EmbodiedReasoningAgent
-    from legacy_standalone.media_engine import _clean_track_meta, _pick_best_audio_format
+    from lumi_os.ai.engine import ConversationEngine, EmbodiedReasoningAgent
+    from lumi_os.runtime.media import _clean_track_meta, _pick_best_audio_format
 
     eng = ConversationEngine()
     sid = "test_mp3_brain_sess"
@@ -832,7 +832,7 @@ def test_brain_driven_dynamic_mp3_bar_any_random_song_and_controls():
     assert hls_url == ""
 
     # 6. Media voice commands must NEVER be hijacked by 3D robot motion stop parser
-    from legacy_standalone.server import parse_sim3d_voice_motion
+    from lumi_os.server.app import parse_sim3d_voice_motion
     assert parse_sim3d_voice_motion("tạm dừng nhạc") == {}
     assert parse_sim3d_voice_motion("mở bài đi về nhà") == {}
     assert parse_sim3d_voice_motion("dừng lại").get("action") == "stop"
@@ -841,8 +841,8 @@ def test_brain_driven_dynamic_mp3_bar_any_random_song_and_controls():
 def test_model_ai_provider_vault_and_openai_compat_resilience(tmp_path, monkeypatch):
     from http.server import BaseHTTPRequestHandler, HTTPServer
     import threading
-    from legacy_standalone.provider_vault import ProviderVault, is_real_secret, normalize_openai_api_root
-    from legacy_standalone.intelligence import EmbodiedReasoningAgent
+    from lumi_os.runtime.provider_vault import ProviderVault, is_real_secret, normalize_openai_api_root
+    from lumi_os.ai.engine import EmbodiedReasoningAgent
 
     # 1. Placeholder keys like local_mock must NEVER show as configured/ready
     assert is_real_secret("local_mock") is False
@@ -973,10 +973,10 @@ def test_model_ai_provider_vault_and_openai_compat_resilience(tmp_path, monkeypa
 
 
 def test_google_ai_studio_aq_auth_key_support(tmp_path, monkeypatch):
-    from legacy_standalone.provider_vault import ProviderVault, is_gemini_key
-    from legacy_standalone.intelligence import EmbodiedReasoningAgent
-    from legacy_standalone.runtime_supervisor import RuntimeSupervisor
-    from legacy_standalone.security_guard import scrub_secrets
+    from lumi_os.runtime.provider_vault import ProviderVault, is_gemini_key
+    from lumi_os.ai.engine import EmbodiedReasoningAgent
+    from lumi_os.runtime.supervisor import RuntimeSupervisor
+    from lumi_os.runtime.security import scrub_secrets
 
     aq_key = "AQ.Ab8RN6DemoAuthKey1234567890_abcdefgh"
     assert is_gemini_key(aq_key) is True
@@ -1020,7 +1020,7 @@ def test_google_ai_studio_aq_auth_key_support(tmp_path, monkeypatch):
 def test_gemini_4_hydrogen_interactions_api_standard_config(monkeypatch):
     from http.server import BaseHTTPRequestHandler, HTTPServer
     import threading
-    from legacy_standalone.intelligence import EmbodiedReasoningAgent, SessionState
+    from lumi_os.ai.engine import EmbodiedReasoningAgent, SessionState
 
     seen = []
 
@@ -1084,7 +1084,7 @@ def test_gemini_4_hydrogen_interactions_api_standard_config(monkeypatch):
 def test_live_crypto_briefing_synthesis_and_paragraph_preservation(monkeypatch):
     from http.server import BaseHTTPRequestHandler, HTTPServer
     import threading
-    from legacy_standalone.intelligence import EmbodiedReasoningAgent, LiveWebSearchTool
+    from lumi_os.ai.engine import EmbodiedReasoningAgent, LiveWebSearchTool
 
     # 1. _clean_llm_output preserves crisp multi-paragraph breaks while stripping Markdown
     multi = (

@@ -10,7 +10,7 @@ services:
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - ./mosquitto/acl.conf:/etc/mosquitto/acl.conf:ro
-      - ./mosquitto/passwd:/etc/mosquitto/passwd:ro
+      - ${MOSQUITTO_PASSWD_FILE:-./mosquitto/passwd.example}:/etc/mosquitto/passwd:ro
       - mosquitto_data:/mosquitto/data
       - mosquitto_log:/mosquitto/log
     healthcheck:

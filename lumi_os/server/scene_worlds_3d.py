@@ -12,7 +12,7 @@ import os
 from lumi_os.paths import REPO_ROOT
 
 SCENE_CONFIG_FILE = os.path.join(REPO_ROOT, "config", "lumi_scene.json")
-WORLDS_DIR = os.path.join(REPO_ROOT, "tb3_avoid", "worlds")
+WORLDS_DIR = os.path.join(REPO_ROOT, "simulation", "worlds")
 
 LIGHT_SCENE_IDS = (
     "daylight-slate",

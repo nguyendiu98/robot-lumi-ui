@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-legacy_standalone/runtime_supervisor.py
+lumi_os/runtime/supervisor.py
 Bo Giam sat Tu van hanh 24/7, Tu kiem tra 10 buoc POST, Tu do 9 nang luc (30s),
 Xoay vong log JSONL (5 MB x 5), Sao luu nong SQLite, Quan ly Pin BMS 3 nguong
 va Quan ly 16 thong so tinh chinh nong (config/runtime_tuning.json) cho Robot Lumi v9.0.
@@ -118,6 +118,7 @@ class RuntimeSupervisor:
         self.root_dir = root_dir
         self.db_path = db_path or os.path.join(root_dir, "data", "robot_local_store.db")
         self.tuning_path = os.path.join(root_dir, "config", "runtime_tuning.json")
+        self.runtime_tuning_path = os.path.join(root_dir, "data", "runtime", "runtime_tuning.json")
         self.audio_params_path = os.path.join(root_dir, "config", "audio_params.json")
         self.log_path = os.path.join(root_dir, "logs", "session_metrics.jsonl")
         self.backup_dir = os.path.join(root_dir, "data", "backups")
@@ -148,16 +149,17 @@ class RuntimeSupervisor:
 
     def _load_tuning(self) -> dict:
         data = dict(DEFAULT_RUNTIME_TUNING)
-        if os.path.isfile(self.tuning_path):
-            try:
-                with open(self.tuning_path, "r", encoding="utf-8") as f:
-                    raw = json.load(f)
-                if isinstance(raw, dict):
-                    for k in DEFAULT_RUNTIME_TUNING:
-                        if k in raw:
-                            data[k] = raw[k]
-            except Exception:
-                pass
+        for path in (self.tuning_path, getattr(self, "runtime_tuning_path", "")):
+            if path and os.path.isfile(path):
+                try:
+                    with open(path, "r", encoding="utf-8") as f:
+                        raw = json.load(f)
+                    if isinstance(raw, dict):
+                        for k in DEFAULT_RUNTIME_TUNING:
+                            if k in raw:
+                                data[k] = raw[k]
+                except Exception:
+                    pass
         return data
 
     def get_tuning(self) -> dict:
@@ -202,15 +204,16 @@ class RuntimeSupervisor:
                             raise ValueError(f"Thông số {k} phải nằm trong [{lo}, {hi}]")
                         merged[k] = round(num, 3) if caster is float else num
 
-            os.makedirs(os.path.dirname(self.tuning_path), exist_ok=True)
-            fd, tmp = tempfile.mkstemp(prefix=".tuning_", suffix=".json", dir=os.path.dirname(self.tuning_path), text=True)
+            target_path = getattr(self, "runtime_tuning_path", self.tuning_path)
+            os.makedirs(os.path.dirname(target_path), exist_ok=True)
+            fd, tmp = tempfile.mkstemp(prefix=".tuning_", suffix=".json", dir=os.path.dirname(target_path), text=True)
             try:
                 with os.fdopen(fd, "w", encoding="utf-8") as tf:
                     json.dump(merged, tf, ensure_ascii=False, indent=2)
                     tf.write("\n")
                     tf.flush()
                     os.fsync(tf.fileno())
-                _atomic_replace_retry(tmp, self.tuning_path)
+                _atomic_replace_retry(tmp, target_path)
             except Exception:
                 if os.path.exists(tmp):
                     os.unlink(tmp)

@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODEL_DIR = os.path.join(ROOT_DIR, "tb3_avoid", "models", "vietnam_heritage")
+MODEL_DIR = os.path.join(ROOT_DIR, "simulation", "models", "vietnam_heritage")
 TEX_DIR = os.path.join(MODEL_DIR, "textures")
 MESH_DIR = os.path.join(MODEL_DIR, "meshes")
 

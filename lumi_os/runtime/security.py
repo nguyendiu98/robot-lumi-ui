@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-legacy_standalone/security_guard.py
+lumi_os/runtime/security.py
 Bo la chan bao mat, quyen rieng tu va chong lam dung cho Robot Lumi v9.0:
 1. Chan Prompt Injection 5 ngon ngu (VI/EN/ZH/KO/JA) va trich xuat bi mat.
 2. Loc Secret Scrubber tren moi phan hoi dau ra va log.
@@ -176,7 +176,7 @@ def scrub_secrets(text: str, extra_secrets=None) -> str:
     for env_key in (
         "GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY", "GROQ_API_KEY",
         "FPT_API_KEY", "VBEE_API_KEY", "GOOGLE_SPEECH_API_KEY",
-        "ROBOT_ADMIN_TOKEN", "LARAVEL_SYNC_TOKEN",
+        "ADMIN_TOKEN", "ROBOT_ADMIN_TOKEN", "LARAVEL_SYNC_TOKEN",
     ):
         val = (os.environ.get(env_key) or "").strip()
         if len(val) >= 8:

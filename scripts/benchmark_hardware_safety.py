@@ -18,7 +18,7 @@ if hasattr(sys.stdout, 'reconfigure'):
 # Import các mô-đun an toàn
 script_dir = os.path.dirname(os.path.abspath(__file__))
 root_dir = os.path.dirname(script_dir)
-tb3_path = os.path.join(root_dir, 'tb3_avoid')
+tb3_path = os.path.join(root_dir, 'simulation')
 if tb3_path not in sys.path:
     sys.path.insert(0, tb3_path)
 

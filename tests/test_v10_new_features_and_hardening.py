@@ -127,9 +127,15 @@ def test_http_hostile_payloads_never_crash_or_emit_nan(isolated_http_server):
     assert "event: done" in stream_body
 
     # Validation 400 endpoints with non-dict JSON or invalid base64
-    for path in ("/api/vision/chat", "/api/vision/telemetry", "/api/scira/search", "/api/pedagogy/assessment"):
+    for path in ("/api/vision/chat", "/api/vision/telemetry", "/api/pedagogy/assessment"):
         code, body = _http_req(port, "POST", path, body="[]")
         assert code == 400, f"{path} returned {code}: {body}"
+
+    # Removed Scira :3000 endpoints must return 404 (Phase D-1)
+    scira_get_code, _ = _http_req(port, "GET", "/api/scira/status")
+    assert scira_get_code == 404
+    scira_post_code, _ = _http_req(port, "POST", "/api/scira/search", body={"query": "test"})
+    assert scira_post_code == 404
 
     code, _ = _http_req(port, "POST", "/api/stt", body="[]")
     assert code == 400

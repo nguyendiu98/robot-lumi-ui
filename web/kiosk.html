@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark" data-contrast="standard">
+<html lang="vi" data-theme="light" data-contrast="standard">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Robot LUMI OS v10.0 / HPC - Trạm Kiosk Tự Phục Vụ 5 Ngôn Ngữ</title>
   <meta name="description" content="Trạm Kiosk tự phục vụ Robot LUMI OS v10.0 tại Trường Cao đẳng Công nghệ Bách khoa Hà Nội (HPC): hỏi đáp AI 5 ngôn ngữ, dẫn đường khuôn viên và bảo vệ riêng tư tự động.">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#090A0C">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="canonical" href="https://lumi-robot.vn/kiosk.html">
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
   <link rel="manifest" href="/site.webmanifest">
@@ -31,7 +31,7 @@
   }
   </script>
   <link rel="stylesheet" href="/assets/fonts/fonts.css">
-  <link rel="stylesheet" href="/assets/css/lumi-design-system.css">
+  <link rel="stylesheet" href="/assets/css/lumi-design-system.css?v=10.4">
   <style>
     .kiosk-viewport {
       display: flex;
@@ -58,10 +58,10 @@
     .kiosk-strip-title {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 500;
       letter-spacing: -0.01em;
-      color: var(--accent-primary);
+      color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -188,6 +188,27 @@
       color: var(--on-accent);
       border-color: var(--accent-primary);
     }
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent-primary, #0B57D0);
+      outline-offset: 2px;
+    }
+    @media (max-width: 860px) {
+      .kiosk-strip {
+        flex: 0 0 auto;
+        height: auto;
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+      }
+      .kiosk-strip-title {
+        width: 100%;
+      }
+      .kiosk-strip-right {
+        flex-wrap: wrap;
+        gap: 6px;
+        width: 100%;
+      }
+    }
     @media (max-height: 640px) {
       .kiosk-strip {
         flex: 0 0 34px;
@@ -215,7 +236,9 @@
           <button type="button" class="kiosk-lang-btn" data-kiosk-lang="ja">JA</button>
         </div>
         <span id="kioskTimerLabel" class="kiosk-timer" data-warn="false">Tự xóa riêng tư sau: 180s</span>
+        <button type="button" id="kioskA11yBtn" class="kiosk-strip-btn" aria-pressed="false">Chữ lớn</button>
         <button type="button" id="kioskSunlightBtn" class="kiosk-strip-btn" aria-pressed="false">Chống chói</button>
+        <button type="button" id="kioskHandoffBtn" class="kiosk-strip-btn">Gọi nhân viên</button>
         <button type="button" id="kioskEndSessionBtn" class="kiosk-strip-btn">Kết thúc &amp; Xóa phiên</button>
       </div>
     </header>
@@ -228,7 +251,7 @@
       <iframe
         id="kioskVoiceFrame"
         class="kiosk-iframe"
-        src="/dialogue_1on1.html?kiosk=1&autonomous=1"
+        src="/dialogue_1on1.html?kiosk=1&autonomous=1&v=10.4"
         title="Trạm Trợ lý Tự hành Robot Lumi HPC"
         allow="microphone; camera; autoplay"
       ></iframe>
@@ -329,7 +352,7 @@
         sunlightBtn.addEventListener('click', function () {
           sunlightOn = !sunlightOn;
           const mode = sunlightOn ? 'sunlight' : 'standard';
-          const nextTheme = sunlightOn ? 'light' : 'dark';
+          const nextTheme = 'light';
           document.documentElement.setAttribute('data-theme', nextTheme);
           document.documentElement.setAttribute('data-contrast', mode);
           sunlightBtn.setAttribute('aria-pressed', sunlightOn ? 'true' : 'false');
@@ -405,5 +428,7 @@
       requestWakeLock();
     })();
   </script>
+  <script src="/assets/js/lumi-a11y.js?v=10.4"></script>
+  <script src="/assets/js/lumi-handoff.js?v=10.4"></script>
 </body>
 </html>

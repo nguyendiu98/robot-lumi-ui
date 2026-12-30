@@ -17,9 +17,9 @@ if sys.stdout.encoding != 'utf-8':
         pass
 
 
-# Đảm bảo import tb3_avoid
+# Đảm bảo import tb3_avoid từ simulation/
 root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-for p in [root_dir, os.path.join(root_dir, "tb3_avoid")]:
+for p in [root_dir, os.path.join(root_dir, "simulation")]:
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -42,16 +42,16 @@ def main():
     # 1. Kiểm tra 10 tệp mã nguồn và cấu hình chính theo Bảng P.1
     print(">>> 1. KIỂM TRA 10 TỆP MÃ NGUỒN VÀ CẤU HÌNH THEO BẢNG P.1:")
     files_p1 = [
-        ("tb3_avoid/tb3_avoid/obstacle_avoider.py", "Node Python Sector-Min tránh vật cản"),
-        ("tb3_avoid/scripts/run_gazebo_foxglove.sh", "Kịch bản hợp nhất Gazebo Fortress 3D + ROSBridge + Foxglove"),
-        ("tb3_avoid/scripts/gazebo_lumi_controller.py", "Bộ điều khiển Gazebo Fortress & cầu nối telemetry chuẩn hóa"),
-        ("tb3_avoid/worlds/vietnam_heritage_lumi_world.sdf", "SDF thế giới 3D Gazebo Fortress (Di sản Việt Nam)"),
-        ("tb3_avoid/config/lumi_gazebo_bridge.yaml", "Cầu nối dữ liệu ros_gz_bridge chuẩn hóa"),
-        ("tb3_avoid/scripts/robot_control_dashboard.py", "Bảng điều khiển GUI Teleop & E-Stop"),
-        ("tb3_avoid/scripts/robot_expression_ui.py", "Giao diện 6 biểu cảm LCD 7 inch 60 FPS"),
-        ("tb3_avoid/scripts/ai_audio_stt_nlp.py", "Mô-đun Faster-Whisper INT8 & SQLite3"),
-        ("tb3_avoid/scripts/tts_speaker_embedded.py", "Piper Neural TTS Streaming & ALSA I2S"),
-        ("tb3_avoid/package.xml", "Khai báo gói ROS 2 Humble ament_python"),
+        ("simulation/tb3_avoid/obstacle_avoider.py", "Node Python Sector-Min tránh vật cản"),
+        ("simulation/scripts/run_gazebo_foxglove.sh", "Kịch bản hợp nhất Gazebo Fortress 3D + ROSBridge + Foxglove"),
+        ("simulation/scripts/gazebo_lumi_controller.py", "Bộ điều khiển Gazebo Fortress & cầu nối telemetry chuẩn hóa"),
+        ("simulation/worlds/vietnam_heritage_lumi_world.sdf", "SDF thế giới 3D Gazebo Fortress (Di sản Việt Nam)"),
+        ("simulation/config/lumi_gazebo_bridge.yaml", "Cầu nối dữ liệu ros_gz_bridge chuẩn hóa"),
+        ("simulation/scripts/robot_control_dashboard.py", "Bảng điều khiển GUI Teleop & E-Stop"),
+        ("simulation/scripts/robot_expression_ui.py", "Giao diện 6 biểu cảm LCD 7 inch 60 FPS"),
+        ("simulation/scripts/ai_audio_stt_nlp.py", "Mô-đun Faster-Whisper INT8 & SQLite3"),
+        ("simulation/scripts/tts_speaker_embedded.py", "Piper Neural TTS Streaming & ALSA I2S"),
+        ("simulation/package.xml", "Khai báo gói ROS 2 Humble ament_python"),
     ]
 
     all_exist = True
@@ -132,9 +132,9 @@ def main():
     else:
         print_banner("CẢNH BÁO: MỘT SỐ KỊCH BẢN CHƯA ĐẠT — XEM CHI TIẾT Ở TRÊN!")
     print("Bạn có thể khởi chạy Bảng điều khiển giao diện đồ họa bất cứ lúc nào bằng lệnh:")
-    print("  python3 tb3_avoid/scripts/robot_control_dashboard.py")
+    print("  python3 simulation/scripts/robot_control_dashboard.py")
     print("Bạn có thể mở Màn hình biểu cảm LCD 7 inch bằng lệnh:")
-    print("  python3 tb3_avoid/scripts/robot_expression_ui.py")
+    print("  python3 simulation/scripts/robot_expression_ui.py")
     print("=" * 75 + "\n")
     return 0 if overall_ok else 1
 

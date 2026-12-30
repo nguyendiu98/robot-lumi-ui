@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-legacy_standalone/provider_vault.py
-Quan ly khoa API & Token doc lap (Provider Vault v9.0):
-- Doc/ghi nguyen tu .env + dong bo sang robot/.env (temp + fsync + os.replace).
+lumi_os/runtime/provider_vault.py
+Quan ly khoa API & Token doc tu .env (che do demo noi bo):
+- Doc/ghi truc tiep .env + dong bo sang robot/.env (temp + fsync + os.replace).
 - Chong CRLF Injection (tu choi \r, \n, \x00).
-- Che khoa an toan tren moi API GET (tuyet doi khong ro ri khoa goc).
-- Kiem tra ket noi song tung nha cung cap (Gemini, OpenAI/Groq/DeepSeek, Ollama, Edge-TTS).
-- Quan ly thu tu failover (LLM_FAILOVER_ORDER) va xoay vong ROBOT_ADMIN_TOKEN.
+- Che khoa don gian tren API GET (vd: AIza****ABCD / sk-****1234).
+- Kiem tra ket noi tung nha cung cap (Gemini, OpenAI/Groq/DeepSeek, Ollama, Edge-TTS).
 """
 import json
 import os
@@ -31,6 +30,7 @@ SECRET_KEYS = {
     "FPT_API_KEY",
     "VBEE_API_KEY",
     "GOOGLE_SPEECH_API_KEY",
+    "ADMIN_TOKEN",
     "ROBOT_ADMIN_TOKEN",
     "LARAVEL_SYNC_TOKEN",
 }
@@ -176,7 +176,8 @@ def mask_secret(value: str) -> str:
         return ""
     if len(s) <= 8:
         return "*" * len(s)
-    return f"{s[:4]}{'*' * min(10, len(s) - 8)}{s[-4:]}"
+    prefix = s[:3] if s.startswith("sk-") else s[:4]
+    return f"{prefix}****{s[-4:]}"
 
 
 def parse_env_file(path: str) -> list:
@@ -305,7 +306,7 @@ class ProviderVault:
             vbee_key = raw_vbee if is_real_secret(raw_vbee) else ""
             raw_gs = (os.environ.get("GOOGLE_SPEECH_API_KEY") or "").strip()
             gspeech_key = raw_gs if is_real_secret(raw_gs) else ""
-            admin_token = (os.environ.get("ROBOT_ADMIN_TOKEN") or "").strip()
+            admin_token = (os.environ.get("ADMIN_TOKEN") or os.environ.get("ROBOT_ADMIN_TOKEN") or "").strip()
 
             oai_base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip()
             oai_model = os.environ.get("LLM_MODEL", "gpt-4o-mini").strip()
@@ -508,18 +509,6 @@ class ProviderVault:
                 "removed_keys": actually_removed,
                 "synced_robot_env": synced_robot,
             }
-
-    def rotate_admin_token(self, new_token: str = "") -> str:
-        """Xoay vòng ROBOT_ADMIN_TOKEN (>= 32 ký tự hoặc tự sinh 64 ký tự hex)."""
-        candidate = (new_token or "").strip()
-        if not candidate:
-            candidate = secrets.token_hex(32)
-        if not validate_env_value(candidate):
-            raise ValueError("Token mới chứa ký tự CRLF/NULL không hợp lệ.")
-        if len(candidate) < 12:
-            raise ValueError("ROBOT_ADMIN_TOKEN mới phải có tối thiểu 12 ký tự (khuyến nghị 32-64 ký tự hex).")
-        self.save_updates({"ROBOT_ADMIN_TOKEN": candidate})
-        return candidate
 
     def probe_provider(
         self,

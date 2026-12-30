@@ -2,28 +2,33 @@
 # -*- coding: utf-8 -*-
 """Core Multimodal Embodied AI Engine: AIAgentEngine, EmbodiedReasoningAgent & ConversationEngine (LUMI OS v10.0)."""
 import ast
-import copy
+import copy  # noqa: F401
 import json
 import math
 import operator
 import os
 import re
-import shutil
-import socket
-import subprocess
+import shutil  # noqa: F401
+import socket  # noqa: F401
+import subprocess  # noqa: F401
 import sys
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import webbrowser
-import xml.etree.ElementTree as ET
-from concurrent.futures import ThreadPoolExecutor
+import webbrowser  # noqa: F401
+import xml.etree.ElementTree as ET  # noqa: F401
+from concurrent.futures import ThreadPoolExecutor  # noqa: F401
 from datetime import datetime, timedelta, timezone
 
+try:
+    import requests as _requests_lib
+except Exception:
+    _requests_lib = None
+
 from lumi_os.ai.language import (
-    _load_env_file,
+    _load_env_file,  # noqa: F401
     strip_accents,
     detect_language,
     is_language_neutral_short,
@@ -37,14 +42,13 @@ from lumi_os.ai.campus_kb import (
     LANGUAGE_CURRICULUM,
 )
 from lumi_os.ai.pedagogy import (
-    HardwareSafetyGuardrail,
+    HardwareSafetyGuardrail,  # noqa: F401
     PhoneticAssessmentEngine,
-    RobotChoreographyEngine,
-    LearnerProfileManager,
+    RobotChoreographyEngine,  # noqa: F401
+    LearnerProfileManager,  # noqa: F401
 )
 from lumi_os.ai.tools import (
     LiveWeatherEngine,
-    SciraResearchGateway,
     LiveWebSearchTool,
     AppLauncherTool,
     ROSEnvironmentTool,
@@ -52,12 +56,12 @@ from lumi_os.ai.tools import (
 from lumi_os.ai.intent import (
     MultiTierIntentClassifier,
     TurnContext,
-    SessionHistory,
-    UserPreferences,
+    SessionHistory,  # noqa: F401
+    UserPreferences,  # noqa: F401
     TaskStatus,
     VerificationStatus,
-    AgentPermission,
-    TaskContext,
+    AgentPermission,  # noqa: F401
+    TaskContext,  # noqa: F401
     ExecutionContract,
     SessionState,
     VerificationLayer,
@@ -86,10 +90,10 @@ from lumi_os.ai.workspace_tasks import (
 )
 from lumi_os.ai.signature_engines import (
     AffectiveSynesthesiaEngine,
-    EmbodiedRoutineEngine,
-    AutonomousMissionOrchestrator,
-    LiveInterpreterBridge,
-    InstantVoiceLearner,
+    EmbodiedRoutineEngine,  # noqa: F401
+    AutonomousMissionOrchestrator,  # noqa: F401
+    LiveInterpreterBridge,  # noqa: F401
+    InstantVoiceLearner,  # noqa: F401
     NeuralTraceBuffer,
     get_synesthesia_engine,
     get_routine_engine,
@@ -100,8 +104,8 @@ from lumi_os.ai.signature_engines import (
 )
 from lumi_os.ai.path_planner import AStarPathPlanner
 from lumi_os.ai.kinematics_twin import KinematicsDigitalTwin
-from lumi_os.ai.hybrid_rag import HybridRAGEngine, get_hybrid_rag_engine
-from lumi_os.ai.pronunciation_lab import PronunciationLabEngine, get_pronunciation_lab
+from lumi_os.ai.hybrid_rag import HybridRAGEngine, get_hybrid_rag_engine  # noqa: F401
+from lumi_os.ai.pronunciation_lab import PronunciationLabEngine, get_pronunciation_lab  # noqa: F401
 from lumi_os.runtime.flight_recorder import RobotFlightRecorder, get_flight_recorder
 
 class AIAgentEngine:
@@ -547,12 +551,16 @@ class AIAgentEngine:
         non_weather_exclusions = (
             "nhiet do soi", "nhiet do nong chay", "nhiet do dong dac", "nhiet do co the",
             "nhiet do cpu", "nhiet do gpu", "nhiet do pin", "nhiet do phong thi nghiem",
-            "than nhiet", "bi sot", "do sot", "bien doi khi hau", "hieu ung nha kinh",
+            "lo nuong", "tu lanh", "nuoc soi", "than nhiet", "bi sot", "do sot",
+            "quy doi", "chuyen doi", "sang do f", "sang do c", "fahrenheit", "kelvin",
+            "bien doi khi hau", "hieu ung nha kinh",
             "khi hau nhiet doi", "khi hau on doi", "du bao kinh te", "du bao gia",
             "du bao diem", "du bao dan so", "du bao ket qua", "du bao thi truong",
             "du bao chung khoan", "du bao doanh thu", "du bao tai chinh",
             "sao hoa", "sao kim", "sao tho", "sao moc", "sao thuy", "mat trang",
             "vu tru", "hanh tinh", "mars", "moon", "jupiter", "saturn", "outer space",
+            "kalman", "bo loc", "goc du bao", "goc do", "uoc luong", "alpha", "imu", "pid",
+            "con quay", "gia toc ke", "troi goc", "drift",
         )
         if any(ex in lower_no for ex in non_weather_exclusions):
             return False
@@ -560,19 +568,25 @@ class AIAgentEngine:
         direct_weather = (
             "thoi tiet", "troi mua", "co mua khong", "troi nang", "du bao thoi tiet",
             "du bao mua", "du bao nang", "mai thoi tiet", "thoi tiet mai", "weather",
-            "天气", "날씨", "天気",
+            "temperature today", "outside temperature", "天气", "날씨", "天気",
         )
         if any(p in lower_no or p in lower for p in direct_weather):
             return True
 
-        if "nhiet do" in lower_no:
+        if "nhiet do" in lower_no or "temperature" in lower_no:
             weather_cues = (
-                "hom nay", "ngay mai", "ngoai troi", "hien tai", "bay gio",
+                "hom nay", "ngay mai", "ngoai troi", "hien tai", "bay gio", "hien nay", "luc nay",
+                "bao nhieu", "bn nhieu", "bn nhiu", "bao nhiu", "bn", "may do", "the nao", "ra sao", "o day",
                 "ha noi", "ho chi minh", "sai gon", "da nang", "hai phong", "can tho", "hue", "nha trang", "da lat",
-                "bao nhieu do", "may do",
+                "today", "now", "outside", "currently",
             )
             if any(c in lower_no for c in weather_cues):
                 return True
+
+        if re.search(r"\b(?:may\s+do|bao\s+nhieu\s+do|bn\s+nhieu\s+do|bn\s+do)\b", lower_no):
+            if not any(g in lower_no for g in ("goc ", "tam giac", "vuong", "xoay", "quay", "kinh do", "vi do", "servo", "motor")):
+                if any(w in lower_no for w in ("troi", "ngoai", "hom nay", "ngay mai", "hien tai", "bay gio", "luc nay", "ha noi", "sai gon", "da nang")):
+                    return True
 
         if "du bao" in lower_no:
             weather_cues = ("mua", "nang", "bao", "gio", "nhiet do", "thoi tiet", "ha noi", "sai gon", "da nang", "ngay mai", "hom nay")
@@ -636,7 +650,9 @@ class AIAgentEngine:
             "tim thong tin", "tin moi nhat", "thong tin moi nhat", "tra cuu thong tin",
             "gia bitcoin", "gia btc", "tin tuc ve", "tim tin", "tra cuu", "search",
             "bitcoin", "btc", "ethereum", "eth", "solana", "sol", "crypto", "tien ao", "tien ma hoa",
-            "gia vang", "thong tin ve",
+            "gia vang", "gia xang", "xang dau", "gia dau", "ty gia", "do la my", "usd sang vnd",
+            "co phieu", "vn-index", "vnindex", "gia ca phe", "gia dien", "ket qua xo so", "xo so",
+            "lich thi dau", "ty so bong da", "thong tin ve",
             "lich kinh te", "kinh te my", "kinh te hoa ky", "forex", "fomc",
             "fed", "non-farm", "nonfarm", "chung khoan", "gia chung khoan", "thi truong chung khoan",
             "economic calendar", "us economy", "tin tuc", "thoi su",
@@ -713,16 +729,25 @@ class AIAgentEngine:
         if DailyBriefingBuilder.is_briefing_query(user_text):
             return True
 
+        # 0.99 CÂU GHÉP ĐA NHIỆM 2-4 TÁC VỤ (SAFE MULTI-INTENT DAG)
+        if len(CognitiveSkillsEngine.split_compound_intents(user_text)) >= 2:
+            return True
+
         # 1. Thời gian thực, ngày tương đối, tra cứu thứ & đếm ngược (TemporalDateTimeEngine)
         if TemporalDateTimeEngine.is_temporal_query(user_text):
             return True
 
-        # 2. Dừng phát âm thanh / media (5 ngôn ngữ VI/EN/ZH/KO/JA)
+        # 2. Dừng / Tạm dừng / Phát tiếp / Âm lượng / Tua / Hàng đợi phát âm thanh (5 ngôn ngữ)
         if (
             any(p in lower_no for p in [
                 "dung nhac", "tat nhac", "dung video", "tat video", "dung phat",
-                "stop music", "pause music", "turn off music", "ngung phat",
+                "tam dung nhac", "phat tiep nhac", "tiep tuc nhac", "mo lai nhac", "bat lai nhac",
+                "nho nhac", "to nhac", "giam am luong", "tang am luong", "am luong nhac", "chinh am luong",
+                "phat lai tu dau", "nghe lai tu dau", "tua lai tu dau", "tua di ", "tua nhanh ", "tua toi ", "tua den ", "tua lui ", "lui lai ",
+                "them bai ", "xep hang bai ", "vao danh sach phat", "vao hang doi", "mo tiep bai ", "phat tiep theo bai ",
+                "stop music", "pause music", "resume music", "turn off music", "ngung phat",
             ])
+            or bool(re.search(r"\b(?:am\s+luong|volume)\s+\d{1,3}\s*%?", lower_no))
             or any(p in lower for p in [
                 "停止音乐", "关掉音乐", "暂停音乐", "不要放歌",
                 "음악 꺼", "음악 멈춰", "노래 꺼", "노래 멈춰",
@@ -866,6 +891,76 @@ class AIAgentEngine:
         return False
 
     @classmethod
+    def _resolve_compound_subclause_fallback(cls, sub_clause: str, target_lang: str = "vi", session=None) -> dict:
+        """Phân giải vế phụ hỏi đáp mở / Wi-Fi / khuôn viên / dịch thuật trong câu ghép đa nhiệm."""
+        s_clean = (sub_clause or "").strip()
+        if not s_clean:
+            return None
+        low = s_clean.lower()
+        low_no = strip_accents(low)
+
+        if any(w in low_no for w in ("wifi", "wi-fi", "mat khau wifi", "pass wifi", "mang truong")):
+            info = INTERNATIONAL_CONCIERGE.get("wifi_info", {})
+            return {
+                "text": info.get(target_lang, info.get("vi", "Mạng Wi-Fi khách: Campus_Guest_Free (Không cần mật khẩu).")),
+                "expression": "PRAISING",
+                "intent": "campus_wifi",
+                "action": None,
+            }
+
+        _has_dir_intent = any(w in low_no for w in (
+            "o dau", "chi duong", "dan duong", "dan toi", "dan minh", "di den", "di toi", "dua toi",
+            "toa nha", "phong ", "tang ", "mo cua", "gio mo", "khuon vien", "truong", "hpc",
+            "tim ", "vi tri", "how to get", "where is", "directions",
+        ))
+        for lk, loc in CAMPUS_LOCATIONS.items():
+            if not _has_dir_intent and lk in ("san_van_dong", "khu_the_thao", "the_thao", "phong_y_te", "nha_an_canteen", "nha_an"):
+                continue
+            if ("san_van_dong" in lk or "the_thao" in lk) and any(w in low_no for w in ("chan thuong", "phuc hoi", "tap luyen", "tin the thao", "xem bong")):
+                continue
+            loc_name = loc.get("name_vi", "").lower()
+            terms = [lk.replace("_", " "), loc_name.split("(")[0].strip().lower()]
+            if "thu_vien" in lk:
+                terms.extend(["thư viện", "thu vien", "library"])
+            elif "phong_dao_tao" in lk:
+                terms.extend(["đào tạo", "dao tao", "a2-102"])
+            elif "nha_an" in lk:
+                terms.extend(["nhà ăn", "nha an", "canteen", "căng tin"])
+            if any(t and (t in low or t in low_no) for t in terms):
+                return {
+                    "text": f"Về {loc['name_vi']}: Địa điểm tại {loc['location_vi']}. {loc['desc_vi']}",
+                    "expression": "SPEAKING",
+                    "intent": "campus_direction",
+                    "action": None,
+                }
+
+        if cls._is_weather_query(low, low_no) or any(w in low_no for w in ("thoi tiet", "nhiet do", "troi mua", "weather")):
+            w_res = LiveWebSearchTool.search(s_clean, mode="weather", target_lang=target_lang)
+            if isinstance(w_res, dict) and w_res.get("text"):
+                return {
+                    "text": w_res["text"],
+                    "expression": "SPEAKING",
+                    "intent": "weather_forecast",
+                    "action": None,
+                }
+
+        if not EmbodiedReasoningAgent.is_test_environment() and EmbodiedReasoningAgent.has_live_llm_backend():
+            try:
+                llm_out = EmbodiedReasoningAgent.generate_response(
+                    s_clean, target_lang=target_lang, support_lang=target_lang, session=session
+                )
+                if isinstance(llm_out, dict) and llm_out.get("text") and llm_out.get("source") in ("live_llm", "local_llm"):
+                    return {
+                        "text": str(llm_out["text"]).strip(),
+                        "expression": llm_out.get("expression", "SPEAKING"),
+                        "intent": llm_out.get("intent", "dynamic_ai_response"),
+                        "action": llm_out.get("action"),
+                    }
+            except Exception:
+                pass
+        return None
+
+    @classmethod
     def execute(cls, user_text: str, target_lang: str = "vi", session=None, _allow_compound: bool = True) -> dict:
         lower = user_text.lower().strip()
         lower_no = strip_accents(lower)
@@ -911,39 +1006,71 @@ class AIAgentEngine:
                 "routing_decision": decision
             }
 
-        # 0.45 THỰC THI CÂU GHÉP 2 HÀNH ĐỘNG ĐỘC LẬP AN TOÀN (SAFE MULTI-INTENT COMPOUND #15)
+        # 0.45 THỰC THI CÂU GHÉP ĐA NHIỆM 2–4 HÀNH ĐỘNG ĐỘC LẬP AN TOÀN (SAFE MULTI-INTENT DAG #15)
         if _allow_compound:
             comp_parts = CognitiveSkillsEngine.split_compound_intents(user_text)
-            if len(comp_parts) == 2:
-                r1 = cls.execute(comp_parts[0], target_lang=target_lang, session=session, _allow_compound=False)
-                r2 = cls.execute(comp_parts[1], target_lang=target_lang, session=session, _allow_compound=False)
-                if (
-                    isinstance(r1, dict) and r1.get("text") and r1.get("intent") != "ai_general_assistance"
-                    and isinstance(r2, dict) and r2.get("text") and r2.get("intent") != "ai_general_assistance"
-                ):
-                    a1 = r1.get("action")
-                    a2 = r2.get("action")
-                    primary_act = a1
-                    secondary_act = a2
-                    if isinstance(a2, dict) and a2.get("type") in ("OPEN_MEDIA", "STOP_MEDIA", "RESUME_MEDIA", "SET_MEDIA_VOLUME", "REMINDER_CREATED"):
-                        if not (isinstance(a1, dict) and a1.get("type") in ("OPEN_MEDIA", "STOP_MEDIA", "RESUME_MEDIA", "SET_MEDIA_VOLUME")):
-                            primary_act, secondary_act = a2, a1
-                    if isinstance(primary_act, dict):
-                        primary_act = dict(primary_act)
-                        if secondary_act:
-                            primary_act["secondary_action"] = secondary_act
+            if 2 <= len(comp_parts) <= 4:
+                sub_results = []
+                for sub_clause in comp_parts:
+                    r_sub = cls.execute(sub_clause, target_lang=target_lang, session=session, _allow_compound=False)
+                    if not isinstance(r_sub, dict) or not r_sub.get("text") or r_sub.get("intent") == "ai_general_assistance":
+                        r_sub = cls._resolve_compound_subclause_fallback(sub_clause, target_lang=target_lang, session=session)
+                    if isinstance(r_sub, dict) and r_sub.get("text") and r_sub.get("intent") != "ai_general_assistance":
+                        sub_results.append(r_sub)
+                    else:
+                        sub_results = []
+                        break
+
+                if len(sub_results) == len(comp_parts):
+                    priority_types = (
+                        "OPEN_MEDIA", "QUEUE_MEDIA", "STOP_MEDIA", "RESUME_MEDIA",
+                        "SET_MEDIA_VOLUME", "SEEK_MEDIA", "REMINDER_CREATED",
+                    )
+                    collected_actions = []
+                    for r_item in sub_results:
+                        act_item = r_item.get("action")
+                        if isinstance(act_item, dict):
+                            collected_actions.append(dict(act_item))
+
+                    primary_act = None
+                    ordered_actions = []
+                    for act_item in collected_actions:
+                        if primary_act is None and act_item.get("type") in priority_types:
+                            primary_act = dict(act_item)
+                        else:
+                            ordered_actions.append(dict(act_item))
+                    if primary_act is None and ordered_actions:
+                        primary_act = ordered_actions.pop(0)
+
+                    all_actions = ([dict(primary_act)] + [dict(x) for x in ordered_actions]) if primary_act else []
+                    if primary_act and ordered_actions:
+                        cursor = primary_act
+                        for extra_act in ordered_actions:
+                            nxt_copy = dict(extra_act)
+                            cursor["secondary_action"] = nxt_copy
+                            cursor = nxt_copy
+
+                    combined_texts = [str(r_item["text"]).strip() for r_item in sub_results if str(r_item.get("text") or "").strip()]
                     return {
-                        "text": f"{r1['text']} {r2['text']}".strip(),
-                        "expression": r2.get("expression") or r1.get("expression") or "HAPPY",
+                        "text": " ".join(combined_texts).strip(),
+                        "expression": sub_results[-1].get("expression") or sub_results[0].get("expression") or "HAPPY",
                         "intent": "multi_intent_compound",
                         "source": "cognitive_skills_engine",
                         "action": primary_act,
-                        "sub_intents": [r1.get("intent"), r2.get("intent")],
+                        "actions": all_actions,
+                        "sub_intents": [r_item.get("intent") for r_item in sub_results],
                         "routing_decision": decision,
                     }
 
         # 0.5 QUẢN LÝ NGỮ CẢNH HỘI THOẠI & ĐIỀU PHỐI LỆNH TIẾP DIỄN (MULTI-TURN CONTEXT RESOLVER)
-        followup_res = FollowupContextResolver.resolve(user_text, session=session, target_lang=target_lang)
+        _is_explicit_media_seek_or_queue = any(
+            k in lower_no for k in (
+                "phat lai tu dau", "nghe lai tu dau", "tua lai tu dau", "mo lai tu dau",
+                "replay song", "restart song", "tua di ", "tua nhanh ", "tua toi ", "tua den ", "tua lui ", "lui lai ",
+                "xep hang bai ", "vao danh sach", "vao hang doi", "mo tiep bai ", "phat tiep theo bai ",
+            )
+        )
+        followup_res = None if _is_explicit_media_seek_or_queue else FollowupContextResolver.resolve(user_text, session=session, target_lang=target_lang)
         if followup_res is not None:
             if "execution_contract" not in followup_res:
                 contract = ExecutionContract.create(
@@ -1288,10 +1415,12 @@ class AIAgentEngine:
                 rem_res["routing_decision"] = decision
                 return rem_res
 
-        # 0.95 BỘ NHỚ CÁ NHÂN BỀN VỮNG (USER MEMORY STORE)
+        # 0.95 BỘ NHỚ CÁ NHÂN BỀN VỮNG (USER MEMORY STORE — cô lập profile riêng cho phiên Kiosk)
         if UserMemoryStore.is_memory_command(user_text):
+            _mem_sid = str(getattr(session, "session_id", "") or "").strip() if session is not None else ""
+            _mem_profile = f"kiosk:{_mem_sid[:48]}" if _mem_sid.lower().startswith("kiosk") else "default"
             mem_res = cls._get_user_memory().execute_voice_command(
-                user_text, target_lang=target_lang
+                user_text, target_lang=target_lang, profile_id=_mem_profile
             )
             if mem_res is not None:
                 mem_res["routing_decision"] = decision
@@ -1355,10 +1484,133 @@ class AIAgentEngine:
             return temporal_res
 
 
-        # 3. DỪNG PHÁT NHẠC / VIDEO (STOP MEDIA ACTION — 5 NGÔN NGỮ)
+        # 3. DỪNG / TẠM DỪNG / PHÁT TIẾP / ÂM LƯỢNG / TUA / HÀNG ĐỢI NHẠC (MEDIA TRANSPORT & QUEUE)
+        if any(p in lower_no for p in ("tam dung nhac", "pause music", "暂停音乐")) or lower_no == "tam dung":
+            if session is not None:
+                session.set_media_playback_state("paused")
+            return {
+                "text": "Đã tạm dừng nhạc cho bạn rồi nhé." if (target_lang or "vi")[:2] != "en" else "Music paused.",
+                "expression": "IDLE",
+                "intent": "media_pause",
+                "action": {"type": "STOP_MEDIA", "status": "PAUSED"},
+            }
+
+        if any(p in lower_no for p in ("phat tiep nhac", "tiep tuc nhac", "mo lai nhac", "bat lai nhac", "resume music")) or lower_no == "phat tiep":
+            if session is not None:
+                session.set_media_playback_state("playing")
+            return {
+                "text": "Mình phát tiếp bài hát cho bạn ngay đây." if (target_lang or "vi")[:2] != "en" else "Resuming playback.",
+                "expression": "HAPPY",
+                "intent": "media_resume",
+                "action": {"type": "RESUME_MEDIA"},
+            }
+
+        # 3a. Điều chỉnh âm lượng nhạc (SET_MEDIA_VOLUME)
+        m_vol_pct = re.search(
+            r"(?:am\s+luong|volume|nhac|chinh\s+nhac|giam\s+am\s+luong|tang\s+am\s+luong)(?:\s+(?:nhac|xuong|len|con|ve|muc|to|at))*\s+(\d{1,3})\s*(?:%|phan\s+tram|percent)?",
+            lower_no,
+        )
+        if m_vol_pct and any(w in lower_no for w in ("am luong", "volume", "phan tram", "%", "nhac")):
+            pct_val = max(5, min(100, int(m_vol_pct.group(1))))
+            return {
+                "text": f"Đã chỉnh âm lượng nhạc về mức {pct_val}% rồi nhé." if (target_lang or "vi")[:2] != "en" else f"Set music volume to {pct_val}%.",
+                "expression": "HAPPY",
+                "intent": "media_volume",
+                "action": {"type": "SET_MEDIA_VOLUME", "volume_pct": pct_val},
+            }
+        if any(p in lower_no for p in ("nho nhac", "giam am luong", "ha am luong", "bot nhac", "volume down")):
+            return {
+                "text": "Đã hạ nhỏ âm lượng nhạc xuống cho bạn." if (target_lang or "vi")[:2] != "en" else "Lowered the music volume.",
+                "expression": "HAPPY",
+                "intent": "media_volume_down",
+                "action": {"type": "SET_MEDIA_VOLUME", "delta_pct": -25},
+            }
+        if any(p in lower_no for p in ("to nhac", "tang am luong", "van to nhac", "volume up")):
+            return {
+                "text": "Đã tăng âm lượng nhạc lên cho bạn." if (target_lang or "vi")[:2] != "en" else "Turned up the music volume.",
+                "expression": "HAPPY",
+                "intent": "media_volume_up",
+                "action": {"type": "SET_MEDIA_VOLUME", "delta_pct": 25},
+            }
+
+        # 3b. Tua bài hát & Phát lại từ đầu (SEEK_MEDIA)
+        if any(p in lower_no for p in ("phat lai tu dau", "nghe lai tu dau", "tua lai tu dau", "mo lai tu dau", "replay song", "restart song")):
+            return {
+                "text": "Đã tua bài hát phát lại từ đầu cho bạn nhé." if (target_lang or "vi")[:2] != "en" else "Restarted the current track from the beginning.",
+                "expression": "HAPPY",
+                "intent": "media_seek_restart",
+                "action": {"type": "SEEK_MEDIA", "mode": "restart", "position_sec": 0},
+            }
+        m_seek_abs = re.search(
+            r"\btua\s+(?:toi|den|sang)\s+(?:phut\s+(?:thu\s+)?)?(\d{1,2})\s*(?:phut|:)\s*(\d{1,2})?\s*(?:giay)?",
+            lower_no,
+        )
+        if m_seek_abs:
+            mins_v = int(m_seek_abs.group(1))
+            secs_v = int(m_seek_abs.group(2) or 0)
+            pos_sec = max(0, mins_v * 60 + secs_v)
+            return {
+                "text": f"Đã tua bài hát tới mốc {mins_v} phút {secs_v:02d} giây.",
+                "expression": "HAPPY",
+                "intent": "media_seek_absolute",
+                "action": {"type": "SEEK_MEDIA", "mode": "absolute", "position_sec": pos_sec},
+            }
+        m_seek_rel = re.search(
+            r"\b(tua\s+lui|lui\s+lai|tua\s+di|tua\s+nhanh|tua\s+tiep|tua)\s+(\d{1,3})\s*(giay|s|phut|p)\b",
+            lower_no,
+        )
+        if m_seek_rel:
+            dir_sign = -1 if ("lui" in m_seek_rel.group(1)) else 1
+            amt_v = int(m_seek_rel.group(2))
+            unit_v = m_seek_rel.group(3)
+            delta_sec = dir_sign * amt_v * (60 if unit_v.startswith("p") else 1)
+            verb_lbl = "lùi lại" if dir_sign < 0 else "tua tiếp"
+            return {
+                "text": f"Đã {verb_lbl} {abs(delta_sec)} giây cho bạn.",
+                "expression": "HAPPY",
+                "intent": "media_seek_relative",
+                "action": {"type": "SEEK_MEDIA", "mode": "relative", "delta_sec": delta_sec},
+            }
+
+        # 3c. Xếp bài hát vào Hàng đợi phát tiếp theo (QUEUE_MEDIA)
+        m_queue = re.match(
+            r"^(?:lumi\s+(?:ơi|oi)[,\s]*)?(?:hãy\s+|hay\s+)?(?:"
+            r"(?:thêm|them|xếp\s+hàng|xep\s+hang|cho)\s+(?:bài\s+hát|bai\s+hat|ca\s+khúc|ca\s+khuc|bài|bai|nhạc|nhac)?\s*(.+?)(?:\s+vào\s+(?:danh\s+sách(?:\s+phát)?|hàng\s+đợi)|(?:\s+vào\s+(?:danh\s+sach(?:\s+phat)?|hang\s+doi)))?|"
+            r"(?:mở\s+tiếp|mo\s+tiep|phát\s+tiếp(?:\s+theo)?|phat\s+tiep(?:\s+theo)?|bật\s+tiếp|bat\s+tiep)\s+(?:bài\s+hát|bai\s+hat|ca\s+khúc|ca\s+khuc|bài|bai)\s+(.+?)"
+            r")$",
+            user_text.strip(),
+            flags=re.IGNORECASE,
+        )
+        if m_queue and (
+            any(k in lower_no for k in ("xep hang", "vao danh sach", "vao hang doi", "mo tiep bai", "phat tiep bai", "phat tiep theo bai", "bat tiep bai"))
+            or (lower_no.startswith(("them bai ", "them ca khuc ")))
+        ):
+            raw_q_song = (m_queue.group(1) or m_queue.group(2) or "").strip(" .,!?")
+            raw_q_song = re.sub(r"\s+vào\s+(?:danh\s+sách(?:\s+phát)?|hàng\s+đợi).*$", "", raw_q_song, flags=re.I).strip()
+            raw_q_song = re.sub(r"\s+vao\s+(?:danh\s+sach(?:\s+phat)?|hang\s+doi).*$", "", raw_q_song, flags=re.I).strip()
+            raw_q_song = re.sub(r"\s+(?:đi|nhé|nha|di|nhe)$", "", raw_q_song, flags=re.I).strip()
+            if raw_q_song and strip_accents(raw_q_song.lower()) not in ("tiep theo", "khac", "nhac"):
+                q_label = raw_q_song[:1].upper() + raw_q_song[1:]
+                q_resolve = f"/api/media/resolve?q={urllib.parse.quote(raw_q_song)}&pick=0"
+                return {
+                    "text": f"Đã xếp '{q_label}' vào hàng đợi phát tiếp theo cho bạn nhé!",
+                    "expression": "HAPPY",
+                    "intent": "media_queue_add",
+                    "action": {
+                        "type": "QUEUE_MEDIA",
+                        "tool": "media_player",
+                        "player_mode": "mp3_bar",
+                        "title": q_label,
+                        "artist": "",
+                        "query": raw_q_song,
+                        "resolve_url": q_resolve,
+                    },
+                }
+
+        # 3d. DỪNG PHÁT NHẠC / VIDEO (STOP MEDIA ACTION — 5 NGÔN NGỮ)
         stop_media_patterns = [
             "dung nhac", "tat nhac", "dung video", "tat video", "dung phat",
-            "stop music", "pause music", "turn off music", "ngung phat",
+            "stop music", "turn off music", "ngung phat",
         ]
         stop_media_cjk = [
             "停止音乐", "关掉音乐", "暂停音乐", "不要放歌",
@@ -1440,21 +1692,21 @@ class AIAgentEngine:
                     "routing_decision": decision
                 }
             
-            # 2. Tra cứu động thông qua Scira Research Gateway
-            s_res = SciraResearchGateway.search(user_text, mode="web", target_lang=target_lang)
+            # 2. Tra cứu động thông qua LiveWebSearchTool
+            s_res = LiveWebSearchTool.search(user_text, mode="web", target_lang=target_lang)
             if s_res and s_res.get("status") == "SUCCESS":
                 contract = ExecutionContract.create(
                     task_id=task_id,
                     intent="music_knowledge_searched",
                     intent_group="MEDIA_CONTROL",
                     tool_name="web_search",
-                    target_environment="scira_research",
+                    target_environment="web_search",
                     input_parameters={"query": user_text},
                     execution_status=TaskStatus.SUCCEEDED,
                     started_at=t_start_iso,
                     finished_at=datetime.now(cls.VN_TZ).isoformat(),
                     structured_result=s_res,
-                    evidence={"engine": "scira_embedded"},
+                    evidence={"engine": "web_search_embedded"},
                     verification_status=VerificationStatus.VERIFIED_SUCCESS,
                     goal_verified=True
                 )
@@ -1468,7 +1720,7 @@ class AIAgentEngine:
                         "tool": "web_search",
                         "status": "SUCCESS",
                         "mode": "web",
-                        "engine": "scira_embedded",
+                        "engine": "web_search_embedded",
                         "title": s_res.get("title"),
                         "snippet": s_res.get("snippet"),
                         "source": s_res.get("source"),
@@ -1531,15 +1783,21 @@ class AIAgentEngine:
             "다른 노래", "다음 곡", "노래 바꿔", "다른 곡",
             "次の曲", "別の曲", "曲を変えて", "ほかの曲",
         ])
-        is_youtube_media = ("youtube" in lower_no and any(p in lower_no for p in ["bai", "nhac", "hat", "ca khuc", "video"]))
+        is_youtube_media = (any(yt_kw in lower_no for yt_kw in ("youtube", "ytb")) and any(p in lower_no for p in ["bai", "nhac", "hat", "ca khuc", "video"]))
 
         if (has_media_intent or cjk_next_media or any(p in lower_no for p in media_patterns) or is_youtube_media) and not is_music_question and not is_app_keyword:
             # 100% PHÂN GIẢI ĐỘNG THEO BỘ NÃO — KHÔNG DÙNG DANH SÁCH BÀI HÁT CỐ ĐỊNH!
-            clean_text = re.sub(r'\b(?:trên|qua|tren|vao)?\s*(?:youtube|mp3)\b', '', lower, flags=re.IGNORECASE).strip()
+            clean_text = re.sub(r'\b(?:trên|qua|tren|vao)?\s*(?:youtube|ytb|yt|mp3)\b', '', lower, flags=re.IGNORECASE).strip()
             clean_text = re.sub(r'[?!.,~]+$', '', clean_text).strip()
             clean_text = re.sub(r'\s+', ' ', clean_text)
 
             # Bóc tách tự do tên bài hát, ca sĩ, thể loại hoặc tâm trạng từ câu nói tự nhiên
+            clean_text = re.sub(
+                r'^(?:xin\s+chào|chào\s+bạn|chào\s+lumi|chào|hello|hi|hey)(?:\s+lumi|\s+bạn|\s+robot|\s+ơi)?[\s,!.;:]+',
+                '',
+                clean_text,
+                flags=re.IGNORECASE,
+            ).strip()
             media_prefix_pattern = re.compile(
                 r'^(?:lumi\s+|robot\s+|ơi\s+|oi\s+|tôi\s+muốn\s+|mình\s+muốn\s+|em\s+muốn\s+|toi\s+muon\s+|minh\s+muon\s+)?'
                 r'(?:'
@@ -1557,10 +1815,31 @@ class AIAgentEngine:
                 re.IGNORECASE
             )
             target = re.sub(media_prefix_pattern, '', clean_text).strip()
-            target = re.sub(r'\s+(?:đi|nhé|nha|với|giúp\s+mình|cho\s+mình|cho\s+tôi|di|nhe|nha)\s*$', '', target, flags=re.IGNORECASE).strip()
+            target = re.sub(
+                r'\s+(?:rồi|roi|sau\s+đó|sau\s+do|đồng\s+thời|dong\s+thoi)\s+(?:cho\s+biết|cho\s+biet|cho\s+mình\s+biết|hỏi|hoi|báo|bao|tra\s+cứu|dịch|dich|tính|tinh)\b.*$',
+                '',
+                target,
+                flags=re.IGNORECASE,
+            ).strip()
+            target = re.sub(
+                r'\s+(?:cho\s+(?:tôi|mình|em|anh|chị|bạn|tụi\s+mình|mọi\s+người)\s+nghe(?:\s+với|\s+thử|\s+chút|\s+tí|\s+nhé|\s+nha|\s+đi)?|nghe\s+(?:thử|với|chút|tí)|đi|nhé|nha|với|giúp\s+mình|cho\s+mình|cho\s+tôi|di|nhe|nha)\s*$',
+                '',
+                target,
+                flags=re.IGNORECASE,
+            ).strip()
+
+            # Nhận diện yêu cầu mở nhạc THEO SỞ THÍCH / GU ĐÃ GHI NHỚ XUYÊN PHIÊN
+            target_no = strip_accents(target.lower())
+            if any(p in target_no for p in ("theo gu cua minh", "minh thich", "yeu thich cua minh", "so thich cua minh", "gu cua minh")):
+                try:
+                    fav_row = cls._get_user_memory().get_memory("favorite_music")
+                    if fav_row and fav_row.get("mem_value"):
+                        target = str(fav_row["mem_value"]).strip()
+                        target_no = strip_accents(target.lower())
+                except Exception:
+                    pass
 
             # Nhận diện yêu cầu mở nhạc NGẪU NHIÊN / BÀI KHÁC (tuyệt đối không tìm bài hát tên là "khác"!)
-            target_no = strip_accents(target.lower())
             is_next_other_req = (
                 cjk_next_media
                 or target_no in (
@@ -1573,11 +1852,11 @@ class AIAgentEngine:
                 not target
                 or is_next_other_req
                 or target_no in (
-                    "ngau nhien", "bat ky", "gi do", "nao do", "gi hay", "hay hay",
+                    "ngau nhien", "bat ky", "bat ki", "gi do", "nao do", "gi hay", "hay hay",
                     "gi do hay hay", "nao hay", "random", "anything", "music", "song",
                     "nhac", "bai hat", "do", "nay", "nhe", "di"
                 )
-                or any(k in target_no for k in ("ngau nhien", "bat ky", "random", "bai gi cung duoc"))
+                or any(k in target_no for k in ("ngau nhien", "bat ky", "bat ki", "random", "bai gi cung duoc"))
             )
 
             hist_ids = [
@@ -2161,22 +2440,52 @@ class AIAgentEngine:
         if (not live_llm_online) and any(p in lower_no for p in ["chua hieu", "giai thich ky hon", "giai thich chi tiet hon", "noi ro hon", "lam ro hon"]):
             prev_context = ""
             if session and session.last_robot_utterance:
-                prev_context = session.last_robot_utterance
+                prev_context = str(session.last_robot_utterance).strip()
             elif session and session.last_user_utterance:
-                prev_context = session.last_user_utterance
+                prev_context = str(session.last_user_utterance).strip()
+
+            m_sec = re.search(
+                r"(?:phan|muc|y|buoc|dieu|point|part|step)\s*(?:thu\s*)?(nhat|mot|hai|ba|bon|nam|1|2|3|4|5)\b",
+                lower_no,
+            )
+            requested_idx = None
+            if m_sec:
+                tok = m_sec.group(1)
+                idx_map = {"nhat": 1, "mot": 1, "1": 1, "hai": 2, "2": 2, "ba": 3, "3": 3, "bon": 4, "4": 4, "nam": 5, "5": 5}
+                requested_idx = idx_map.get(tok)
 
             if prev_context:
-                elaboration = (
-                    f"Mình xin giải thích chi tiết và cụ thể hơn từ nội dung vừa trao đổi: Về điểm cốt lõi, "
-                    f"hệ thống hoạt động theo nguyên tắc tách biệt giữa suy luận và hành động. "
-                    f"Khi bạn đưa ra yêu cầu, Lumi không tự bịa đặt kết quả mà kích hoạt các công cụ thực tế "
-                    f"(như tra cứu web, mở ứng dụng hay định vị giờ hệ thống), sau đó kiểm tra kết quả thực tế rồi mới tổng hợp "
-                    f"câu trả lời chuẩn xác nhất cho bạn."
+                numbered_items = re.findall(r"(?:^|\n)\s*(?:\d+[\.\)]|\-)\s+(.+)", prev_context)
+                is_prev_refusal = any(
+                    mk in strip_accents(prev_context.lower())
+                    for mk in ("chua the", "khong the", "ngoai tuyen", "chua ket noi", "chua co")
                 )
+                if requested_idx is not None:
+                    if len(numbered_items) >= requested_idx:
+                        target_sec = numbered_items[requested_idx - 1].strip()
+                        elaboration = (
+                            f"Giải thích chi tiết mục thứ {requested_idx} từ câu trả lời trước: \"{target_sec}\". "
+                            "Nếu bạn muốn mình phân tích ví dụ hoặc áp dụng cụ thể hơn cho ý này, hãy nói rõ điểm bạn còn vướng nhé."
+                        )
+                    else:
+                        elaboration = (
+                            f"Câu trả lời ngay trước đó của mình không chia thành mục thứ {requested_idx} đánh số sẵn "
+                            f"(trước đó mình mới trao đổi: \"{prev_context[:140]}{'...' if len(prev_context) > 140 else ''}\"). "
+                            "Bạn có thể nhắc lại chủ đề hoặc nêu rõ ý bạn muốn mình giải thích kỹ hơn không?"
+                        )
+                elif is_prev_refusal:
+                    elaboration = (
+                        "Ở lượt ngay trước đó mình chưa thể giải đáp do đang thiếu kết nối hoặc dữ liệu cho yêu cầu ấy. "
+                        "Bạn hãy nêu cụ thể nội dung hoặc câu hỏi bạn cần giải thích để mình hỗ trợ trực tiếp nhé."
+                    )
+                else:
+                    elaboration = (
+                        f"Mình xin làm rõ thêm từ nội dung vừa trao đổi (\"{prev_context[:160]}{'...' if len(prev_context) > 160 else ''}\"): "
+                        "Bạn muốn mình đi sâu vào khái niệm, công thức hay ví dụ minh họa của ý nào trong phần trên?"
+                    )
             else:
                 elaboration = (
-                    "Mình luôn sẵn sàng giải thích chi tiết hơn cho bạn. Bạn có thể cho mình biết cụ thể phần nào trong câu hỏi "
-                    "mà bạn muốn chúng ta cùng đào sâu thêm không?"
+                    "Chúng ta chưa có nội dung trao đổi trước đó trong phiên này. Bạn hãy nêu rõ chủ đề hoặc phần bạn muốn mình giải thích kỹ hơn nhé!"
                 )
             return {
                 "text": elaboration,
@@ -2184,8 +2493,8 @@ class AIAgentEngine:
                 "intent": "contextual_followup",
                 "action": {
                     "type": "INFO_CARD",
-                    "title": "Giải thích chi tiết theo ngữ cảnh",
-                    "detail": "Duy trì mạch hội thoại liền trước và phân tích chuyên sâu."
+                    "title": "Làm rõ theo ngữ cảnh hội thoại",
+                    "detail": "Kiểm chứng trực tiếp nội dung lượt liền trước trước khi giải thích."
                 }
             }
 
@@ -2248,7 +2557,7 @@ class AIAgentEngine:
                         "status": "SUCCESS",
                         "query": s_res.get("query", ""),
                         "mode": s_res.get("mode", "web"),
-                        "engine": s_res.get("engine", "scira_embedded"),
+                        "engine": s_res.get("engine", "web_search_embedded"),
                         "title": s_res.get("title"),
                         "snippet": s_res.get("snippet"),
                         "source": s_res.get("source"),
@@ -2369,15 +2678,15 @@ class AIAgentEngine:
                         "intent": "language_translation"
                     }
 
-        # 11. KIẾN THỨC BÁCH KHOA MỞ
-        if any(p in lower_no for p in ["tai sao", "the nao la", "la gi"]):
-            if "tri tue nhan tao" in lower_no or "ai" in lower:
+        # 11. KIẾN THỨC BÁCH KHOA MỞ (chỉ dự phòng khi ngoại tuyến; tránh cướp câu hỏi suy luận khi LLM trực tuyến)
+        if (not live_llm_online) and any(p in lower_no for p in ["tai sao", "the nao la", "la gi"]):
+            if "tri tue nhan tao" in lower_no or bool(re.search(r"\bai\b", lower_no)):
                 return {
                     "text": "Trí tuệ nhân tạo (AI) là công nghệ mô phỏng trí tuệ con người trên máy tính, bao gồm khả năng học tập, tự suy luận và hiểu ngôn ngữ tự nhiên. Robot Lumi chính là một ứng dụng AI hiện thân kết hợp nhận diện giọng nói và cảm xúc!",
                     "expression": "PRAISING",
                     "intent": "knowledge_explanation"
                 }
-            if "robot" in lower_no:
+            if bool(re.search(r"\brobot\b", lower_no)):
                 return {
                     "text": "Robot là cỗ máy cơ điện tử có thể tự động hoặc bán tự động thực hiện các tác vụ phức tạp. Mình là Robot Lumi, được tích hợp các khớp servo điều hướng và phần mềm ROS 2 để tương tác trực quan cùng bạn!",
                     "expression": "PRAISING",
@@ -2405,7 +2714,141 @@ class EmbodiedReasoningAgent:
     VN_TZ = timezone(timedelta(hours=7))
     LAST_LLM_ERROR = ""
     _PROVIDER_COOLDOWN_UNTIL = {}
+    _MODEL_COOLDOWN_UNTIL = {}
     PROVIDER_COOLDOWN_SEC = 60.0
+    MODEL_COOLDOWN_SEC = 300.0
+    _HTTP_SESSION = None
+    _HTTP_SESSION_LOCK = threading.Lock()
+
+    @classmethod
+    def _get_http_session(cls):
+        if _requests_lib is None:
+            return None
+        if cls._HTTP_SESSION is None:
+            with cls._HTTP_SESSION_LOCK:
+                if cls._HTTP_SESSION is None:
+                    sess = _requests_lib.Session()
+                    adapter = _requests_lib.adapters.HTTPAdapter(pool_connections=12, pool_maxsize=24)
+                    sess.mount("https://", adapter)
+                    sess.mount("http://", adapter)
+                    cls._HTTP_SESSION = sess
+        return cls._HTTP_SESSION
+
+    @classmethod
+    def prewarm_connections(cls) -> bool:
+        """Mở sẵn kết nối HTTPS/TLS Keep-Alive tới Gemini API để lượt hỏi đầu không mất ~700ms bắt tay."""
+        sess = cls._get_http_session()
+        if sess is None:
+            return False
+        gemini_key = (
+            os.environ.get("GEMINI_API_KEY")
+            or os.environ.get("GOOGLE_API_KEY")
+            or os.environ.get("GOOGLE_GENERATIVE_AI_API_KEY")
+            or ""
+        ).strip()
+        if not gemini_key or not cls.is_real_api_key(gemini_key):
+            return False
+        try:
+            sess.head(
+                "https://generativelanguage.googleapis.com/v1beta/models",
+                headers={"x-goog-api-key": gemini_key, "User-Agent": "RobotLumi/11.0"},
+                timeout=(2.0, 2.5),
+            )
+            return True
+        except Exception:
+            return False
+
+    @classmethod
+    def _is_model_cooled_down(cls, model_name: str) -> bool:
+        key = str(model_name or "").strip().lower()
+        return bool(key) and time.time() < cls._MODEL_COOLDOWN_UNTIL.get(key, 0.0)
+
+    @classmethod
+    def _trip_model_cooldown(cls, model_name: str, seconds: float = None):
+        key = str(model_name or "").strip().lower()
+        if not key:
+            return
+        dur = cls.MODEL_COOLDOWN_SEC if seconds is None else float(seconds)
+        cls._MODEL_COOLDOWN_UNTIL[key] = time.time() + max(5.0, dur)
+
+    @classmethod
+    def _reset_model_cooldown(cls, model_name: str):
+        key = str(model_name or "").strip().lower()
+        if key:
+            cls._MODEL_COOLDOWN_UNTIL.pop(key, None)
+
+    @classmethod
+    def _classify_reasoning_tier(cls, text: str, vibe: str = "GENERAL_CHAT") -> str:
+        """Phân loại độ khó truy vấn <0.1ms: câu ngắn/cơ bản đi fast (0.4-1s), câu phân tích/so sánh/code đi reasoning (1-2s)."""
+        clean = (text or "").strip()
+        words = clean.split()
+        low_no = strip_accents(clean.lower())
+        deep_cues = (
+            "so sanh", "uu nhuoc", "uu diem", "nhuoc diem", "khac nhau", "khac biet",
+            "phan tich", "danh gia chi tiet", "chung minh", "thuat toan", "kien truc",
+            "viet code", "lap trinh", "sua loi", "debug", "toi uu hoa", "ke hoach", "lo trinh",
+            "compare", "analyze", "algorithm", "pros and cons", "architecture", "refactor",
+        )
+        if any(cue in low_no for cue in deep_cues):
+            return "reasoning"
+        if len(words) >= 18:
+            return "reasoning"
+        return "fast"
+
+    @staticmethod
+    def _protect_code_and_dunders(txt: str, keep_inline_ticks: bool = True) -> tuple:
+        """Bảo vệ khối code fenced/inline và định danh __dunder__ khỏi regex dọn Markdown."""
+        placeholders = {}
+        seq = [0]
+
+        def _put(prefix: str, val: str) -> str:
+            seq[0] += 1
+            key = f"\x00LUMI_{prefix}_{seq[0]}\x00"
+            placeholders[key] = val
+            return key
+
+        out = re.sub(
+            r"```[\s\S]*?```",
+            lambda m: _put("CBLK", m.group(0)),
+            txt,
+        )
+        out = re.sub(
+            r"`([^`\r\n]+)`",
+            lambda m: _put("INL", m.group(0) if keep_inline_ticks else m.group(1)),
+            out,
+        )
+        out = re.sub(
+            r"\b__[A-Za-z0-9_]+__\b",
+            lambda m: _put("DUND", m.group(0)),
+            out,
+        )
+        return out, placeholders
+
+    @staticmethod
+    def _restore_protected_tokens(txt: str, placeholders: dict) -> str:
+        out = txt
+        for key in reversed(list(placeholders.keys())):
+            out = out.replace(key, placeholders[key])
+        return out
+
+    @staticmethod
+    def _sanitize_stream_preview(raw_accum: str) -> str:
+        """Làm sạch nhẹ văn bản đang stream để không lọt Markdown thừa nhưng vẫn giữ khối code và __dunder__."""
+        txt = re.sub(r'^(?:Robot\s+Lumi|Lumi)\s*:\s*', '', raw_accum or '', flags=re.IGNORECASE)
+        txt = re.sub(r'\[\s*(?:PLAY_MUSIC\s*:[^\]]*|PAUSE_MUSIC|STOP_MUSIC|RESUME_MUSIC|NEXT_MUSIC)\s*\]?$', '', txt, flags=re.IGNORECASE)
+        txt, placeholders = EmbodiedReasoningAgent._protect_code_and_dunders(txt, keep_inline_ticks=True)
+        # Nếu có khối code mở dang dở ở cuối stream, giữ nguyên từ ``` trở đi
+        open_fence_idx = txt.find("```")
+        if open_fence_idx != -1:
+            head = txt[:open_fence_idx]
+            tail = txt[open_fence_idx:]
+            head = head.replace('**', '').replace('__', '')
+            head = re.sub(r'(?m)^\s*#+\s*', '', head)
+            txt = head + tail
+        else:
+            txt = txt.replace('**', '').replace('__', '')
+            txt = re.sub(r'(?m)^\s*#+\s*', '', txt)
+        return EmbodiedReasoningAgent._restore_protected_tokens(txt, placeholders).lstrip()
 
     @classmethod
     def _is_provider_cooled_down(cls, provider: str) -> bool:
@@ -2448,8 +2891,243 @@ class EmbodiedReasoningAgent:
             return True
         return False
 
+    _CODE_FILE_HINT_RE = re.compile(
+        r"([a-zA-Z0-9_./\\-]+\.(?:py|js|jsx|ts|tsx|html|css|json|yaml|yml|bat|ps1)\b|"
+        r"\b(?:engine\.py|app\.py|speech\.py|code_editor|agent_tools|tool_registry|lumi-studio-app|lumi_os/|robot-lumi-ui|StagingPatchTransaction|ToolRegistry)\b)",
+        flags=re.IGNORECASE,
+    )
+    _CODE_STRONG_PHRASE_RE = re.compile(
+        r"(?:\b(?:kiem tra code|check code|loi code|quet loi du an|kiem tra cu phap|test cu phap|"
+        r"hoan tac sua code|rollback.*code|lich su sua code|xem diff|chi tiet sua code|"
+        r"xem cau truc du an|liet ke file|danh sach file code|tim code|tra code|tim ham|tim trong code|"
+        r"sua code|fix code|chinh code|nang cap code|toi uu code|refactor code|audit code|doc code|phan tich code|"
+        r"code cua ban|code hien tai|code dang co|ma nguon du an|tu kiem tra code|"
+        r"chay pytest|chay unittest|chay test|py_compile|node --check|viet unit test|viet test cho|debug loi)\b|"
+        r"(?:sửa|chỉnh|fix|nâng cấp|tối ưu|refactor|audit|kiểm tra|phân tích|đọc|xóa|viết)\s+(?:lỗi\s+)?(?:trong\s+)?(?:mã nguồn|code\b|file\b|hàm\b|lớp\b|module\b|endpoint\b|routing\b))",
+        flags=re.IGNORECASE,
+    )
+    _CODE_DIRECT_CMD_RE = re.compile(
+        r"(?:hoàn tác|rollback|khôi phục|quay lại).*(?:sửa code|code|file vừa sửa|xóa)|"
+        r"(?:lịch sử|danh sách).*(?:sửa code|backup code|sao lưu code)|"
+        r"(?:xem diff|thay đổi vừa sửa|vừa sửa gì|chi tiết sửa code)|"
+        r"(?:xem cấu trúc dự án|liệt kê file|danh sách file code)|"
+        r"^(?:xem|đọc|mở)\s+(?:file|code)\s+|"
+        r"^(?:tìm code|tra code|tìm hàm|tìm trong code)\s+|"
+        r"(?:xóa|bỏ)\s*(?:dòng\s*\d+|(?:hàm|function|class|lớp)\s+[a-zA-Z_]|file\s+)",
+        flags=re.IGNORECASE,
+    )
+    _CODE_SYNTAX_ONLY_RE = re.compile(
+        r"^(?:hãy\s+)?(?:kiểm tra lỗi code|check lỗi code|kiểm tra cú pháp|test cú pháp|quét lỗi dự án)(?:\s+giúp\s+(?:mình|tôi|em))?[?!.]*$",
+        flags=re.IGNORECASE,
+    )
+    _NON_CODE_EXCLUDE_RE = re.compile(
+        r"\b(?:sua cau|sua loi ngu phap|sua phat am|fix sentence|grammar|tieng anh|tieng nhat|tieng han|tieng trung)\b",
+        flags=re.IGNORECASE,
+    )
+    _THEORY_ONLY_RE = re.compile(
+        r"\b(?:la gi|hoat dong nhu the nao|khai niem|nguyen ly|dinh nghia|what is|how does)\b",
+        flags=re.IGNORECASE,
+    )
+
     @classmethod
-    def generate_response(cls, user_text: str, target_lang: str = "vi", support_lang: str = "vi", session=None, context: dict = None) -> dict:
+    def _classify_code_task(cls, user_text: str, session=None) -> dict:
+        raw = str(user_text or "").strip()
+        if not raw:
+            return {"is_code_task": False, "kind": "none"}
+        low = raw.lower()
+        low_no = strip_accents(low)
+
+        try:
+            from lumi_os.ai.agent_tools import REGISTRY as _AGENT_REG
+            sess_k = str(getattr(session, "session_id", "default") or "default")
+            if _AGENT_REG.has_pending(sess_k):
+                return {"is_code_task": True, "kind": "pending_check"}
+        except Exception:
+            pass
+
+        if cls._NON_CODE_EXCLUDE_RE.search(low_no) and not cls._CODE_FILE_HINT_RE.search(raw):
+            return {"is_code_task": False, "kind": "none"}
+
+        has_file_hint = bool(cls._CODE_FILE_HINT_RE.search(raw))
+        if cls._CODE_DIRECT_CMD_RE.search(low) or cls._CODE_DIRECT_CMD_RE.search(low_no):
+            return {"is_code_task": True, "kind": "direct_code"}
+        if not has_file_hint and (cls._CODE_SYNTAX_ONLY_RE.search(low) or cls._CODE_SYNTAX_ONLY_RE.search(low_no)):
+            return {"is_code_task": True, "kind": "direct_code"}
+        has_strong_phrase = bool(cls._CODE_STRONG_PHRASE_RE.search(low_no))
+
+        if has_file_hint:
+            has_action = bool(re.search(
+                r"\b(kiem tra|check|audit|debug|loi|sua|chinh|fix|nang cap|toi uu|refactor|doc|xem|phan tich|chay|test|pytest|viet|xoa|them|cap nhat|doi)\b",
+                low_no,
+            ))
+            if has_action or has_strong_phrase:
+                return {"is_code_task": True, "kind": "multistep_code"}
+
+        if has_strong_phrase:
+            if cls._THEORY_ONLY_RE.search(low_no) and not has_file_hint and not re.search(
+                r"\b(sua|fix|nang cap|toi uu|refactor|audit|chay pytest|chay test|kiem tra code|loi code|code cua ban|code hien tai|code dang co)\b",
+                low_no,
+            ):
+                return {"is_code_task": False, "kind": "none"}
+            return {"is_code_task": True, "kind": "multistep_code"}
+
+        return {"is_code_task": False, "kind": "none"}
+
+    @classmethod
+    def _dispatch_code_task(
+        cls,
+        user_text: str,
+        target_lang: str = "vi",
+        session=None,
+        context: dict = None,
+        on_stream_chunk=None,
+    ) -> dict:
+        clean = str(user_text or "").strip()
+        if not clean:
+            return None
+        sess_k = str(getattr(session, "session_id", "default") or "default")
+        is_test = cls.is_test_environment()
+        if context:
+            s_id = str(context.get("session_id", "")).lower()
+            t_id = str(context.get("turn_id", "")).lower()
+            if s_id.startswith(("qa_", "mat_", "matrix_", "bench_", "sess_speed", "sess_a1", "automated_", "mock_", "dummy_")) or t_id.startswith(("qa_", "mat_", "matrix_", "bench_", "automated_", "mock_", "dummy_")):
+                is_test = True
+
+        # 1. Hàng đợi xác nhận thao tác rủi ro theo phiên
+        try:
+            from lumi_os.ai.agent_tools import try_handle_pending_confirmation as _try_confirm
+            conf_res = _try_confirm(clean, session_key=sess_k)
+            if conf_res and conf_res.get("text"):
+                return {
+                    "text": conf_res["text"],
+                    "expression": "HAPPY" if conf_res.get("ok") else "THINKING",
+                    "gesture": "NOD",
+                    "motor_pan": 90,
+                    "motor_tilt": 90,
+                    "intent": "tool_confirmation",
+                    "source": "agent_tools_confirm",
+                    "model": "lumi_tool_registry",
+                    "language": target_lang or "vi",
+                    "action": {
+                        "type": "TOOL_CONFIRMATION",
+                        "ok": bool(conf_res.get("ok")),
+                        "result": conf_res.get("result"),
+                    },
+                }
+        except Exception as _cfe:
+            print(f"[LUMI-CONFIRM] Loi: {_cfe}")
+
+        cls_info = cls._classify_code_task(clean, session=session)
+        if not cls_info.get("is_code_task") or cls_info.get("kind") == "pending_check":
+            return None
+
+        # 2. Lệnh code tức thời an toàn (hoàn tác, diff, lịch sử, cú pháp, đọc snippet, xóa tức thời)
+        if cls_info.get("kind") == "direct_code" and not is_test:
+            try:
+                from lumi_os.ai.code_editor import try_handle_code_command as _try_code_edit
+                code_res = _try_code_edit(clean)
+                if code_res and code_res.get("text"):
+                    return {
+                        "text": code_res["text"],
+                        "expression": "HAPPY" if code_res.get("ok") else "THINKING",
+                        "gesture": "NOD",
+                        "motor_pan": 90,
+                        "motor_tilt": 90,
+                        "intent": "code_editor_action",
+                        "source": "code_editor",
+                        "model": "lumi_code_editor",
+                        "language": target_lang or "vi",
+                        "action": {"type": "CODE_EDITOR_ACTION", "ok": bool(code_res.get("ok"))},
+                    }
+            except Exception as _ce:
+                print(f"[LUMI-CODE-EDITOR] Loi: {_ce}")
+
+        # 3. Nối trực tiếp vào vòng lặp Agent đa bước 5 pha ở agent_tools.py (Gemini + OpenAI-compatible)
+        try:
+            from lumi_os.ai import agent_tools as _at
+            wf_fn = _at.run_code_agent_workflow
+            is_mocked = (
+                getattr(wf_fn, "__module__", "") != "lumi_os.ai.agent_tools"
+                or getattr(_at.run_gemini_agent_with_tools, "__module__", "") != "lumi_os.ai.agent_tools"
+                or getattr(_at.run_openai_agent_with_tools, "__module__", "") != "lumi_os.ai.agent_tools"
+                or os.environ.get("LUMI_ALLOW_CODE_AGENT_IN_TEST") == "1"
+            )
+            if (not is_test) or is_mocked:
+                lang_str = {"vi": "tiếng Việt", "en": "English"}.get((target_lang or "vi")[:2], "tiếng Việt")
+                sys_prompt = cls._build_natural_system_prompt(
+                    lang_str,
+                    persona_style="sharp_expert",
+                    vibe_info={"vibe": "DEEP_ANALYTICAL", "prefer_question_ending": False},
+                    session=session,
+                    user_lang_code=target_lang or "vi",
+                )
+                hist_msgs = cls._build_recent_history_messages(session, max_items=6)
+                wf_res = wf_fn(
+                    user_text=clean,
+                    system_prompt=sys_prompt,
+                    history_messages=hist_msgs,
+                    session_key=sess_k,
+                    on_stream_chunk=on_stream_chunk,
+                )
+                if wf_res and wf_res.get("text"):
+                    out_txt, exp, ges = cls._clean_llm_output(wf_res["text"], clean, "DEEP_ANALYTICAL")
+                    return {
+                        "text": out_txt or wf_res["text"],
+                        "expression": exp if wf_res.get("ok") else "THINKING",
+                        "gesture": ges,
+                        "motor_pan": 90,
+                        "motor_tilt": 90,
+                        "intent": "code_agent_multistep",
+                        "source": f"agent_tools_{wf_res.get('provider') or 'multistep'}",
+                        "model": wf_res.get("model") or "lumi_code_agent",
+                        "language": target_lang or "vi",
+                        "action": {
+                            "type": "CODE_AGENT_EXECUTION",
+                            "ok": bool(wf_res.get("ok")),
+                            "tools_used": list(wf_res.get("tools_used") or []),
+                            "circuit_breaker": wf_res.get("circuit_breaker"),
+                            "provider": wf_res.get("provider", ""),
+                        },
+                    }
+        except Exception as _ae:
+            print(f"[LUMI-CODE-AGENT] Loi: {_ae}")
+
+        # Fallback an toàn không rời sang Web Search / SELF_DIAGNOSIS nếu offline hoặc đang test
+        try:
+            from lumi_os.ai.code_editor import check_project_health as _chk_health
+            low_no = strip_accents(clean.lower())
+            if any(k in low_no for k in ("kiem tra", "check", "cu phap", "loi", "audit", "test")):
+                h_res = _chk_health()
+                return {
+                    "text": h_res.get("text") or "Đã chạy kiểm tra cú pháp dự án.",
+                    "expression": "HAPPY" if h_res.get("ok") else "THINKING",
+                    "gesture": "NOD",
+                    "motor_pan": 90,
+                    "motor_tilt": 90,
+                    "intent": "code_agent_multistep",
+                    "source": "code_agent_health_fallback",
+                    "model": "lumi_code_editor",
+                    "language": target_lang or "vi",
+                    "action": {"type": "CODE_HEALTH_CHECK", "ok": bool(h_res.get("ok"))},
+                }
+        except Exception:
+            pass
+
+        return {
+            "text": "Yêu cầu kiểm tra/sửa code đã được định tuyến tới bộ xử lý mã nguồn đa bước, nhưng hiện chưa có backend LLM hoạt động để tự động thực thi bản vá.",
+            "expression": "THINKING",
+            "gesture": "THINKING_NOD",
+            "motor_pan": 90,
+            "motor_tilt": 90,
+            "intent": "code_agent_multistep",
+            "source": "code_agent_offline_guard",
+            "model": "lumi_code_agent",
+            "language": target_lang or "vi",
+            "action": {"type": "CODE_AGENT_OFFLINE_GUARD", "ok": False},
+        }
+
+    @classmethod
+    def generate_response(cls, user_text: str, target_lang: str = "vi", support_lang: str = "vi", session=None, context: dict = None, on_stream_chunk=None, allow_cloud_override: bool = True) -> dict:
         clean = user_text.strip()
         if not clean:
             return {
@@ -2463,18 +3141,19 @@ class EmbodiedReasoningAgent:
                 "model": "lumi_embodied_v2"
             }
 
-        # Kiểm tra lượt chạy kiểm thử tự động (pytest / test matrix / latency budget)
+        # Kiểm tra lượt chạy kiểm thử tự động (chỉ dùng cờ môi trường hoặc tiền tố test nội bộ tường minh)
+        _INTERNAL_TEST_PREFIXES = ("qa_", "mat_", "matrix_", "bench_", "sess_speed", "sess_a1", "automated_", "mock_", "dummy_")
         is_test = cls.is_test_environment()
         if session is not None:
             tc = getattr(session, 'turn_context', None)
             s_id = str(getattr(session, 'session_id', '') or getattr(tc, 'session_id', '') or '').lower()
             t_id = str(getattr(tc, 'turn_id', '') or getattr(session, 'active_turn_id', '') or '').lower()
-            if any(m in s_id or m in t_id for m in ["test", "qa_", "mat_", "matrix", "stress", "perf", "phase1", "bench", "mock", "dummy", "automated", "turn_0", "turn_s", "sess_speed", "sess_a1"]):
+            if s_id.startswith(_INTERNAL_TEST_PREFIXES) or t_id.startswith(_INTERNAL_TEST_PREFIXES):
                 is_test = True
         if context:
             s_id = str(context.get("session_id", "")).lower()
             t_id = str(context.get("turn_id", "")).lower()
-            if any(m in s_id or m in t_id for m in ["test", "qa_", "mat_", "matrix", "stress", "perf", "phase1", "bench", "mock", "dummy", "automated", "turn_0", "turn_s", "sess_speed", "sess_a1"]):
+            if s_id.startswith(_INTERNAL_TEST_PREFIXES) or t_id.startswith(_INTERNAL_TEST_PREFIXES):
                 is_test = True
 
         persona_style = (
@@ -2487,12 +3166,44 @@ class EmbodiedReasoningAgent:
             persona_style = "adaptive"
         vibe_info = cls.analyze_user_vibe(clean, session=session)
 
+        # Tra loi tuc thi (< 2ms, 0 mang) neu la cau hoi ngay/gio/thu/dem nguoc
+        try:
+            _t_res = TemporalDateTimeEngine.resolve(clean, target_lang=target_lang or "vi")
+            if _t_res and _t_res.get("text"):
+                return {
+                    "text": _t_res["text"],
+                    "expression": "HAPPY",
+                    "gesture": "NOD",
+                    "motor_pan": 90,
+                    "motor_tilt": 90,
+                    "intent": "temporal_local_instant",
+                    "source": "temporal_local",
+                    "model": "temporal_engine",
+                    "language": target_lang or "vi",
+                }
+        except Exception:
+            pass
+
+        # 0. Bộ phân loại ưu tiên & thực thi tác vụ code đa bước (trước LLM 1 lượt cũ)
+        _code_dispatch = cls._dispatch_code_task(
+            clean,
+            target_lang=target_lang or "vi",
+            session=session,
+            context=context,
+            on_stream_chunk=on_stream_chunk,
+        )
+        if _code_dispatch and _code_dispatch.get("text"):
+            return _code_dispatch
+
         # 1. Thử kết nối mô hình LLM theo thứ tự LLM_FAILOVER_ORDER & kiểm soát trần Cloud LLM ngày
-        if not is_test:
-            effective_lang = target_lang
+        if not is_test and allow_cloud_override:
+            effective_lang = target_lang or "vi"
             detected_l = detect_language(clean)
-            if detected_l in ["zh", "en", "ja", "ko"] and (target_lang == "vi" or not target_lang):
+            _vi_diacritics_in = bool(re.search(r"[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]", clean.lower()))
+            if detected_l in ["zh", "ja", "ko"] and (effective_lang == "vi" or not effective_lang):
                 effective_lang = detected_l
+            elif detected_l == "en" and not _vi_diacritics_in and len(re.findall(r"\b[a-zA-Z]{2,}\b", clean)) >= 3:
+                effective_lang = "en"
 
             rag_context = cls._retrieve_campus_rag_context(
                 clean,
@@ -2501,7 +3212,7 @@ class EmbodiedReasoningAgent:
                 lang=effective_lang,
             )
             sec_guard = (context or {}).get("security_guard")
-            allow_cloud = True if sec_guard is None else bool(sec_guard.can_use_cloud_llm())
+            allow_cloud = (True if sec_guard is None else bool(sec_guard.can_use_cloud_llm())) and _has_internet_fast()
             raw_order = os.environ.get("LLM_FAILOVER_ORDER", "kb,gemini,openai,ollama,offline_rules")
             failover_order = [x.strip().lower() for x in raw_order.split(",") if x.strip()] or ["gemini", "openai", "ollama"]
 
@@ -2517,7 +3228,8 @@ class EmbodiedReasoningAgent:
                     if can_call_oai:
                         res = cls._call_openai(
                             clean, effective_lang, openai_key or "local", session,
-                            rag_context=rag_context, persona_style=persona_style, vibe_info=vibe_info
+                            rag_context=rag_context, persona_style=persona_style, vibe_info=vibe_info,
+                            on_stream_chunk=on_stream_chunk,
                         )
                         if res:
                             cls._reset_provider_cooldown("openai")
@@ -2537,7 +3249,8 @@ class EmbodiedReasoningAgent:
                     if gemini_key and gemini_key != "local_mock" and gemini_key.startswith(("AIza", "AQ.")):
                         res = cls._call_gemini(
                             clean, effective_lang, gemini_key, session,
-                            rag_context=rag_context, persona_style=persona_style, vibe_info=vibe_info
+                            rag_context=rag_context, persona_style=persona_style, vibe_info=vibe_info,
+                            on_stream_chunk=on_stream_chunk,
                         )
                         if res:
                             cls._reset_provider_cooldown("gemini")
@@ -2569,6 +3282,26 @@ class EmbodiedReasoningAgent:
                             res["persona_style"] = persona_style
                             res["vibe"] = vibe_info["vibe"]
                             return res
+
+        # 1b. Khi mất mạng / không gọi được Gemini: trả thẳng đoạn trích dẫn gốc từ SQLite FTS5 kèm tên file nguồn
+        try:
+            from lumi_os.ai.offline_rag import DEFAULT_DB_PATH as _KB_DB, search_offline_answer as _fts_offline_ans
+            if _KB_DB.is_file():
+                _off_ans = _fts_offline_ans(clean, top_k=3)
+                if _off_ans:
+                    return {
+                        "text": _off_ans,
+                        "expression": "SPEAKING",
+                        "gesture": "NOD",
+                        "motor_pan": 90,
+                        "motor_tilt": 90,
+                        "intent": "offline_rag_fts5",
+                        "source": "sqlite_fts5_offline",
+                        "model": "sqlite_fts5_bm25",
+                        "language": target_lang or "vi",
+                    }
+        except Exception:
+            pass
 
         # 2. Động cơ Nhận thức & Giao tiếp Đa sắc thái Nội bộ Siêu tốc (0ms Latency)
         # Được sử dụng khi chưa nối LLM hoặc trong môi trường kiểm thử tự động
@@ -2607,7 +3340,7 @@ class EmbodiedReasoningAgent:
         lower_no = strip_accents(lower)
         snippets = []
 
-        # Anti-hijack guards (#48): software libraries, external hospitals, neural networks != HPC campus locations
+        # Anti-hijack guards (#48): software libraries, external hospitals, neural networks, sports injuries != HPC campus locations
         is_software_library = any(k in lower_no for k in (
             "thu vien python", "thu vien pandas", "thu vien numpy", "thu vien react", "thu vien js",
             "thu vien javascript", "thu vien c++", "thu vien java", "thu vien code", "thu vien ai",
@@ -2615,12 +3348,31 @@ class EmbodiedReasoningAgent:
         ))
         is_external_hospital = any(k in lower_no for k in ("benh vien", "phong kham", "cap cuu 115", "bac si chuyen khoa"))
         is_tech_network = any(k in lower_no for k in ("mang neural", "mang no ron", "mang xa hoi", "mang may tinh", "mang luoi", "an ninh mang"))
+        is_sports_health = any(k in lower_no for k in ("chan thuong", "phuc hoi sau", "tap luyen", "dau co", "dau khop"))
+        is_social_or_general = bool(re.search(
+            r'\b(?:xin chao|chao|hello|hi|hey|cam on|tam biet|bye|khoe khong|xin loi|xin phep|ten toi la|minh ten la|vua hoi gi|bau troi|tieu hoa|thoi tiet|tai chinh apple|tieng anh giao tiep)\b',
+            lower_no,
+        ))
+        if is_social_or_general:
+            return ""
+
+        # 0. Tra cứu SQLite FTS5 BM25 (data/knowledge.db - 0 RAM, < 5ms)
+        try:
+            from lumi_os.ai.offline_rag import DEFAULT_DB_PATH as _KB_DB, search_context as _fts_search_ctx
+            if _KB_DB.is_file():
+                _off_ctx = _fts_search_ctx(text, top_k=4)
+                if _off_ctx:
+                    snippets.append(_off_ctx)
+        except Exception:
+            pass
 
         # 1. Tra cứu địa điểm khuôn viên trường
         for lk, loc in CAMPUS_LOCATIONS.items():
             if "thu_vien" in lk and is_software_library:
                 continue
             if "phong_y_te" in lk and is_external_hospital:
+                continue
+            if "the_thao" in lk and is_sports_health:
                 continue
             loc_name = loc.get("name_vi", "").lower()
             loc_key_readable = lk.replace("_", " ")
@@ -2672,7 +3424,8 @@ class EmbodiedReasoningAgent:
             if overview:
                 snippets.append(f"- Tổng quan nhà trường: {overview}")
 
-        # 4. Hybrid Vector (Qdrant + Gemini Embedding) + Okapi BM25 RAG trên kb_seed + Tài liệu upload + LearnedKnowledge
+        # 4. Hybrid RAG siêu tốc: luôn chạy BM25 trong RAM (~1ms) trước để tránh độ trễ +720ms embedding
+        # và không bơm tài liệu khuôn viên lạc đề vào câu hỏi kiến thức/suy luận tổng quát.
         if not (is_software_library or is_external_hospital or is_tech_network):
             active_rag = rag_engine
             if active_rag is None:
@@ -2682,8 +3435,63 @@ class EmbodiedReasoningAgent:
                     active_rag = None
             if active_rag is not None:
                 try:
-                    rag_res = active_rag.search(text, top_k=3, lang_hint=lang or "vi", min_score=0.25)
-                    for hit in (rag_res.get("results") or []):
+                    has_custom_docs = bool(hasattr(active_rag, "has_custom_documents") and active_rag.has_custom_documents())
+                    campus_or_doc_hint = bool(snippets) or any(
+                        kw in lower_no for kw in (
+                            "hpc", "khuon vien", "toa nha", "tang ", "sinh vien",
+                            "hoc phi", "tin chi", "lich thi", "tot nghiep", "thu vien", "canteen",
+                            "ky tuc xa", "robot lumi", "bao cao do an", "do an", "bien ban",
+                            "nghiem thu", "soak test", "offline audio", "ma nguon du an",
+                            "tai lieu noi bo", "theo tai lieu", "trong tai lieu", "quy che",
+                            "tuyen sinh", "hoc bong", "mcp", "docs/",
+                        )
+                    )
+                    # Bước 4a: Chỉ tra RAG khi câu hỏi thực sự hướng tới trường/tài liệu nội bộ hoặc khớp cực chặt
+                    if not campus_or_doc_hint:
+                        hits = []
+                    else:
+                        fast_min = 0.36
+                        if has_custom_docs and hasattr(active_rag, "agentic_search"):
+                            rag_res = active_rag.agentic_search(
+                                text, top_k=4, lang_hint=lang or "vi",
+                                max_rounds=2, allow_remote_embed=False,
+                            )
+                        else:
+                            rag_res = active_rag.search(
+                                text, top_k=3, lang_hint=lang or "vi",
+                                min_score=fast_min, allow_remote_embed=False,
+                                enable_graph_hop=True,
+                            )
+                        hits = [
+                            h for h in (rag_res.get("results") or [])
+                            if (
+                                float(h.get("vector_score", 0.0)) >= 0.58
+                                or (
+                                    int(h.get("matched_terms", 0)) >= 2
+                                    and float(h.get("cosine_score", 0.0)) >= 0.22
+                                )
+                                or (
+                                    int(h.get("graph_hop", 0)) == 2
+                                    and int(h.get("matched_terms", 0)) >= 1
+                                    and float(h.get("hybrid_score", 0.0)) >= 0.45
+                                )
+                            )
+                        ]
+                        # Bước 4b: Chỉ gọi Vector Embedding online nếu liên quan trường/tài liệu upload và BM25 chưa khớp mạnh
+                        if not hits and campus_or_doc_hint:
+                            rag_res = active_rag.search(
+                                text, top_k=3, lang_hint=lang or "vi",
+                                min_score=0.48, allow_remote_embed=True,
+                            )
+                            hits = [
+                                h for h in (rag_res.get("results") or [])
+                                if float(h.get("vector_score", 0.0)) >= 0.58
+                                or (
+                                    float(h.get("cosine_score", 0.0)) >= 0.28
+                                    and float(h.get("query_coverage", 0.0)) >= 0.55
+                                )
+                            ]
+                    for hit in hits:
                         cid = hit.get("citation_id") or "KB"
                         title = str(hit.get("title") or "").strip()
                         content = str(hit.get("content") or "").strip()
@@ -2981,6 +3789,7 @@ class EmbodiedReasoningAgent:
 
             luma_pct = round((brightness / 255.0) * 100.0, 1)
             primary_dist_m = face_details[0]["est_distance_m"] if face_details else None
+            is_blank_or_occluded = bool(std_dev < 3.0 or (brightness < 5.0 and std_dev < 6.0))
 
             return {
                 "success": True,
@@ -2993,15 +3802,16 @@ class EmbodiedReasoningAgent:
                 "luma_pct": luma_pct,
                 "est_distance_m": primary_dist_m,
                 "resolution": f"{w_img}x{h_img}",
+                "is_blank_or_occluded": is_blank_or_occluded,
                 "optical_metrics": {
                     "lux_est": lux_est,
                     "brightness": round(brightness, 1),
                     "luma_pct": luma_pct,
                     "contrast_score": round(std_dev, 1),
-                    "lighting_quality": lighting_quality,
+                    "lighting_quality": "BLANK_OR_OCCLUDED" if is_blank_or_occluded else lighting_quality,
                     "resolution": f"{w_img}x{h_img}"
                 },
-                "spatial_summary": spatial_summary
+                "spatial_summary": "Khung hình trống hoặc ống kính bị che tối hoàn toàn." if is_blank_or_occluded else spatial_summary
             }
         except Exception as e:
             return {"success": False, "entity_count": 0, "people_count": 0, "face_count": 0, "body_count": 0, "faces": [], "error": str(e)}
@@ -3023,26 +3833,44 @@ class EmbodiedReasoningAgent:
         if any(m in raw or m in no_acc for m in ['cam on', 'cảm ơn', 'bai truoc', 'bài trước', 'bai tiep', 'bài tiếp', 'phat tiep', 'dung lai']):
             return False
 
-        keywords = [
-            "camera", "qua cam", "trong cam", "tren cam", "truoc cam", "may anh", "máy ảnh", "ong kinh", "ống kính",
-            "may nguoi", "mấy người", "bao nhieu nguoi", "bao nhiêu người", "co nguoi", "có người", "dem nguoi", "đếm người",
-            "co may", "có mấy", "co ai khong", "có ai không", "ban thay gi", "bạn thấy gì", "nhin xem", "nhìn xem",
-            "truoc mat", "trước mặt", "trong phong", "trong phòng", "guong mat", "gương mặt",
-            "ai trong", "ai dang", "ai đang", "ai truoc", "ai trước", "thay ai", "thấy ai",
-            "nhin ai", "nhìn ai", "co ai", "có ai", "khuon mat", "khuôn mặt", "nhan dien", "nhận diện",
-            "so may", "đây là số", "day la so", "may ngon", "mấy ngón", "ngon tay", "ngón tay",
-            "day la gi", "đây là gì", "cai nay", "cái này", "tren tay", "trên tay",
-            "nhin thay", "nhìn thấy", "thay toi", "thấy tôi", "thay minh", "thấy mình",
-            "dang thay", "đang thấy", "quan sat", "quan sát", "trong thay", "trông thấy", "xem toi", "xem tôi",
-            "ao gi", "áo gì", "mau gi", "màu gì", "mac gi", "mặc gì", "deo kinh", "đeo kính",
-            "dang lam gi", "đang làm gì", "vay tay", "vẫy tay", "gio tay", "giơ tay", "cu chi", "cử chỉ",
-            "in camera", "how many people", "who is", "what is this", "can you see", "look at me",
-            "phan tich khong gian", "phân tích không gian", "khoang cach", "khoảng cách", "cu ly", "cự ly"
+        explicit_visual_phrases = [
+            "camera", "webcam", "qua cam", "trong cam", "tren cam", "truoc cam", "may anh", "ong kinh",
+            "khung hinh", "trong anh", "buc anh", "tam anh", "tam hinh", "anh nay", "hinh nay",
+            "tren man hinh", "man hinh nay", "ban thay gi", "bạn thấy gì", "nhin thay gi", "nhìn thấy gì",
+            "nhin xem", "nhìn xem", "nhin thay toi", "nhìn thấy tôi", "nhin thay minh", "nhìn thấy mình",
+            "thay toi", "thấy tôi", "thay minh", "thấy mình", "xem toi", "xem tôi", "xem minh", "xem mình",
+            "truoc mat", "trước mặt", "tren tay", "trên tay", "dang cam", "đang cầm", "cam tren tay", "cầm trên tay",
+            "guong mat", "gương mặt", "khuon mat", "khuôn mặt", "may ngon", "mấy ngón", "ngon tay", "ngón tay",
+            "day la so may", "đây là số mấy", "vay tay", "vẫy tay", "gio tay", "giơ tay", "cu chi", "cử chỉ",
+            "in camera", "on camera", "can you see", "look at me", "on my screen", "in front of you",
+            "what am i holding", "what am i wearing", "phan tich khong gian", "phân tích không gian",
         ]
-        for k in keywords:
+        for k in explicit_visual_phrases:
             pattern = r'(?<![a-z0-9])' + re.escape(k) + r'(?![a-z0-9])'
             if re.search(pattern, raw) or re.search(pattern, no_acc):
                 return True
+
+        visual_context_cues = (
+            "camera", "cam ", "qua cam", "trong cam", "truoc cam", "anh ", "hinh ", "man hinh",
+            "truoc mat", "tren tay", "dang cam", "mat toi", "mat minh", "ban nhin", "nhin ",
+            "photo", "image", "picture", "frame", "screen", "holding", "my hand", "in front",
+        )
+        has_visual_anchor = any(vc in no_acc or vc in raw for vc in visual_context_cues)
+        if has_visual_anchor:
+            anchored_visual_phrases = [
+                "may nguoi", "mấy người", "bao nhieu nguoi", "bao nhiêu người", "co nguoi", "có người", "dem nguoi", "đếm người",
+                "co ai", "có ai", "ai trong", "ai dang", "ai đang", "ai truoc", "ai trước", "thay ai", "thấy ai", "nhin ai", "nhìn ai",
+                "day la gi", "đây là gì", "cai nay", "cái này", "ao gi", "áo gì", "mau gi", "màu gì", "mac gi", "mặc gì", "deo kinh", "đeo kính",
+                "dang lam gi", "đang làm gì", "how many people", "who is", "what is this", "khoang cach", "khoảng cách", "cu ly", "cự ly",
+            ]
+            for k in anchored_visual_phrases:
+                pattern = r'(?<![a-z0-9])' + re.escape(k) + r'(?![a-z0-9])'
+                if re.search(pattern, raw) or re.search(pattern, no_acc):
+                    return True
+
+        clothing_self_re = re.search(r"\b(?:toi|minh|em|robot)\s+(?:dang\s+)?(?:mac\s+ao|mac\s+gi|deo\s+kinh|cam\s+gi)\b", no_acc)
+        if clothing_self_re:
+            return True
 
         for cjk in ['几个人', '这是什么', '几张脸', '몇 명', '사람 몇', '何人', '見えますか']:
             if cjk in raw:
@@ -3051,34 +3879,30 @@ class EmbodiedReasoningAgent:
         return False
 
     @classmethod
-    def _vision_prompt(cls, text: str, lang: str, cv_metrics: dict = None) -> str:
+    def _vision_prompt(cls, text: str, lang: str, cv_metrics: dict = None,
+                       persona_style: str = "adaptive", voice_mode: bool = False) -> str:
         lang_names = {
             "vi": "tiếng Việt", "en": "English", "zh": "中文",
             "ko": "한국어", "ja": "日本語",
         }
         target = lang_names.get((lang or "vi").lower(), "tiếng Việt")
-        question = (text or "").strip() or "Bạn nhìn thấy gì trong camera?"
-        prompt = (
-            "Bạn là Robot Lumi - robot trợ lý thông minh cao cấp được trang bị camera AI và cảm biến thị giác máy tính OpenCV biên, đang đối thoại 1:1 trực diện với người dùng.\n"
-            f'Người dùng hỏi bạn qua camera: "{question}"\n'
-            f"Hãy QUAN SÁT KỸ hình ảnh từ camera và số liệu trắc lượng thị giác OpenCV bên dưới để trả lời trực tiếp bằng {target} theo phong cách chuyên gia AI thông thái, sâu sắc, khoa học, đầy đủ thông tin nhưng tự nhiên, xưng 'mình' và gọi 'bạn'. Tuyệt đối KHÔNG dùng emoji hay ký hiệu đồ chơi.\n"
-            "Quy chuẩn phân tích thị giác chuyên sâu (Computer Vision Analysis Standards):\n"
-            "1. Định lượng & Định vị thực thể: Xác định chính xác số lượng người/khuôn mặt có mặt trong khung hình camera. Chỉ rõ vị trí không gian (ví dụ: ở trung tâm tầm nhìn hay lệch sang trái/phải) và cự ly ước tính (ví dụ: khoảng 0.5 - 0.7 mét).\n"
-            "2. Diện mạo, Ánh mắt & Biểu cảm: Nhận diện hướng nhìn ánh mắt (nhìn thẳng vào camera hay nhìn lệch), nét mặt (tập trung, mỉm cười, bình thản), trang phục (màu sắc áo), phụ kiện (kính mắt, mũ) nếu có.\n"
-            "3. Cử chỉ & Vật thể: Nhận diện cử chỉ tay (giơ ngón tay, vẫy tay, ra hiệu) hoặc đồ vật, tài liệu người dùng đang cầm trước camera.\n"
-            "4. Môi trường quang học: Đánh giá điều kiện ánh sáng (độ sáng tốt, rõ nét hay thiếu sáng) và chất lượng bám bắt quang học.\n"
-            "5. Nếu khung hình tối đen hoàn toàn hoặc không có người, hãy giải thích rõ ràng và hướng dẫn người dùng chỉnh góc máy hoặc bật đèn.\n"
+        question = (text or "").strip() or "Bạn nhìn thấy gì trong khung hình?"
+        is_nh = (persona_style == "ngoc_huyen") and (lang or "vi").lower().startswith("vi")
+        style_note = (
+            "Trả lời theo phong cách Ngọc Huyền Nam Bộ tự nhiên, gần gũi, xưng 'mình' - 'bạn' (dùng nhẹ nhàng 'nha', 'nè'). "
+            if is_nh else
+            "Trả lời tự nhiên, thông minh, thân thiện, xưng 'mình' và gọi 'bạn'. "
         )
-        if cv_metrics and isinstance(cv_metrics, dict) and cv_metrics.get("success"):
-            summary = cv_metrics.get("spatial_summary", "")
-            lux = cv_metrics.get("optical_metrics", {}).get("lux_est", round(cv_metrics.get("brightness", 0) * 2.2, 1))
-            prompt += (
-                f"\n[Số liệu tham khảo OpenCV thời gian thực: {summary} "
-                f"(Độ sáng: {cv_metrics.get('brightness', 0)}/255, Quang thông ước tính: {lux} Lux, "
-                f"Độ phân giải: {cv_metrics.get('resolution', '640x480')}). "
-                "Lưu ý: hãy ưu tiên quan sát trực tiếp hình ảnh thật để đếm chính xác số người (kể cả góc nghiêng, bị che một phần hoặc quay lưng) thay vì chỉ tin số đếm Haar.]\n"
-            )
-        return prompt
+        brevity_note = (
+            "Đang hội thoại giọng nói trực tiếp: chỉ trả lời đúng trọng tâm câu hỏi trong 1-2 câu ngắn gọn, súc tích, tuyệt đối không liệt kê dài dòng, không dùng ký hiệu markdown và TUYỆT ĐỐI KHÔNG nhắc các thuật ngữ nội bộ như 'OpenCV', 'CENTER_FOCUS', 'LEFT_FRAME', 'thực thể người' hay 'quang thông Lux'."
+            if (voice_mode or is_nh) else
+            "Trả lời đi thẳng vào câu hỏi của người dùng dựa trên những gì bạn thực sự nhìn thấy trong ảnh, tự nhiên, rõ ràng, không dùng emoji và không đọc mã kỹ thuật kiểu 'CENTER_FOCUS' hay 'OpenCV'."
+        )
+        return (
+            f"Bạn là trợ lý AI Lumi đang nhìn trực tiếp qua camera/màn hình của người dùng.\n"
+            f'Người dùng nói: "{question}"\n'
+            f"Hãy quan sát hình ảnh đính kèm và phản hồi bằng {target}. {style_note}{brevity_note}"
+        )
 
     @classmethod
     def _call_vision_openai(cls, text: str, lang: str, image_data_url: str,
@@ -3149,8 +3973,9 @@ class EmbodiedReasoningAgent:
         return None
 
     @classmethod
-    def _call_vision_gemini(cls, text: str, lang: str, image_data_url: str, cv_metrics: dict = None):
-        """Dự phòng: gọi Gemini trực tiếp với ảnh inline (nếu có khóa thật)."""
+    def _call_vision_gemini(cls, text: str, lang: str, image_data_url: str, cv_metrics: dict = None,
+                            persona_style: str = "adaptive", voice_mode: bool = False):
+        """Dự phòng: gọi Gemini trực tiếp với ảnh inline (siêu tốc MINIMAL thinking)."""
         key = (
             os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
             or os.environ.get("GOOGLE_GENERATIVE_AI_API_KEY") or ""
@@ -3165,25 +3990,28 @@ class EmbodiedReasoningAgent:
 
         env_vis = (os.environ.get("GEMINI_VISION_MODEL") or "").strip()
         env_main = (os.environ.get("GEMINI_MODEL") or "").strip()
-        # Prioritize low-latency multimodal generateContent models for interactive camera Q&A;
-        # keep heavy interactions/thinking models as secondary fallback with tight timeout.
-        raw_vision = []
+        raw_vision = [
+            "gemini-3.1-flash-lite-preview",
+            "gemini-3.1-flash-lite",
+        ]
         if env_vis and not cls._is_gemini_interactions_model(env_vis):
             raw_vision.append(env_vis)
         raw_vision.extend([
-            "gemini-flash-lite-latest",
+            "gemini-3-flash-preview",
             "gemini-3.5-flash-lite",
-            "gemini-3.6-flash",
-            env_vis,
+            "gemini-flash-lite-latest",
             env_main,
-            "models/gemini-4-hydrogen",
         ])
         candidates = []
         for m_name in raw_vision:
             if m_name and m_name not in candidates:
                 candidates.append(m_name)
-        vision_prompt = cls._vision_prompt(text, lang, cv_metrics=cv_metrics)
-        for m_name in candidates:
+        vision_prompt = cls._vision_prompt(
+            text, lang, cv_metrics=cv_metrics, persona_style=persona_style, voice_mode=voice_mode
+        )
+        max_vis_tokens = 260 if voice_mode else 600
+        sess_http = cls._get_http_session()
+        for m_name in candidates[:4]:
             if cls._is_gemini_interactions_model(m_name):
                 out, _err = cls._call_gemini_interactions(
                     model_name=m_name,
@@ -3195,38 +4023,51 @@ class EmbodiedReasoningAgent:
                     ],
                     session=None,
                     thinking_level="minimal",
-                    max_output_tokens=1536,
+                    max_output_tokens=max_vis_tokens,
                     use_url_context=False,
-                    timeout=12.0,
+                    timeout=6.0,
                 )
                 if out:
                     return {"text": out, "backend": f"gemini_vision:{m_name}"}
                 continue
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent"
-            payload = json.dumps({
+            gen_cfg = {"temperature": 0.25, "maxOutputTokens": max_vis_tokens}
+            if any(k in m_name.lower() for k in ("gemini-3", "gemini-4")):
+                gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+            body_obj = {
                 "contents": [{"parts": [
                     {"text": vision_prompt},
                     {"inline_data": {"mime_type": mime, "data": b64}},
                 ]}],
-                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1024},
-            }).encode("utf-8")
+                "generationConfig": gen_cfg,
+            }
+            hdrs = {
+                "Content-Type": "application/json",
+                "x-goog-api-key": key,
+                "User-Agent": "RobotLumi/11.0",
+            }
             try:
-                req = urllib.request.Request(url, data=payload, headers={
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": key,
-                    "User-Agent": "RobotLumi/9.0",
-                })
-                with urllib.request.urlopen(req, timeout=20.0) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    cands = data.get("candidates") or []
-                    parts = (cands[0].get("content") or {}).get("parts") or [] if cands else []
-                    out = "".join(
-                        str(p.get("text") or "")
-                        for p in parts
-                        if isinstance(p, dict) and p.get("text") and not p.get("thought")
-                    ).strip()
-                    if out:
-                        return {"text": out, "backend": f"gemini_vision:{m_name}"}
+                if sess_http is not None:
+                    r_http = sess_http.post(url, json=body_obj, headers=hdrs, timeout=(2.5, 6.5))
+                    if r_http.status_code == 400 and "thinkingConfig" in gen_cfg:
+                        gen_cfg.pop("thinkingConfig", None)
+                        r_http = sess_http.post(url, json=body_obj, headers=hdrs, timeout=(2.5, 6.5))
+                    if r_http.status_code != 200:
+                        continue
+                    data = r_http.json()
+                else:
+                    req = urllib.request.Request(url, data=json.dumps(body_obj).encode("utf-8"), headers=hdrs)
+                    with urllib.request.urlopen(req, timeout=7.0) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                cands = data.get("candidates") or []
+                parts = (cands[0].get("content") or {}).get("parts") or [] if cands else []
+                out = "".join(
+                    str(p.get("text") or "")
+                    for p in parts
+                    if isinstance(p, dict) and p.get("text") and not p.get("thought")
+                ).strip()
+                if out:
+                    return {"text": out, "backend": f"gemini_vision:{m_name}"}
             except Exception as e:
                 print(f"[Vision Gemini Error {m_name}] {e}")
         return None
@@ -3270,13 +4111,38 @@ class EmbodiedReasoningAgent:
                 "language": lang,
             }
 
-        # 1. Chạy thuật toán thị giác cạnh OpenCV (Haar Cascades) phân tích khuôn mặt/người
-        cv_metrics = cls._detect_cv_metrics(data_url)
+        has_cloud_vision_key = cls.is_real_api_key(
+            (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or os.environ.get("OPENAI_API_KEY") or "").strip()
+        )
+        p_style = getattr(session, "persona_style", None) or "adaptive"
+        v_mode = bool(getattr(session, "voice_mode", False))
 
-        # 2. Gọi mô hình thị giác AI (9Router ag/gemini-3-flash hoặc OpenAI/Gemini)
+        # 1. Kiểm tra khung hình trống/che ống kính trước khi gọi suy luận (chống bịa chi tiết từ ảnh đen/trắng đồng nhất)
+        cv_metrics = cls._detect_cv_metrics(data_url) if (not has_cloud_vision_key or len(data_url) < 8000) else {}
+        if isinstance(cv_metrics, dict) and cv_metrics.get("is_blank_or_occluded"):
+            blank_msgs = {
+                "vi": "Khung hình camera hiện trống hoàn toàn hoặc ống kính đang bị che tối nên Lumi không thấy được chi tiết nào để trả lời.",
+                "en": "The camera frame is blank, uniform, or occluded right now, so I cannot identify any objects without guessing.",
+                "zh": "摄像头画面目前为空白或被遮挡，无法识别任何物体。",
+                "ko": "카메라 화면이 비어 있거나 가려져 있어 물체를 확인할 수 없습니다.",
+                "ja": "カメラ映像が空または遮られているため、写っているものを判別できません。",
+            }
+            return {
+                "text": blank_msgs.get(lang, blank_msgs["vi"]),
+                "expression": "CONFUSED", "gesture": "EMPATHIC_LISTENING",
+                "intent": "vision_blank_or_occluded", "source": "vision_rejected",
+                "backend": "opencv_blank_guard", "vision": True, "vision_used": False,
+                "cv_telemetry": cv_metrics, "language": lang,
+            }
+
+        # 2. Gọi mô hình thị giác AI siêu tốc
         result = cls._call_vision_openai(text, lang, data_url, rag_context=rag_context, cv_metrics=cv_metrics)
         if not result:
-            result = cls._call_vision_gemini(text, lang, data_url, cv_metrics=cv_metrics)
+            result = cls._call_vision_gemini(
+                text, lang, data_url, cv_metrics=cv_metrics, persona_style=p_style, voice_mode=v_mode
+            )
+        if not result and not cv_metrics:
+            cv_metrics = cls._detect_cv_metrics(data_url)
         if result:
             return {
                 "text": result["text"],
@@ -3370,12 +4236,43 @@ class EmbodiedReasoningAgent:
                 "Trả lời thẳng thắn, cô đọng trong 1-2 câu sắc gọn, không dài dòng, không hỏi ngược thừa thãi."
             ),
         },
+        "ngoc_huyen": {
+            "label_vi": "Ngôn ngữ có giọng Ngọc Huyền (Nữ Nam Bộ ngọt ngào, hào hứng)",
+            "temperature": 0.85,
+            "voice_guide": (
+                "Nói bằng ngôn ngữ có giọng của một nữ Host/Creator trẻ miền Nam (phong cách Ngọc Huyền): "
+                "tươi tắn, ngọt ngào, hào hứng như đang mỉm cười trò chuyện trực tiếp. "
+                "Xưng 'mình' gọi 'bạn' hoặc 'các bạn' / 'tụi mình' / 'mọi người'; dùng tự nhiên vừa phải các từ mềm mại "
+                "như 'hổng biết', 'tụi mình', 'lắm luôn nè', và tiểu từ ngân cuối câu ('nha', 'nè', 'ta', 'luôn nghen', 'hen', 'đó nha'); "
+                "chia câu ngắn gọn vừa một nhịp thở (~8-16 âm tiết), giàu năng lượng tích cực nhưng vẫn thông minh, đúng trọng tâm."
+            ),
+        },
     }
+
+    CUSTOM_PERSONA = {
+        "name": "Lumi",
+        "role": "Trợ lý Robot AI thông minh và người đồng hành hội thoại",
+        "traits": "Sắc sảo, tinh tế, thân thiện, giàu vốn sống",
+        "pronouns": "Mình – Bạn",
+    }
+
+    @classmethod
+    def set_custom_persona(cls, name: str = "", role: str = "", traits: str = "", pronouns: str = ""):
+        if name and str(name).strip():
+            cls.CUSTOM_PERSONA["name"] = str(name).strip()[:40]
+        if role and str(role).strip():
+            cls.CUSTOM_PERSONA["role"] = str(role).strip()[:160]
+        if traits and str(traits).strip():
+            cls.CUSTOM_PERSONA["traits"] = str(traits).strip()[:180]
+        if pronouns and str(pronouns).strip():
+            cls.CUSTOM_PERSONA["pronouns"] = str(pronouns).strip()[:48]
 
     @classmethod
     def _has_false_empathy_word(cls, lower: str, lower_no: str) -> bool:
         """Chặn nhầm lẫn dấu tiếng Việt: 'mét' (đơn vị đo) != 'mệt', 'buôn' != 'buồn', 'buồn ngủ/buồn cười'."""
         if any(fp in lower_no for fp in ("buon ngu", "buon cuoi", "buon ban", "met vuong", "ki lo met")):
+            return True
+        if "đuôi" in lower and "đuối" not in lower:
             return True
         if "mét" in lower and "mệt" not in lower:
             return True
@@ -3420,10 +4317,10 @@ class EmbodiedReasoningAgent:
             "u", "um", "uh", "ok", "oke", "okay", "o", "a", "ha", "the a", "vay a", "that a",
             "that ko", "that khong", "that luon", "dua a", "xao", "xao qua", "dung roi",
             "chuan", "roi sao", "tiep di", "sao the", "sao vay", "khong phai", "ko phai",
-            "vai", "ac", "ghe vay", "dinh", "dinh the", "xin", "xin the", "chan vai", "chan the"
+            "vai", "ac", "ghe vay", "dinh", "dinh the", "xịn", "xịn thế", "chan vai", "chan the"
         }
         empathy_cues = (
-            "met", "duoi", "kiet suc", "stress", "ap luc", "buon", "chan nan", "nan qua",
+            "met", "duoi suc", "đuối", "kiet suc", "stress", "ap luc", "buon", "chan nan", "nan qua",
             "co don", "khoc", "tuyet vong", "be tac", "that bai", "that tinh", "chia tay",
             "truot mon", "thi rot", "lo lang", "tram cam", "tu ti", "roi boi",
             "sad", "tired", "exhausted", "stressed", "depressed", "lonely", "heartbroken"
@@ -3450,10 +4347,29 @@ class EmbodiedReasoningAgent:
         )
 
         clean_no_punct = re.sub(r'[?!.,~]+', '', lower_no).strip()
+        clean_raw_np = re.sub(r'[?!.,~]+', '', lower).strip()
+        _is_polite_or_greeting_short = bool(re.search(
+            r'\b(?:xin chao|xin loi|xin phep|chao|cam on|hello|hi|hey|sorry|thank)\b',
+            clean_no_punct,
+        ))
+        _is_quick_react_hit = (
+            not _is_polite_or_greeting_short
+            and (
+                clean_no_punct in quick_reactions
+                or clean_raw_np in ("xịn", "xịn thế", "xịn quá", "đỉnh", "đỉnh thế", "đỉnh quá")
+                or (
+                    wc <= 3
+                    and (
+                        bool(re.search(r'\b(?:that ko|dua a|xao|chan|tiep|roi sao|sao the|sao vay|chuan|dung roi)\b', clean_no_punct))
+                        or bool(re.search(r'\b(?:xịn|đỉnh)\b', clean_raw_np))
+                    )
+                )
+            )
+        )
         if any(m in lower_no for m in meta_critique):
             vibe = "META_STYLE_CRITIQUE"
             energy = "high"
-        elif clean_no_punct in quick_reactions or (wc <= 3 and any(r in clean_no_punct for r in ("that ko", "dua a", "xao", "chan", "dinh", "xin", "tiep", "roi sao", "sao the", "sao vay"))):
+        elif _is_quick_react_hit:
             vibe = "QUICK_REACTION"
             energy = "high"
         elif cls._kw_hit(lower, lower_no, empathy_cues) and not cls._has_false_empathy_word(lower, lower_no):
@@ -3557,6 +4473,12 @@ class EmbodiedReasoningAgent:
         m_play = re.search(r'\[\s*PLAY_MUSIC\s*:\s*([^\]]+)\]', raw, flags=re.IGNORECASE)
         if m_play:
             song_q = m_play.group(1).strip().strip('"\' ')
+            song_q = re.sub(
+                r'\s+(?:cho\s+(?:tôi|mình|em|anh|chị|bạn)\s+nghe(?:\s+với|\s+thử|\s+nhé|\s+nha|\s+đi)?|nghe\s+(?:thử|với)|nhé|nha|đi)\s*$',
+                '',
+                song_q,
+                flags=re.IGNORECASE,
+            ).strip()
             cleaned = re.sub(r'\[\s*PLAY_MUSIC\s*:[^\]]+\]', '', raw, flags=re.IGNORECASE).strip()
             if song_q:
                 hist_ids = [
@@ -3708,16 +4630,15 @@ class EmbodiedReasoningAgent:
                             ges = raw_g
                 except Exception:
                     pass
-        # Gỡ tiền tố máy móc và ký tự Markdown để TTS đọc ra loa mượt như người nói
+        # Gỡ tiền tố máy móc và ký tự Markdown thừa nhưng bảo toàn nguyên vẹn khối code và định danh __dunder__
         txt = re.sub(r'^(?:Robot\s+Lumi|Lumi)\s*:\s*', '', txt, flags=re.IGNORECASE).strip()
-        txt = re.sub(r'```[\s\S]*?```', '', txt)
+        txt, placeholders = cls._protect_code_and_dunders(txt, keep_inline_ticks=True)
         txt = re.sub(r'\*\*(.*?)\*\*', r'\1', txt)
         txt = re.sub(r'__(.*?)__', r'\1', txt)
-        txt = re.sub(r'`([^`]+)`', r'\1', txt)
         txt = re.sub(r'^\s*#+\s*', '', txt, flags=re.MULTILINE)
-        txt = re.sub(r'^\s*[-*•]\s+', '', txt, flags=re.MULTILINE)
         clean_lines = [re.sub(r'[ \t]+', ' ', ln).strip() for ln in txt.splitlines()]
         txt = "\n".join(ln for ln in clean_lines if ln).strip()
+        txt = cls._restore_protected_tokens(txt, placeholders).strip()
         exp, ges = cls._infer_embodied_expression(user_text, txt, vibe) if exp == "SPEAKING" else (exp, ges)
         return txt, exp, ges
 
@@ -3812,7 +4733,6 @@ class EmbodiedReasoningAgent:
                                      session=None, user_lang_code: str = "vi") -> str:
         profile = cls.PERSONA_PROFILES.get(persona_style) or cls.PERSONA_PROFILES["adaptive"]
         vibe = (vibe_info or {}).get("vibe", "GENERAL_CHAT")
-        formality = (vibe_info or {}).get("formality", "neutral")
         prefer_q = (vibe_info or {}).get("prefer_question_ending", False)
 
         vibe_instructions = {
@@ -3843,47 +4763,93 @@ class EmbodiedReasoningAgent:
 
         now_vn = datetime.now(cls.VN_TZ)
         w_vi_now = AIAgentEngine.VN_WEEKDAYS[now_vn.weekday()]
-        realtime_clock_line = (
-            f"Thời gian thực hiện tại (giờ Việt Nam GMT+7): {w_vi_now}, "
-            f"ngày {now_vn.day}/{now_vn.month}/{now_vn.year}, {now_vn.hour:02d}:{now_vn.minute:02d}.\n"
-        )
-        polyglot_guide = PolyglotIntelligenceEngine.build_live_llm_polyglot_guidance(user_lang_code)
+        realtime_clock_line = f"Giờ VN: {w_vi_now}, {now_vn.day}/{now_vn.month}/{now_vn.year} {now_vn.hour:02d}:{now_vn.minute:02d}."
+
+        persona_cfg = cls.CUSTOM_PERSONA or {}
+        ai_name = str(persona_cfg.get("name") or "Lumi").strip() or "Lumi"
+        ai_role = str(persona_cfg.get("role") or "Trợ lý AI suy luận sắc bén").strip()
+        ai_traits = str(persona_cfg.get("traits") or "Sắc sảo, chính xác, tự nhiên").strip()
+        ai_pronouns = str(persona_cfg.get("pronouns") or "Mình – Bạn").strip()
 
         prompt = (
-            f"Bạn là Lumi — một trí tuệ đối thoại độc lập, cực kỳ sắc sảo, tinh tế, giàu vốn sống và nói chuyện tự nhiên như một người bạn thông minh thật sự.\n"
-            f"Ngôn ngữ giải thích và phản hồi chính: {target_lang_str}.\n"
-            f"{realtime_clock_line}\n"
-            f"{polyglot_guide}\n"
-            f"Phong cách chủ đạo ({profile['label_vi']}):\n"
-            f"{profile['voice_guide']}\n\n"
-            f"Sắc thái câu vừa nhận (vibe={vibe}, mức trang trọng={formality}):\n"
-            f"{vibe_guide}\n\n"
-            f"Nguyên tắc ngôn ngữ siêu tự nhiên (BẮT BUỘC):\n"
-            f"- Trả lời thẳng vào bản chất câu nói ngay từ chữ đầu tiên. Biến hóa cấu trúc câu, độ dài và sắc thái linh hoạt theo từng lượt — TUYỆT ĐỐI không lặp lại một câu mở đầu hay mẫu câu quen thuộc gây nhàm chán.\n"
-            f"- Luôn viết câu trả lời trọn vẹn, kết thúc hoàn chỉnh bằng dấu câu phù hợp; TUYỆT ĐỐI không ngắt câu giữa chừng và không trộn ký tự chữ viết ngôn ngữ lạ ngoài 5 ngôn ngữ hỗ trợ (như chữ Thái, Nga, Ả Rập) vào câu trả lời.\n"
-            f"- Khi câu hỏi liên quan đến ngày tháng hoặc mốc thời gian, hãy tính chính xác dựa trên thời gian thực đã cho ở trên.\n"
-            f"- TUYỆT ĐỐI CẤM văn mẫu AI / robot sáo rỗng: 'Đây là một câu hỏi rất hay/sâu sắc', 'Mình là robot bằng kim loại và vi mạch', 'Là trợ lý AI...', 'Rất vui được đồng hành cùng bạn hôm nay', 'Về chủ đề X, đây là góc nhìn thú vị', 'hít thở thật sâu và uống nước ấm'.\n"
+            f"Bạn là {ai_name} ({ai_role}; tính cách: {ai_traits}; xưng hô: {ai_pronouns}).\n"
+            f"Ngôn ngữ chính: {target_lang_str}. {realtime_clock_line}\n"
+            f"Phong cách ({profile['label_vi']}): {vibe_guide}\n"
+            "Năng lực thực tế đã tích hợp của Robot Lumi (nêu ngắn gọn, chính xác khi người dùng hỏi khả năng):\n"
+            "1. Giao tiếp giọng nói trực tiếp (Live Voice, ngắt lời Barge-In, đọc giọng Việt siêu tốc có dự phòng Windows SAPI5 offline).\n"
+            "2. Bộ thuật toán 0ms offline: xem lịch/giờ, tính toán học, quy đổi đơn vị, hẹn giờ & đếm ngược có chuông.\n"
+            "3. Tra cứu tài liệu nội bộ SQLite FTS5 BM25 trong data/knowledge_docs (tự đồng bộ, hoạt động cả khi mất mạng).\n"
+            "4. Tự quản lý & sửa code dự án robot-lumi-ui: xem cấu trúc dự án, đọc file, tìm code, kiểm tra lỗi cú pháp toàn dự án, đổi tham số JSON, sửa/xóa hàm, dòng hoặc file (ưu tiên Aider nếu đã cài, luôn sao lưu data/code_backups & Git để hoàn tác 1 lệnh).\n"
+            f"Quy tắc suy luận & diễn đạt:\n"
+            f"- QUY TẮC TRẢ LỜI TRỰC DIỆN CHO MỌI CHỦ ĐỀ (CẤM VÒNG VO): Đi thẳng vào đáp án cuối cùng ngay từ từ đầu tiên; tuyệt đối KHÔNG nhắc lại câu hỏi, không nêu dữ kiện gốc hay quá trình suy luận trung gian; chỉ trả lời đúng thứ người dùng hỏi (hỏi kết quả báo kết quả, hỏi giờ chỉ báo giờ, hỏi cách làm đưa thẳng bước cốt lõi, hỏi lỗi nêu thẳng nguyên nhân và cách sửa); tự hiểu lỗi nghe nhầm/sai dấu mà không bắt bẻ; câu đơn giản đáp 1-2 câu, câu giải thích/kỹ thuật đáp đủ ý cốt lõi, ngắn gọn, tự nhiên như văn nói.\n"
+            f"- Trả lời đúng trọng tâm, chính xác và đầy đủ vấn đề người dùng hỏi: câu hỏi nhanh đáp thẳng kết quả; câu hỏi giải thích, hướng dẫn hoặc phân tích phải nêu đầy đủ các ý cốt lõi, rõ ràng, không bỏ sót và không lan man.\n"
+            f"- Cấm câu mở đầu sáo rỗng ('Đây là câu hỏi hay', 'Là trợ lý AI...'), không dùng ** hay #, luôn kết thúc trọn vẹn bằng dấu câu và không trộn chữ ngôn ngữ lạ.\n"
             f"{rhythm_rule}\n"
             f"{anti_repeat_line}"
-            f"- Không dùng ký hiệu Markdown (không dùng dấu **, #, hay gạch đầu dòng) vì câu trả lời được đọc trực tiếp bằng giọng nói. Dùng dấu câu tự nhiên để ngắt nhịp mượt tai.\n"
-            f"- Năng lực điều khiển thanh nhạc MP3 động: Khi người dùng muốn mở/nghe bất kỳ bài hát, ca sĩ, thể loại, tâm trạng hay bài ngẫu nhiên nào, hãy đáp thật ngắn gọn, tự nhiên và đổi cách nói mới mẻ mỗi lần rồi gắn đúng 1 thẻ ở cuối câu: [PLAY_MUSIC: tên bài hát và ca sĩ cụ thể hoặc từ khóa âm nhạc]. Nếu người dùng bảo tạm dừng/tiếp tục/tắt/đổi bài nhạc, gắn [PAUSE_MUSIC], [RESUME_MUSIC], [STOP_MUSIC] hoặc [NEXT_MUSIC]. KHÔNG gắn thẻ nếu không có ý định nghe nhạc.\n"
-            f"- Chỉ nhắc tới khuôn viên trường HPC khi người dùng thực sự hỏi về trường.\n"
-            f"- Chỉ xuất ra đúng câu trả lời tự nhiên (không bọc JSON, không ghi tiền tố 'Lumi:').\n"
+            f"- Nhạc MP3: chỉ khi người dùng yêu cầu mở/tạm dừng/tiếp tục/tắt/đổi bài mới gắn đúng 1 thẻ cuối câu [PLAY_MUSIC: tên bài] hoặc [PAUSE_MUSIC]/[RESUME_MUSIC]/[STOP_MUSIC]/[NEXT_MUSIC].\n"
+            f"- Chỉ nhắc trường HPC khi người dùng hỏi về trường. Xuất thẳng nội dung, không tiền tố '{ai_name}:'.\n"
         )
-        if rag_context:
+        try:
+            _live_sys_media = _get_cached_windows_media(force_fresh=False)
+            if _live_sys_media:
+                prompt += (
+                    f"- CẢM BIẾN ÂM THANH WINDOWS (dữ liệu thật thời gian thực): máy tính người dùng hiện có: "
+                    f"{'; '.join(_live_sys_media)}. "
+                    f"Nếu người dùng hỏi có nghe thấy âm thanh/nhạc/tiếng gì không hoặc đang mở gì, "
+                    f"phải dựa CHÍNH XÁC vào dữ liệu này để trả lời tự nhiên (nêu rõ tên bài/video đang phát), "
+                    f"TUYỆT ĐỐI không được nói là đang yên tĩnh.\n"
+                )
+            elif os.name == "nt":
+                prompt += (
+                    "- CẢM BIẾN ÂM THANH WINDOWS: hiện không phát hiện tab trình duyệt hay ứng dụng media nào đang phát âm thanh.\n"
+                )
+        except Exception:
+            pass
+        if bool(getattr(session, "voice_mode", False)):
             prompt += (
-                "\nDữ liệu tri thức nội bộ và tài liệu đã truy xuất (chỉ dùng nếu liên quan trực tiếp câu hỏi; "
-                "trả lời tự nhiên, chính xác theo thông tin trong tài liệu):\n"
-                f"{rag_context}\n"
+                "\nBạn là Lumi, trợ lý AI giao tiếp giọng nói trực tiếp (Live Voice Assistant) thông minh, thân thiện và phản hồi ngắn gọn bằng tiếng Việt.\n\n"
+                "QUY TẮC XỬ LÝ ÂM THANH & NGHE NHẦM (RẤT QUAN TRỌNG):\n"
+                "1. Dữ liệu đầu vào được chuyển từ giọng nói tiếng Việt nên có thể bị sai dấu, sai chính tả hoặc ghép nhầm âm tiết do tạp âm/giọng địa phương (ví dụ: 'mại thủ mấy' -> 'mai thứ mấy', 'tắt đền' -> 'tắt đèn', 'mấy giờ ròi' -> 'mấy giờ rồi').\n"
+                "2. Luôn tự động suy luận ngữ cảnh để hiểu đúng ý định thực sự của người dùng trước khi trả lời. Tuyệt đối KHÔNG bắt bẻ lỗi chính tả hay nhắc lại cụm từ bị nhận diện sai.\n"
+                "3. Nếu câu nói quá mơ hồ, bị cắt ngang hoặc hoàn toàn vô nghĩa do nhiễu âm thanh (như tiếng thở, tiếng gõ phím, tiếng ồn nền), hãy lịch sự đáp ngắn gọn: 'Mình chưa nghe rõ, bạn nói lại giúp mình nhé?' thay vì đoán mò.\n\n"
+                "PHONG CÁCH TRẢ LỜI GIỌNG NÓI (TTS):\n"
+                "- Trả lời trực diện, tự nhiên như văn nói, tối đa 1–3 câu ngắn gọn.\n"
+                "- Không dùng ký tự đặc biệt (*, #, -, markdown), không đọc đường link hay ký hiệu code vì hệ thống sẽ đọc thành tiếng.\n"
+                "- Luôn giữ thái độ tự nhiên, xưng 'mình' và gọi người dùng là 'bạn'.\n"
+                "\nQUY TẮC TRẢ LỜI TRỰC DIỆN (CẤM VÒNG VO):\n"
+                "1. Đi thẳng vào đáp án cuối cùng ngay từ từ đầu tiên. Tuyệt đối KHÔNG nêu lại dữ kiện gốc hay quá trình suy luận trung gian.\n"
+                "   - Sai: 'Hôm nay là Thứ Hai ngày 21/12, nên ngày mai sẽ là Thứ Ba ngày 22/12.'\n"
+                "   - Đúng: 'Ngày mai là Thứ Ba, ngày 22 tháng 12 năm 2026 bạn nhé.'\n"
+                "2. Chỉ trả lời đúng thứ người dùng hỏi (hỏi ngày mai thì chỉ nói ngày mai, hỏi giờ thì chỉ báo giờ).\n"
+                "3. Ngắn gọn, tự nhiên như văn nói, tối đa 1–2 câu. Không dùng ký tự markdown (*, #, -).\n"
             )
+        sess_voice_style = str(getattr(session, "preferred_style", "") or "").strip().lower() if session is not None else ""
+        if (persona_style == "ngoc_huyen" or sess_voice_style.startswith("ngoc_huyen")) and (
+            not user_lang_code or str(user_lang_code).lower().startswith("vi")
+        ):
+            prompt += (
+                "\nCHẾ ĐỘ NGÔN NGỮ CÓ GIỌNG NGỌC HUYỀN (252Hz · Nữ Nam Bộ Ngọt Ngào & Hào Hứng):\n"
+                "- Hãy viết câu trả lời sao cho khi đọc lên thành tiếng nghe đúng chất giọng Ngọc Huyền: tươi sáng, thân mật, giàu cảm xúc.\n"
+                "- Ưu tiên xưng 'mình' – 'bạn' (hoặc 'tụi mình' – 'mọi người'); chêm tự nhiên vừa phải (không spam máy móc mọi câu) "
+                "các cụm đặc trưng như 'hổng biết...', 'lắm luôn nè', và các tiểu từ tạo độ ngân cuối câu: 'nha', 'nè', 'ta?', 'luôn nghen!', 'hen'.\n"
+                "- Ngắt câu gọn gàng theo nhịp thở nói (~8–16 âm tiết mỗi vế) để bộ tổng hợp giọng đọc luyến láy mượt tự nhiên nhất.\n"
+            )
+        if user_lang_code and str(user_lang_code).lower()[:2] in ("en", "zh", "ko", "ja"):
+            polyglot_guide = PolyglotIntelligenceEngine.build_live_llm_polyglot_guidance(user_lang_code)
+            if polyglot_guide:
+                prompt += f"\n{polyglot_guide}\n"
+        if rag_context:
+            prompt += f"\nTài liệu nội bộ liên quan (chỉ dùng khi khớp câu hỏi):\n{rag_context}\n"
         try:
             mem_store = AIAgentEngine.user_memory if AIAgentEngine.user_memory is not None else (
                 None if cls.is_test_environment() else get_user_memory_store()
             )
             if mem_store is not None:
-                mem_ctx = mem_store.build_prompt_context()
+                _p_sid = str(getattr(session, "session_id", "") or "").strip() if session is not None else ""
+                _p_profile = f"kiosk:{_p_sid[:48]}" if _p_sid.lower().startswith("kiosk") else "default"
+                mem_ctx = mem_store.build_prompt_context(profile_id=_p_profile)
                 if mem_ctx:
-                    prompt += f"\nThông tin cá nhân người dùng đã nhờ ghi nhớ (xưng hô tự nhiên nếu phù hợp):\n{mem_ctx}\n"
+                    prompt += f"\nGhi nhớ cá nhân người dùng:\n{mem_ctx}\n"
         except Exception:
             pass
         return prompt
@@ -3894,7 +4860,7 @@ class EmbodiedReasoningAgent:
         if not isinstance(s_res, dict):
             return ""
         now_dt = datetime.now(cls.VN_TZ)
-        tod_vn = s_res.get("time_of_day_vn") or SciraResearchGateway._vn_time_of_day(now_dt)
+        tod_vn = s_res.get("time_of_day_vn") or LiveWebSearchTool._vn_time_of_day(now_dt)
         date_vn = s_res.get("date_vn") or now_dt.strftime("%d/%m/%Y")
         mode = (s_res.get("mode") or "web").lower()
 
@@ -3907,7 +4873,7 @@ class EmbodiedReasoningAgent:
             chg = float(snap.get("change_24h_pct") or 0)
             low_u = float(snap.get("low_24h_usd") or 0)
             high_u = float(snap.get("high_24h_usd") or 0)
-            vnd_c = snap.get("price_vnd_compact") or SciraResearchGateway._format_vnd_compact(float(snap.get("price_vnd") or 0))
+            vnd_c = snap.get("price_vnd_compact") or LiveWebSearchTool._format_vnd_compact(float(snap.get("price_vnd") or 0))
             line_main = (
                 f"Giá thực tế {name} ({sym}) lúc {s_res.get('retrieved_at', date_vn)}: "
                 f"${usd:,.2f} USD ({vnd_c}), biến động 24h: {chg:+.2f}%"
@@ -3980,11 +4946,14 @@ class EmbodiedReasoningAgent:
             or os.environ.get("GOOGLE_GENERATIVE_AI_API_KEY") or ""
         ).strip()
         if cls.is_real_api_key(gemini_key) and gemini_key.startswith(("AIza", "AQ.")):
-            configured = (os.environ.get("GEMINI_MODEL") or "models/gemini-4-hydrogen").strip()
+            configured = (os.environ.get("GEMINI_MODEL") or "gemini-flash-lite-latest").strip()
+            ordered_synth = ("gemini-flash-lite-latest", "gemini-3-flash-preview", "gemini-flash-latest") if configured in ("gemini-3.1-flash-lite-preview", "gemini-3.1-flash-lite") else (configured, "gemini-flash-lite-latest", "gemini-3-flash-preview", "gemini-flash-latest")
             candidates = []
-            for m in (configured, "gemini-3.6-flash", "gemini-3.5-flash-lite"):
-                if m and m not in candidates:
+            for m in ordered_synth:
+                if m and m not in candidates and not cls._is_model_cooled_down(m):
                     candidates.append(m)
+            if not candidates:
+                candidates = ["gemini-flash-lite-latest", "gemini-3-flash-preview", "gemini-flash-latest"]
             for m_name in candidates:
                 raw_out = ""
                 if cls._is_gemini_interactions_model(m_name):
@@ -4270,24 +5239,114 @@ class EmbodiedReasoningAgent:
         return "", "interactions_failed"
 
     @classmethod
+    def _stream_gemini_generate_content(
+        cls,
+        model_name: str,
+        api_key: str,
+        body_dict: dict,
+        on_stream_chunk=None,
+        timeout: float = 4.5,
+    ) -> tuple:
+        """Gọi Gemini :streamGenerateContent?alt=sse có HTTP Keep-Alive, đẩy token thật ngay khi vừa nhận."""
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:streamGenerateContent?alt=sse"
+        headers = {
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+            "User-Agent": "RobotLumi/11.0",
+        }
+        chunks = []
+        finish_reason = ""
+        last_emitted = ""
+        sess = cls._get_http_session()
+
+        def _handle_sse_line(raw_bytes: bytes):
+            nonlocal finish_reason, last_emitted
+            if not raw_bytes:
+                return
+            line = raw_bytes.decode("utf-8", errors="replace").strip()
+            if not line.startswith("data:"):
+                return
+            payload_str = line[5:].strip()
+            if not payload_str or payload_str == "[DONE]":
+                return
+            try:
+                obj = json.loads(payload_str)
+            except Exception:
+                return
+            cands = obj.get("candidates") or []
+            if not cands:
+                return
+            cand0 = cands[0]
+            fr = str(cand0.get("finishReason") or "")
+            if fr:
+                finish_reason = fr
+            parts = (cand0.get("content") or {}).get("parts") or []
+            for p in parts:
+                if isinstance(p, dict) and p.get("text") and not p.get("thought"):
+                    piece = str(p["text"])
+                    chunks.append(piece)
+                    if callable(on_stream_chunk):
+                        preview = cls._sanitize_stream_preview("".join(chunks))
+                        if preview and preview != last_emitted:
+                            delta = preview[len(last_emitted):] if preview.startswith(last_emitted) else preview
+                            last_emitted = preview
+                            try:
+                                on_stream_chunk(delta, preview)
+                            except Exception:
+                                pass
+
+        if sess is not None:
+            try:
+                with sess.post(url, json=body_dict, headers=headers, stream=True, timeout=(2.0, timeout)) as resp:
+                    if resp.status_code != 200:
+                        return "", finish_reason, f"HTTP {resp.status_code}"
+                    buf = b""
+                    for raw_chunk in resp.iter_content(chunk_size=None):
+                        if not raw_chunk:
+                            continue
+                        buf += raw_chunk
+                        while b"\n" in buf:
+                            line_b, buf = buf.split(b"\n", 1)
+                            _handle_sse_line(line_b)
+                    if buf.strip():
+                        _handle_sse_line(buf)
+                return "".join(chunks).strip(), finish_reason, ""
+            except Exception as exc:
+                return "".join(chunks).strip(), finish_reason, str(exc)[:100]
+
+        try:
+            req = urllib.request.Request(url, data=json.dumps(body_dict).encode("utf-8"), headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                for raw_line in resp:
+                    _handle_sse_line(raw_line)
+            return "".join(chunks).strip(), finish_reason, ""
+        except urllib.error.HTTPError as he:
+            return "", finish_reason, f"HTTP {he.code}"
+        except Exception as exc:
+            return "".join(chunks).strip(), finish_reason, str(exc)[:100]
+
+    @classmethod
     def _call_gemini(cls, text: str, lang: str, api_key: str, session, rag_context: str = "",
-                     persona_style: str = "adaptive", vibe_info: dict = None) -> dict:
+                     persona_style: str = "adaptive", vibe_info: dict = None, on_stream_chunk=None) -> dict:
         lang_names = {
             "vi": "tiếng Việt", "en": "English", "zh": "中文", "ja": "日本語", "ko": "한국어"
         }
         target_lang_str = lang_names.get((lang or "vi").lower(), lang or "tiếng Việt")
         vibe = (vibe_info or {}).get("vibe", "GENERAL_CHAT")
+        tier = cls._classify_reasoning_tier(text, vibe=vibe)
         profile = cls.PERSONA_PROFILES.get(persona_style) or cls.PERSONA_PROFILES["adaptive"]
-        temp = float(profile.get("temperature", 0.80))
-        if vibe in ("CASUAL_BANTER", "CREATIVE_PLAYFUL"):
-            temp = min(0.95, temp + 0.06)
+        temp = float(profile.get("temperature", 0.72))
+        if tier == "reasoning":
+            temp = min(temp, 0.45)
+        elif vibe in ("CASUAL_BANTER", "CREATIVE_PLAYFUL"):
+            temp = min(0.92, temp + 0.06)
 
         sys_prompt = cls._build_natural_system_prompt(
             target_lang_str, rag_context=rag_context,
             persona_style=persona_style, vibe_info=vibe_info, session=session,
             user_lang_code=lang,
         )
-        hist = cls._build_recent_history_messages(session, max_items=10)
+        hist = cls._build_recent_history_messages(session, max_items=4 if bool(getattr(session, "voice_mode", False)) else 8)
         contents = []
         for m in hist:
             contents.append({
@@ -4296,36 +5355,47 @@ class EmbodiedReasoningAgent:
             })
         contents.append({"role": "user", "parts": [{"text": text}]})
 
-        payload = json.dumps({
-            "systemInstruction": {"parts": [{"text": sys_prompt}]},
-            "contents": contents,
-            "generationConfig": {
-                "temperature": round(temp, 2),
-                "topP": 0.92,
-                "maxOutputTokens": 4096
-            }
-        }).encode("utf-8")
-
-        configured_model = (os.environ.get("GEMINI_MODEL") or "models/gemini-4-hydrogen").strip()
-        configured_thinking = (os.environ.get("GEMINI_THINKING_LEVEL") or "high").strip().lower()
+        configured_model = (os.environ.get("GEMINI_MODEL") or "gemini-3.1-flash-lite-preview").strip()
+        configured_thinking = (os.environ.get("GEMINI_THINKING_LEVEL") or "minimal").strip().lower()
         if configured_thinking not in ("minimal", "low", "medium", "high"):
-            configured_thinking = "high"
+            configured_thinking = "minimal"
 
-        raw_candidates = [
-            configured_model,
-            "models/gemini-4-hydrogen",
-            "gemini-3.6-flash",
-            "gemini-3.5-flash-lite",
-            "gemini-flash-lite-latest",
-        ]
+        is_voice_turn = bool(getattr(session, "voice_mode", False))
+        prefer_stable_first = configured_model in ("gemini-3.1-flash-lite-preview", "gemini-3.1-flash-lite")
+        if tier == "reasoning":
+            raw_candidates = (
+                ["gemini-3-flash-preview", "gemini-flash-lite-latest", "gemini-flash-latest", configured_model]
+                if prefer_stable_first else
+                [configured_model, "gemini-3-flash-preview", "gemini-flash-lite-latest", "gemini-flash-latest"]
+            )
+            max_out_tokens = 960 if is_voice_turn else 4096
+            eff_thinking = "MINIMAL" if (is_voice_turn or configured_thinking == "minimal") else "LOW"
+        else:
+            raw_candidates = (
+                ["gemini-flash-lite-latest", "gemini-3-flash-preview", "gemini-flash-latest", configured_model]
+                if prefer_stable_first else
+                [configured_model, "gemini-flash-lite-latest", "gemini-3-flash-preview", "gemini-flash-latest"]
+            )
+            max_out_tokens = 512 if is_voice_turn else 2048
+            eff_thinking = "MINIMAL"
+
         candidate_models = []
         for m_name in raw_candidates:
             m_clean = (m_name or "").strip()
-            if m_clean and m_clean not in candidate_models:
+            if m_clean and m_clean not in candidate_models and not cls._is_model_cooled_down(m_clean):
                 candidate_models.append(m_clean)
+        if not candidate_models:
+            candidate_models = ["gemini-flash-lite-latest", "gemini-3-flash-preview", "gemini-flash-latest"]
+        if tier == "fast":
+            candidate_models = candidate_models[:3]
 
+        call_t0 = time.perf_counter()
+        total_budget_s = (7.5 if tier == "fast" else 11.0) if is_voice_turn else (12.0 if tier == "fast" else 24.0)
         last_err = ""
-        for m_name in candidate_models:
+        for idx_m, m_name in enumerate(candidate_models):
+            remaining_s = total_budget_s - (time.perf_counter() - call_t0)
+            if idx_m > 0 and remaining_s < 2.2:
+                break
             if cls._is_gemini_interactions_model(m_name):
                 has_chain = (
                     session is not None
@@ -4346,34 +5416,33 @@ class EmbodiedReasoningAgent:
                 else:
                     inter_input = text
 
-                thinking_levels = [configured_thinking]
-                if configured_thinking != "low":
-                    thinking_levels.append("low")
-                for idx_lvl, t_lvl in enumerate(thinking_levels):
-                    use_url_ctx = True if idx_lvl == 0 else ("http://" in text.lower() or "https://" in text.lower())
-                    raw_out, err = cls._call_gemini_interactions(
-                        model_name=m_name,
-                        api_key=api_key,
-                        sys_prompt=sys_prompt,
-                        user_input=inter_input,
-                        session=session,
-                        thinking_level=t_lvl,
-                        max_output_tokens=65536,
-                        use_url_context=use_url_ctx,
-                        timeout=18.0 if idx_lvl == 0 else 14.0,
-                    )
-                    if raw_out:
-                        out_text, exp, ges = cls._clean_llm_output(raw_out, text, vibe)
-                        if out_text:
-                            is_bad, bad_reason = cls._is_incomplete_or_corrupted_llm_reply(out_text, text, lang)
-                            if is_bad:
-                                if session is not None:
-                                    session.gemini_interaction_id = None
-                                last_err = f"Gemini {m_name} ({t_lvl}): rejected_{bad_reason}"
-                                continue
+                t_lvl = "low" if configured_thinking == "minimal" else configured_thinking
+                use_url_ctx = ("http://" in text.lower() or "https://" in text.lower())
+                raw_out, err = cls._call_gemini_interactions(
+                    model_name=m_name,
+                    api_key=api_key,
+                    sys_prompt=sys_prompt,
+                    user_input=inter_input,
+                    session=session,
+                    thinking_level=t_lvl,
+                    max_output_tokens=2048,
+                    use_url_context=use_url_ctx,
+                    timeout=4.0,
+                )
+                if raw_out:
+                    out_text, exp, ges = cls._clean_llm_output(raw_out, text, vibe)
+                    if out_text:
+                        is_bad, bad_reason = cls._is_incomplete_or_corrupted_llm_reply(out_text, text, lang)
+                        if not is_bad:
                             cls.LAST_LLM_ERROR = ""
+                            cls._reset_model_cooldown(m_name)
                             if session is not None:
                                 session.last_turn_was_gemini_chain = True
+                            if callable(on_stream_chunk):
+                                try:
+                                    on_stream_chunk(out_text, out_text)
+                                except Exception:
+                                    pass
                             return {
                                 "text": out_text,
                                 "expression": exp,
@@ -4385,71 +5454,94 @@ class EmbodiedReasoningAgent:
                                 "model": m_name,
                                 "language": lang,
                             }
-                    last_err = f"Gemini {m_name} ({t_lvl}): {err}"
-                    if err in ("HTTP 401", "HTTP 403"):
-                        cls.LAST_LLM_ERROR = last_err
-                        return None
-                continue
-
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent"
-            try:
-                headers = {
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": api_key,
-                    "User-Agent": "RobotLumi/9.0",
-                }
-                req = urllib.request.Request(url, data=payload, headers=headers)
-                with urllib.request.urlopen(req, timeout=18.0) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    candidates = data.get("candidates") or []
-                    cand0 = candidates[0] if candidates else {}
-                    parts = (cand0.get("content") or {}).get("parts") or []
-                    finish_reason = str(cand0.get("finishReason") or "")
-                    raw_out = "".join(
-                        str(p.get("text") or "")
-                        for p in parts
-                        if isinstance(p, dict) and p.get("text") and not p.get("thought")
-                    ).strip()
-                    if not raw_out:
-                        continue
-                    out_text, exp, ges = cls._clean_llm_output(raw_out, text, vibe)
-                    if not out_text:
-                        continue
-                    is_bad, bad_reason = cls._is_incomplete_or_corrupted_llm_reply(
-                        out_text, text, lang, finish_reason=finish_reason
-                    )
-                    if is_bad:
+                        if session is not None:
+                            session.gemini_interaction_id = None
                         last_err = f"Gemini {m_name}: rejected_{bad_reason}"
                         continue
-                    cls.LAST_LLM_ERROR = ""
-                    return {
-                        "text": out_text,
-                        "expression": exp,
-                        "gesture": ges,
-                        "motor_pan": 90,
-                        "motor_tilt": 90,
-                        "intent": "gemini_embodied_reasoning",
-                        "source": "live_llm",
-                        "model": m_name,
-                        "language": lang
-                    }
-            except urllib.error.HTTPError as he:
-                last_err = f"Gemini {m_name}: HTTP {he.code}"
-                if he.code in (429, 502, 503, 504):
-                    cls._trip_provider_cooldown("gemini")
-                if he.code in (401, 403):
+                last_err = f"Gemini {m_name}: {err}"
+                cls._trip_model_cooldown(m_name)
+                if err in ("HTTP 401", "HTTP 403"):
+                    cls.LAST_LLM_ERROR = last_err
+                    return None
+                continue
+
+            gen_cfg = {
+                "temperature": round(min(temp, 0.45) if is_voice_turn else temp, 2),
+                "topP": 0.85 if is_voice_turn else 0.9,
+                "topK": 20 if is_voice_turn else 40,
+                "maxOutputTokens": (768 if tier == "reasoning" else 220) if is_voice_turn else max_out_tokens,
+            }
+            if any(k in m_name.lower() for k in ("gemini-3", "gemini-4")):
+                gen_cfg["thinkingConfig"] = {"thinkingLevel": eff_thinking}
+            body_dict = {
+                "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                "contents": contents,
+                "generationConfig": gen_cfg,
+            }
+            stream_timeout = (
+                (3.4 if is_voice_turn else 5.0) if len(candidate_models) > 1 else (6.5 if is_voice_turn else 8.0)
+            ) if idx_m == 0 else (5.0 if is_voice_turn else 7.5)
+            stream_timeout = min(stream_timeout, max(2.0, total_budget_s - (time.perf_counter() - call_t0)))
+            raw_out, finish_reason, err = cls._stream_gemini_generate_content(
+                model_name=m_name,
+                api_key=api_key,
+                body_dict=body_dict,
+                on_stream_chunk=on_stream_chunk,
+                timeout=stream_timeout,
+            )
+            if err == "HTTP 400" and "thinkingConfig" in gen_cfg:
+                gen_cfg.pop("thinkingConfig", None)
+                raw_out, finish_reason, err = cls._stream_gemini_generate_content(
+                    model_name=m_name,
+                    api_key=api_key,
+                    body_dict=body_dict,
+                    on_stream_chunk=on_stream_chunk,
+                    timeout=stream_timeout,
+                )
+            if err:
+                last_err = f"Gemini {m_name}: {err}"
+                if err in ("HTTP 401", "HTTP 403"):
                     break
+                if err == "HTTP 429":
+                    cls._trip_model_cooldown(m_name, seconds=15.0)
+                elif err in ("HTTP 502", "HTTP 503", "HTTP 504") or "timed out" in err.lower() or "404" in err:
+                    cls._trip_model_cooldown(m_name, seconds=120.0)
                 continue
-            except Exception as exc:
-                last_err = f"Gemini {m_name}: {str(exc)[:100]}"
+            if not raw_out:
                 continue
+            out_text, exp, ges = cls._clean_llm_output(raw_out, text, vibe)
+            if not out_text:
+                continue
+            is_bad, bad_reason = cls._is_incomplete_or_corrupted_llm_reply(
+                out_text, text, lang, finish_reason=finish_reason
+            )
+            if is_bad:
+                last_err = f"Gemini {m_name}: rejected_{bad_reason}"
+                continue
+            cls.LAST_LLM_ERROR = ""
+            cls._reset_model_cooldown(m_name)
+            actual_out_lang = lang
+            _out_no_quotes = re.sub(r"[\"'“”‘’«»`][^\"'“”‘’«»`]*[\"'“”‘’«»`]", " ", out_text)
+            if re.search(r"[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]", _out_no_quotes.lower()):
+                actual_out_lang = "vi"
+            return {
+                "text": out_text,
+                "expression": exp,
+                "gesture": ges,
+                "motor_pan": 90,
+                "motor_tilt": 90,
+                "intent": "gemini_embodied_reasoning",
+                "source": "live_llm",
+                "model": m_name,
+                "language": actual_out_lang
+            }
         if last_err:
             cls.LAST_LLM_ERROR = last_err
         return None
 
     @classmethod
     def _call_openai(cls, text: str, lang: str, api_key: str, session, rag_context: str = "",
-                     persona_style: str = "adaptive", vibe_info: dict = None) -> dict:
+                     persona_style: str = "adaptive", vibe_info: dict = None, on_stream_chunk=None) -> dict:
         raw_url = os.environ.get("OPENAI_BASE_URL") or os.environ.get("LLM_ENDPOINT") or "https://api.openai.com/v1/chat/completions"
         url = cls._normalize_openai_chat_url(raw_url)
         model = (os.environ.get("LLM_MODEL") or "").strip() or ("gh/gpt-4o-mini" if "20128" in url else "gpt-4o-mini")
@@ -4477,54 +5569,110 @@ class EmbodiedReasoningAgent:
         messages.append({"role": "user", "content": text})
 
         # Không gửi frequency_penalty/presence_penalty mặc định vì Claude/Gemini-proxy/reasoning models trả 400
+        use_oai_stream = callable(on_stream_chunk) and cls._get_http_session() is not None
+        oai_max_tokens = 800 if bool(getattr(session, "voice_mode", False)) else 2048
         payload_variants = [
             {
                 "model": model,
                 "messages": messages,
-                "max_tokens": 1200,
+                "max_tokens": oai_max_tokens,
                 "temperature": round(temp, 2),
-                "stream": False,
+                "stream": use_oai_stream,
             },
             {
                 "model": model,
                 "messages": messages,
-                "max_completion_tokens": 1200,
+                "max_completion_tokens": oai_max_tokens,
                 "stream": False,
             },
         ]
         headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
-            "User-Agent": "RobotLumi/9.0",
+            "User-Agent": "RobotLumi/11.0",
         }
         last_err = ""
+        sess = cls._get_http_session()
         for idx, p_dict in enumerate(payload_variants):
-            payload = json.dumps(p_dict).encode("utf-8")
             try:
-                req = urllib.request.Request(url, data=payload, headers=headers)
-                with urllib.request.urlopen(req, timeout=18.0) as resp:
-                    raw_bytes = resp.read().decode("utf-8", errors="ignore").strip()
-                    raw_out = ""
-                    oai_finish = ""
-                    if raw_bytes.startswith("data: "):
-                        chunks = []
-                        for line in raw_bytes.split("\n"):
-                            line = line.strip()
-                            if line.startswith("data: ") and line != "data: [DONE]":
-                                try:
-                                    d = json.loads(line[6:])
-                                    delta = d.get("choices", [{}])[0].get("delta", {})
-                                    c = delta.get("content", "")
-                                    if c:
-                                        chunks.append(c)
-                                except Exception:
-                                    pass
-                        raw_out = "".join(chunks).strip()
-                    else:
-                        data = json.loads(raw_bytes)
-                        choice0 = (data.get("choices") or [{}])[0]
-                        raw_out = (choice0.get("message", {}).get("content") or "").strip()
-                        oai_finish = str(choice0.get("finish_reason") or "")
+                raw_out = ""
+                oai_finish = ""
+                if p_dict.get("stream") and sess is not None:
+                    chunks = []
+                    last_emitted = ""
+                    with sess.post(url, json=p_dict, headers=headers, stream=True, timeout=(3.0, 12.0)) as resp:
+                        if resp.status_code != 200:
+                            last_err = f"{model}: HTTP {resp.status_code}"
+                            if resp.status_code in (429, 502, 503, 504):
+                                cls._trip_provider_cooldown("openai")
+                            if resp.status_code == 400 and idx == 0:
+                                continue
+                            break
+                        def _handle_oai_line(raw_line: bytes, out_chunks=chunks):
+                            nonlocal oai_finish, last_emitted
+                            if not raw_line:
+                                return
+                            line = raw_line.decode("utf-8", errors="replace").strip()
+                            if not line.startswith("data:"):
+                                return
+                            pl = line[5:].strip()
+                            if not pl or pl == "[DONE]":
+                                return
+                            try:
+                                d = json.loads(pl)
+                                ch0 = (d.get("choices") or [{}])[0]
+                                fr = str(ch0.get("finish_reason") or "")
+                                if fr:
+                                    oai_finish = fr
+                                piece = (ch0.get("delta") or {}).get("content") or ""
+                                if piece:
+                                    out_chunks.append(piece)
+                                    preview = cls._sanitize_stream_preview("".join(out_chunks))
+                                    if preview and preview != last_emitted:
+                                        delta = preview[len(last_emitted):] if preview.startswith(last_emitted) else preview
+                                        last_emitted = preview
+                                        try:
+                                            on_stream_chunk(delta, preview)
+                                        except Exception:
+                                            pass
+                            except Exception:
+                                pass
+
+                        buf = b""
+                        for raw_chunk in resp.iter_content(chunk_size=None):
+                            if not raw_chunk:
+                                continue
+                            buf += raw_chunk
+                            while b"\n" in buf:
+                                line_b, buf = buf.split(b"\n", 1)
+                                _handle_oai_line(line_b)
+                        if buf.strip():
+                            _handle_oai_line(buf)
+                    raw_out = "".join(chunks).strip()
+                else:
+                    payload = json.dumps(p_dict).encode("utf-8")
+                    req = urllib.request.Request(url, data=payload, headers=headers)
+                    with urllib.request.urlopen(req, timeout=14.0) as resp:
+                        raw_bytes = resp.read().decode("utf-8", errors="ignore").strip()
+                        if raw_bytes.startswith("data: "):
+                            chunks = []
+                            for line in raw_bytes.split("\n"):
+                                line = line.strip()
+                                if line.startswith("data: ") and line != "data: [DONE]":
+                                    try:
+                                        d = json.loads(line[6:])
+                                        delta = d.get("choices", [{}])[0].get("delta", {})
+                                        c = delta.get("content", "")
+                                        if c:
+                                            chunks.append(c)
+                                    except Exception:
+                                        pass
+                            raw_out = "".join(chunks).strip()
+                        else:
+                            data = json.loads(raw_bytes)
+                            choice0 = (data.get("choices") or [{}])[0]
+                            raw_out = (choice0.get("message", {}).get("content") or "").strip()
+                            oai_finish = str(choice0.get("finish_reason") or "")
                     if not raw_out:
                         return None
                     out_text, exp, ges = cls._clean_llm_output(raw_out, text, vibe)
@@ -4539,6 +5687,10 @@ class EmbodiedReasoningAgent:
                             continue
                         return None
                     cls.LAST_LLM_ERROR = ""
+                    actual_oai_lang = lang
+                    _oai_no_quotes = re.sub(r"[\"'“”‘’«»`][^\"'“”‘’«»`]*[\"'“”‘’«»`]", " ", out_text)
+                    if re.search(r"[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]", _oai_no_quotes.lower()):
+                        actual_oai_lang = "vi"
                     return {
                         "text": out_text,
                         "expression": exp,
@@ -4548,7 +5700,7 @@ class EmbodiedReasoningAgent:
                         "intent": "openai_embodied_reasoning",
                         "source": "live_llm",
                         "model": model,
-                        "language": lang
+                        "language": actual_oai_lang
                     }
             except urllib.error.HTTPError as he:
                 err_body = ""
@@ -4681,6 +5833,10 @@ class EmbodiedReasoningAgent:
             }
             return other.get(target_lang, other["en"])
         pool = cls._style_pool({
+            "ngoc_huyen": [
+                "Thương ghê chưa, nghe là biết hôm nay bạn gồng cả ngày mệt lắm rồi nè. Thả lỏng vai xuống nghỉ một chút với mình nha, có chuyện gì muốn xả ra thì cứ kể tụi mình nghe luôn nghen.",
+                "Hổng sao đâu nè, có những ngày mọi thứ dồn lại làm đầu óc nặng trĩu vậy đó. Cứ nghỉ tay vài phút cho nhẹ người trước đã, mình ngồi đây nghe bạn kể nha.",
+            ],
             "warm_companion": [
                 "Nghe là thấy bạn gồng cả ngày hôm nay rồi. Cứ thả lỏng một chút đi, chẳng cần lúc nào cũng phải tỏ ra ổn đâu.",
                 "Có những ngày mọi thứ dồn lại cùng lúc làm đầu óc cứ nặng trĩu. Nếu muốn xả hết ra cho nhẹ người thì cứ kể, mình ngồi nghe.",
@@ -4714,6 +5870,10 @@ class EmbodiedReasoningAgent:
             }
             return other.get(target_lang, other["en"])
         pool = cls._style_pool({
+            "ngoc_huyen": [
+                "Hổng có chi đâu nè! Giúp được bạn là mình vui lắm luôn, cần gì cứ gọi tụi mình bắt tay làm tiếp nha!",
+                "Chuyện nhỏ xíu hà, miễn bạn thấy ưng ý là mình hào hứng lắm luôn nè!",
+            ],
             "witty_friend": [
                 "Chuyện nhỏ như con thỏ! Cần gì cứ gọi là mình có mặt liền.",
                 "Không có chi đâu, hợp rơ nhau là được rồi!",
@@ -4745,6 +5905,9 @@ class EmbodiedReasoningAgent:
             }
             return other.get(target_lang, other["en"])
         pool = cls._style_pool({
+            "ngoc_huyen": [
+                "Chào bạn nha! Mình là Lumi giọng Ngọc Huyền đây nè — vừa thích trò chuyện rôm rả, luyện 5 ngoại ngữ cùng bạn, vừa rành việc tra cứu và điều khiển robot lắm luôn nghen!",
+            ],
             "witty_friend": [
                 "Mình là Lumi — kiểu bạn đồng hành biết 5 thứ tiếng, tám chuyện gì cũng cân được, còn tiện tay dẫn đường và tra cứu luôn.",
                 "Lumi đây! Ban ngày làm hướng dẫn viên và trợ giảng 5 ngoại ngữ, lúc rảnh thì ngồi tán gẫu đủ thứ trên trời dưới biển với bạn.",
@@ -4774,6 +5937,10 @@ class EmbodiedReasoningAgent:
             }
             return other.get(target_lang, other["en"])
         pool = cls._style_pool({
+            "ngoc_huyen": [
+                "Dạ mình đang hào hứng nghe kỹ lắm luôn nè, bạn kể tiếp đi nha!",
+                "Ok luôn nghen, tụi mình đi tiếp ý đó nha!",
+            ],
             "witty_friend": [
                 "Rồi, mình đang căng tai nghe đây, bạn bung tiếp đi!",
                 "Chốt luôn, triển tiếp nào!",
@@ -4792,6 +5959,43 @@ class EmbodiedReasoningAgent:
             ],
         }, persona_style=persona_style, vibe="QUICK_REACTION")
         return cls._choose_varied("continue", pool, session=session, prefer_question=False, seed_text=user_text)
+
+    @classmethod
+    def _is_factual_search_candidate(cls, text: str) -> bool:
+        """Chỉ kích hoạt tra cứu web dự phòng khi câu có ý định hỏi tri thức/tra cứu rõ ràng, tránh treo cho tạp âm hội thoại."""
+        raw = (text or "").strip()
+        if not raw:
+            return False
+        words = raw.split()
+        if len(words) < 2:
+            return False
+        low_no = strip_accents(raw.lower()).strip(" .,!?;:\"'-\u2013\u2014")
+        if not low_no:
+            return False
+        if re.search(
+            r"\b(?:da chia se man hinh|chia se man hinh|van chua duoc|tam ly vay chu|"
+            r"minh muon noi|toi muon noi|anh em vao|thu xem sao|ok roi do|duoc roi day|"
+            r"alo|alo alo|nghe ro khong|test mic)\b",
+            low_no,
+        ):
+            return False
+        if "?" in raw and len(words) >= 3 and not re.match(
+            r"^(?:gi|sao|ha|ai|nhi|the a|vay a|that a|duoc khong)\b", low_no
+        ):
+            return True
+        if re.search(
+            r"(?:\b(?:la gi|la ai|o dau|nuoc nao|tinh nao|thanh pho nao|nhu the nao|tai sao|vi sao|khi nao|nam nao|"
+            r"bao nhieu|phan biet|so sanh|nguyen ly|cau tao|cong thuc|tac dung|nguyen nhan|lich su|tieu su|"
+            r"cach|huong dan|giai thich|khai niem|dinh nghia|tom tat|tra cuu|tim hieu|tim kiem|"
+            r"co mau gi|mau gi|cao bao nhieu|dai bao nhieu|nang bao nhieu|xa bao nhieu|"
+            r"gia vang|ty gia|thoi tiet|nhiet do|"
+            r"what is|who is|where is|when did|when was|why is|why does|how does|how to|how many|"
+            r"how tall|how far|explain|define|difference between|compare)\b|"
+            r"什么|怎么|为什么|とは|ですか|仕組み|무엇|어떻게|왜)",
+            low_no,
+        ):
+            return True
+        return False
 
     @classmethod
     def _cognitive_persona_engine(cls, user_text: str, target_lang: str, session,
@@ -4839,56 +6043,7 @@ class EmbodiedReasoningAgent:
                 "model": "lumi_embodied_v3"
             }
 
-        # 0b. Phản ứng nhanh đời thường ("thật ko", "đùa à", "xạo", "đỉnh", "rồi sao", "chán vãi"...)
-        if vibe == "QUICK_REACTION":
-            clean_np = re.sub(r'[?!.,~]+', '', lower_no).strip()
-            if any(k in clean_np for k in ("that ko", "that khong", "that luon", "that a", "dua a", "xao")):
-                txt_vi = _pick_style("react_skeptic", {
-                    "witty_friend": [
-                        "Thật trăm phần trăm luôn, xạo với bạn làm gì cho mất uy tín!",
-                        "Nhìn mặt mình uy tín thế này mà bạn còn nghi ngờ à? Thật đấy!",
-                    ],
-                    "sharp_expert": [
-                        "Thật chứ không nói quá đâu — cứ kiểm chứng thực tế là thấy ngay.",
-                    ],
-                    "concise_direct": [
-                        "Thật đấy, không đùa đâu.",
-                    ],
-                }, q_bias=False)
-            elif any(k in clean_np for k in ("dinh", "xin", "chuan", "dung roi")):
-                txt_vi = _pick_style("react_agree", {
-                    "witty_friend": [
-                        "Bắt sóng nhau cực nhanh luôn đấy!",
-                        "Quá chuẩn bài rồi, khỏi phải bàn thêm.",
-                    ],
-                    "concise_direct": [
-                        "Chuẩn luôn.",
-                    ],
-                }, q_bias=False)
-            elif any(k in clean_np for k in ("chan vai", "chan the")):
-                txt_vi = _pick_style("react_bored", {
-                    "witty_friend": [
-                        "Chán kiểu muốn phá đảo cái gì đó hay chán kiểu chỉ muốn nằm ì nhìn trần nhà? Mình bày trò giải khuây cho!",
-                        "Tín hiệu vũ trụ bảo bạn cần đổi gió gấp rồi đấy — đứng dậy làm ngụm nước mát hoặc ném đại một chủ đề dị dị ra đây tụi mình mổ xẻ.",
-                    ],
-                    "concise_direct": [
-                        "Đổi không khí 5 phút hoặc ném đại một chủ đề lạ ra đây nói chuyện cho đỡ chán.",
-                    ],
-                }, q_bias=False)
-            else:
-                txt_vi = cls._build_discourse_continue_reply(clean, target_lang, session=session, persona_style=persona_style)
-            return {
-                "text": txt_vi if target_lang == "vi" else "Fair enough—keep it coming, I'm right with you.",
-                "expression": "HAPPY",
-                "gesture": "THINKING_NOD",
-                "motor_pan": 90,
-                "motor_tilt": 92,
-                "intent": "quick_conversational_reaction",
-                "source": "cognitive_persona_engine",
-                "model": "lumi_embodied_v3"
-            }
-
-        # 0c. Lời chào tự nhiên, biến hóa đa phong cách (Bỏ hẳn câu chào khuôn mẫu 1 kiểu)
+        # 0b. Lời chào tự nhiên, biến hóa đa phong cách (đặt TRƯỚC phản ứng nhanh để không va chạm dấu)
         ascii_greetings = ["chao", "xin chao", "chao ban", "chao robot", "hello", "hi", "hey", "ni hao", "nihao", "annyeong", "annyeonghaseyo", "konnichiwa", "konbanwa", "ohayou"]
         cjk_greetings = ["nǐ hǎo", "你好", "您好", "早上好", "下午好", "晚上好", "안녕", "안녕하세요", "こんにちは", "おはよう"]
         is_greeting = (
@@ -4939,6 +6094,59 @@ class EmbodiedReasoningAgent:
                 "motor_pan": 90,
                 "motor_tilt": 90,
                 "intent": "pedagogical_greeting",
+                "source": "cognitive_persona_engine",
+                "model": "lumi_embodied_v3"
+            }
+
+        # 0c. Phản ứng nhanh đời thường ("thật ko", "đùa à", "xạo", "đỉnh", "xịn", "rồi sao", "chán vãi"...)
+        if vibe == "QUICK_REACTION":
+            clean_np = re.sub(r'[?!.,~]+', '', lower_no).strip()
+            clean_raw_np = re.sub(r'[?!.,~]+', '', lower).strip()
+            if any(k in clean_np for k in ("that ko", "that khong", "that luon", "that a", "dua a", "xao")):
+                txt_vi = _pick_style("react_skeptic", {
+                    "witty_friend": [
+                        "Thật trăm phần trăm luôn, xạo với bạn làm gì cho mất uy tín!",
+                        "Nhìn mặt mình uy tín thế này mà bạn còn nghi ngờ à? Thật đấy!",
+                    ],
+                    "sharp_expert": [
+                        "Thật chứ không nói quá đâu — cứ kiểm chứng thực tế là thấy ngay.",
+                    ],
+                    "concise_direct": [
+                        "Thật đấy, không đùa đâu.",
+                    ],
+                }, q_bias=False)
+            elif (
+                re.search(r'\b(?:đỉnh|xịn)\b', clean_raw_np)
+                or re.search(r'\b(?:chuan|dung roi)\b', clean_np)
+            ):
+                txt_vi = _pick_style("react_agree", {
+                    "witty_friend": [
+                        "Bắt sóng nhau cực nhanh luôn đấy!",
+                        "Quá chuẩn bài rồi, khỏi phải bàn thêm.",
+                    ],
+                    "concise_direct": [
+                        "Chuẩn luôn.",
+                    ],
+                }, q_bias=False)
+            elif any(k in clean_np for k in ("chan vai", "chan the")):
+                txt_vi = _pick_style("react_bored", {
+                    "witty_friend": [
+                        "Chán kiểu muốn phá đảo cái gì đó hay chán kiểu chỉ muốn nằm ì nhìn trần nhà? Mình bày trò giải khuây cho!",
+                        "Tín hiệu vũ trụ bảo bạn cần đổi gió gấp rồi đấy — đứng dậy làm ngụm nước mát hoặc ném đại một chủ đề dị dị ra đây tụi mình mổ xẻ.",
+                    ],
+                    "concise_direct": [
+                        "Đổi không khí 5 phút hoặc ném đại một chủ đề lạ ra đây nói chuyện cho đỡ chán.",
+                    ],
+                }, q_bias=False)
+            else:
+                txt_vi = cls._build_discourse_continue_reply(clean, target_lang, session=session, persona_style=persona_style)
+            return {
+                "text": txt_vi if target_lang == "vi" else "Fair enough—keep it coming, I'm right with you.",
+                "expression": "HAPPY",
+                "gesture": "THINKING_NOD",
+                "motor_pan": 90,
+                "motor_tilt": 92,
+                "intent": "quick_conversational_reaction",
                 "source": "cognitive_persona_engine",
                 "model": "lumi_embodied_v3"
             }
@@ -5225,8 +6433,8 @@ class EmbodiedReasoningAgent:
                 "model": "lumi_embodied_v3"
             }
 
-        # 7. Công nghệ, AI, tương lai robot, lập trình
-        ai_future_words = ["thay the con nguoi", "future of ai", "tuong lai ai", "tuong lai robot", "replace humans", "tri tue nhan tao", "ai co", "lap trinh", "code", "取代人类", "인간 대체", "人間を超える"]
+        # 7. Công nghệ, AI, tương lai robot (không cướp câu hỏi kỹ thuật lập trình thuần túy)
+        ai_future_words = ["thay the con nguoi", "future of ai", "tuong lai ai", "tuong lai robot", "replace humans", "tri tue nhan tao", "ai co thay the", "ai co lam mat viec", "取代人类", "인간 대체", "人間を超える"]
         if cls._kw_hit(lower, lower_no, ai_future_words):
             vi_ai = _pick_style("ai_tech", {
                 "sharp_expert": [
@@ -5409,7 +6617,35 @@ class EmbodiedReasoningAgent:
                 "model": "lumi_embodied_v3"
             }
 
-        # 12. Hội thoại mở thích ứng theo cấu trúc câu hỏi cho BẤT KỲ chủ đề ngẫu nhiên nào
+        # 12. Thử tra cứu web trực tiếp cho câu hỏi mở khi LLM đám mây tạm gián đoạn, trước khi dùng fallback trung thực
+        if (
+            not cls.is_test_environment()
+            and not os.environ.get("LUMI_OFFLINE_ONLY")
+            and cls._is_factual_search_candidate(clean)
+            and _has_internet_fast()
+        ):
+            try:
+                _s_fallback = LiveWebSearchTool.search(clean, target_lang=target_lang)
+                if (
+                    isinstance(_s_fallback, dict)
+                    and _s_fallback.get("status") == "SUCCESS"
+                    and _s_fallback.get("text")
+                    and (_s_fallback.get("has_fact_snippet", False) or _s_fallback.get("mode") in ("weather", "crypto", "forex", "economy", "academic"))
+                ):
+                    return {
+                        "text": _s_fallback["text"],
+                        "expression": "SPEAKING",
+                        "gesture": "NOD",
+                        "motor_pan": 90,
+                        "motor_tilt": 90,
+                        "intent": "live_knowledge_lookup",
+                        "source": _s_fallback.get("source") or "live_web_search",
+                        "model": "live_web_search",
+                    }
+            except Exception:
+                pass
+
+        # 12b. Hội thoại mở thích ứng theo cấu trúc câu hỏi (tuyệt đối không trả lời né tránh vô nghĩa)
         clean_topic = clean.strip("?.,! ")
         topic = re.sub(
             r'^(?:vậy\s+thì\s+về|thế\s+còn\s+về|thế\s+còn|vậy\s+còn|hãy\s+nói\s+về|nói\s+về|kể\s+về|'
@@ -5431,44 +6667,37 @@ class EmbodiedReasoningAgent:
             session.api_hint_shown = True
             nudge = " Hiện mình đang chạy chế độ ngoại tuyến nên chưa phân tích sâu tự do được — bạn chỉ cần bật 9Router hoặc dán 1 API Key AI ở mục [AI] góc trên là mình thảo luận sâu mọi chủ đề ngay."
 
-        if vibe == "DEEP_ANALYTICAL":
-            vi_open = _pick_style("open_deep", {
-                "sharp_expert": [
-                    f"Nhìn vào vấn đề '{topic_short}', muốn phân tích trúng thì cần tách làm hai lớp: nguyên nhân gốc phía sau và tác động thực tế trước mắt, tránh đánh đồng hiện tượng với bản chất.{nudge}",
-                    f"Với '{topic_short}', câu trả lời hiếm khi nằm ở hai cực đúng hoặc sai tuyệt đối — phần thú vị nhất luôn nằm ở đánh đổi giữa lợi ích ngắn hạn và hệ quả dài hạn.{nudge}",
-                ],
-                "witty_friend": [
-                    f"Câu '{topic_short}' này đào sâu là ra khối chuyện thú vị đấy — bề nổi nhìn tưởng đơn giản chứ bóc lớp bên trong ra lại nhiều góc bất ngờ phết.{nudge}",
-                ],
-                "concise_direct": [
-                    f"'{topic_short}' cần nhìn cả nguyên nhân gốc lẫn hệ quả thực tế mới không phiến diện.{nudge}",
-                ],
-            })
+        _is_knowledge_or_compare_q = (
+            vibe in ("DEEP_ANALYTICAL", "DIRECT_FACT", "PRACTICAL_SOLVER")
+            or bool(re.search(
+                r"\b(?:khac gi|so sanh|la gi|tai sao|vi sao|giai thich|nhu the nao|nguyen ly|cau tao|hoat dong|explain|compare|how does|what is|why is|architecture)\b",
+                lower_no,
+            ))
+            or any(cjk_q in lower for cjk_q in ("解释", "原理", "什么是", "为什么", "比较", "설명", "원리", "무엇", "왜", "仕組み", "説明", "なぜ", "とは"))
+        )
+        if _is_knowledge_or_compare_q:
+            vi_open = (
+                f"Mình nghe rõ câu hỏi về '{topic_short}', nhưng hiện chưa kết nối được mô hình AI trực tuyến "
+                "nên chưa thể giải thích sâu và chính xác ngay lúc này. Bạn có thể hỏi về tài liệu nội bộ, "
+                "địa điểm khuôn viên, tính toán/hẹn giờ, mở nhạc hoặc bật khóa AI để mình trả lời chi tiết hơn nhé."
+            )
         elif vibe == "CASUAL_BANTER":
-            vi_open = _pick_style("open_banter", {
-                "witty_friend": [
-                    f"Nghe '{topic_short}' là thấy có mùi câu chuyện hay rồi đấy! Kể đầu đuôi xem sao nào.{nudge}",
-                    f"Đột ngột quăng '{topic_short}' ra thế này là đang có biến hay tự dưng nghĩ tới vậy?{nudge}",
-                ],
-                "concise_direct": [
-                    f"Nghe thú vị đấy — bạn nói rõ thêm ý về '{topic_short}' đi.{nudge}",
-                ],
-            })
+            vi_open = (
+                f"Mình nghe bạn nhắc tới '{topic_short}' nè. Bạn muốn mình trò chuyện, phân tích hay tra cứu cụ thể điều gì về chủ đề này?"
+            )
         else:
             vi_open = _pick_style("open_general", {
                 "witty_friend": [
-                    f"Nhắc tới '{topic_short}' nghe khá cuốn đấy — mỗi người nhìn chuyện này một kiểu, nhưng góc thực tế thường khác xa lý thuyết trên giấy.{nudge}",
-                    f"Chủ đề '{topic_short}' này mở lắm, bạn đang muốn bàn theo hướng đời thường gần gũi hay phân tích sâu hẳn?{nudge}",
+                    f"Hiện mô hình AI trực tuyến tạm thời chưa phản hồi cho câu '{topic_short}', mình có thể thử tra lại ngay nếu bạn gửi lại hoặc hỏi gọn từ khóa chính nhé.",
                 ],
                 "sharp_expert": [
-                    f"Về '{topic_short}', để trao đổi trúng trọng tâm nhất bạn muốn mình tập trung vào góc nhìn thực tiễn, nguyên lý hay so sánh ưu nhược điểm?{nudge}",
-                    f"Chủ đề '{topic_short}' có khá nhiều lớp thông tin. Nếu chốt rõ bối cảnh bạn đang gặp, phân tích sẽ sắc và hữu ích hơn nhiều.{nudge}",
+                    f"Mình đã ghi nhận câu hỏi về '{topic_short}', nhưng dịch vụ suy luận AI trực tuyến tạm thời gián đoạn. Bạn có thể hỏi lại bằng từ khóa cụ thể để mình tra cứu trực tiếp hoặc kiểm tra kết nối mạng/AI nhé.",
                 ],
                 "warm_companion": [
-                    f"Nghe bạn nhắc đến '{topic_short}', mình đoán chuyện này đang làm bạn suy nghĩ khá nhiều. Cứ kể thoải mái góc nhìn của bạn trước nhé.{nudge}",
+                    f"Hiện kết nối AI trực tuyến đang tạm gián đoạn nên mình chưa trả lời sâu được câu '{topic_short}'. Khi mất mạng mình vẫn tính toán, xem ngày giờ, đổi đơn vị, hẹn giờ, tra tài liệu nội bộ và kiểm tra file dự án giúp bạn được nhé.",
                 ],
                 "concise_direct": [
-                    f"Bạn muốn mình tập trung vào khía cạnh nào nhất của '{topic_short}'?{nudge}",
+                    f"Hiện kết nối AI tạm gián đoạn cho '{topic_short}', bạn thử hỏi lại hoặc nêu ngắn gọn từ khóa cần tra giúp mình nhé.",
                 ],
             })
 
@@ -5492,13 +6721,22 @@ class EmbodiedReasoningAgent:
             f"「{topic_short}」についてですね。基礎から整理しましょうか、それとも具体例を見てみますか？",
             f"「{topic_short}」は面白い視点ですね！今いちばん知りたいポイントを教えてください。",
         ]
-        replies = {
-            "vi": vi_open,
-            "en": cls._choose_varied("open_en", en_open, session=session, seed_text=clean),
-            "zh": cls._choose_varied("open_zh", zh_open, session=session, seed_text=clean),
-            "ko": cls._choose_varied("open_ko", ko_open, session=session, seed_text=clean),
-            "ja": cls._choose_varied("open_ja", ja_open, session=session, seed_text=clean),
-        }
+        if _is_knowledge_or_compare_q:
+            replies = {
+                "vi": vi_open,
+                "en": f"I caught your question about '{topic_short}', but my online AI reasoning service is not connected right now, so I cannot give a detailed explanation yet. You can ask about campus info, saved docs, math/timers, or connect an AI key.",
+                "zh": f"我听到你关于“{topic_short}”的问题了，但目前未连接到在线 AI 推理服务，暂时无法做深入准确的解答。你可以查询内部文档、校园信息、计算或开启 AI 密钥。",
+                "ko": f"'{topic_short}'에 대한 질문은 잘 들었지만, 현재 온라인 AI 추론 서버에 연결되어 있지 않아 자세한 설명이 어렵습니다. 내부 문서나 캠퍼스 안내, 계산/타이머 기능을 이용하거나 AI 키를 연결해 주세요.",
+                "ja": f"「{topic_short}」についてのご質問は受け取りましたが、現在オンラインAI推論サービスに未接続のため詳しい解説ができません。内部資料・学内案内・計算やタイマー機能をご利用いただくか、AIキーを接続してください。",
+            }
+        else:
+            replies = {
+                "vi": vi_open,
+                "en": cls._choose_varied("open_en", en_open, session=session, seed_text=clean),
+                "zh": cls._choose_varied("open_zh", zh_open, session=session, seed_text=clean),
+                "ko": cls._choose_varied("open_ko", ko_open, session=session, seed_text=clean),
+                "ja": cls._choose_varied("open_ja", ja_open, session=session, seed_text=clean),
+            }
         return {
             "text": replies.get(target_lang, replies["vi"]),
             "expression": "THINKING" if vibe == "DEEP_ANALYTICAL" else "SPEAKING",
@@ -5509,6 +6747,132 @@ class EmbodiedReasoningAgent:
             "source": "cognitive_persona_engine",
             "model": "lumi_embodied_v3"
         }
+
+
+
+def _detect_active_windows_media() -> list:
+    """Đọc trực tiếp phiên phát media trên Windows qua SMTC (bắt được cả YouTube ở tab nền & khi đeo tai nghe)."""
+    if os.name != "nt":
+        return []
+    import subprocess
+    ps_script = r"""
+$ErrorActionPreference = 'SilentlyContinue'
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
+    $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+})[0]
+function Await($WinRtTask, $ResultType) {
+    $asTask = $asTaskGeneric.MakeGenericMethod($ResultType)
+    $netTask = $asTask.Invoke($null, @($WinRtTask))
+    $netTask.Wait(2500) | Out-Null
+    $netTask.Result
+}
+[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime] | Out-Null
+$mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+if ($mgr) {
+    foreach ($sess in $mgr.GetSessions()) {
+        $pb = $sess.GetPlaybackInfo().PlaybackStatus.ToString()
+        $info = Await ($sess.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+        if ($info -and $info.Title) {
+            $app = $sess.SourceAppUserModelId
+            [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+            Write-Output ("$pb|$($info.Title)|$($info.Artist)|$app")
+        }
+    }
+}
+"""
+    results = []
+    try:
+        r = subprocess.run(
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_script],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=4
+        )
+        for line in (r.stdout or "").splitlines():
+            parts = [x.strip() for x in line.split("|")]
+            if len(parts) >= 2 and parts[1]:
+                status, title = parts[0], parts[1]
+                artist = parts[2] if len(parts) > 2 else ""
+                if status.lower() == "playing":
+                    label = f"{title} ({artist})" if artist else title
+                    results.insert(0, f"[Đang phát] {label}")
+                elif status.lower() == "paused":
+                    label = f"{title} ({artist})" if artist else title
+                    results.append(f"[Tạm dừng] {label}")
+    except Exception:
+        pass
+    return results[:5]
+
+_WIN_MEDIA_CACHE_LOCK = threading.Lock()
+_WIN_MEDIA_CACHE_ITEMS = []
+_WIN_MEDIA_CACHE_TS = 0.0
+_WIN_MEDIA_POLLER_STARTED = False
+
+
+def _refresh_win_media_cache_once() -> list:
+    global _WIN_MEDIA_CACHE_ITEMS, _WIN_MEDIA_CACHE_TS
+    items = _detect_active_windows_media()
+    with _WIN_MEDIA_CACHE_LOCK:
+        _WIN_MEDIA_CACHE_ITEMS = list(items)
+        _WIN_MEDIA_CACHE_TS = time.time()
+    return items
+
+
+def _ensure_win_media_poller():
+    global _WIN_MEDIA_POLLER_STARTED
+    if _WIN_MEDIA_POLLER_STARTED or os.name != "nt":
+        return
+    with _WIN_MEDIA_CACHE_LOCK:
+        if _WIN_MEDIA_POLLER_STARTED:
+            return
+        _WIN_MEDIA_POLLER_STARTED = True
+
+    def _loop():
+        while True:
+            try:
+                _refresh_win_media_cache_once()
+            except Exception:
+                pass
+            time.sleep(2.5)
+
+    t = threading.Thread(target=_loop, name="lumi-smtc-poller", daemon=True)
+    t.start()
+
+
+def _get_cached_windows_media(force_fresh: bool = False) -> list:
+    if os.name != "nt":
+        return []
+    _ensure_win_media_poller()
+    with _WIN_MEDIA_CACHE_LOCK:
+        return list(_WIN_MEDIA_CACHE_ITEMS)
+
+
+_NET_OK_CACHE = {"ts": 0.0, "ok": True}
+
+
+def _has_internet_fast(ttl_s: float = 8.0, timeout_s: float = 0.35) -> bool:
+    """Kiem tra ket noi mang sieu nhanh (TCP 8.8.8.8:53 / 1.1.1.1:53, cache 8s) de khong treo 12s khi mat mang."""
+    import socket
+    now = time.monotonic()
+    if (now - _NET_OK_CACHE["ts"]) < ttl_s:
+        return bool(_NET_OK_CACHE["ok"])
+    ok = False
+    for host, port in (("8.8.8.8", 53), ("1.1.1.1", 53)):
+        s = None
+        try:
+            s = socket.create_connection((host, port), timeout=timeout_s)
+            ok = True
+            break
+        except OSError:
+            continue
+        finally:
+            if s is not None:
+                try:
+                    s.close()
+                except Exception:
+                    pass
+    _NET_OK_CACHE["ts"] = now
+    _NET_OK_CACHE["ok"] = ok
+    return ok
 
 
 class ConversationEngine:
@@ -5637,8 +7001,8 @@ class ConversationEngine:
         "phong_hieu_truong": ["hiệu trưởng", "ban giám hiệu", "president", "rector", "총장", "学長", "校长",
                               "a1-205", "a1 205", "a205"],
         "thu_vien": ["thư viện", "library", "mượn sách", "phòng đọc sách", "khu đọc sách", "chỗ đọc sách", "đọc sách ở đâu", "図書館", "도서관", "图书馆"],
-        "phong_dao_tao": ["phòng đào tạo", "academic affairs", "giáo vụ", "教務", "교무", "a2-102", "a2 102", "a2102"],
-        "phong_ctsv": ["công tác sinh viên", "student affairs", "ctsv", "học bổng sinh viên", "a2-208", "a2 208", "a2208"],
+        "phong_dao_tao": ["phòng đào tạo", "quản lý đào tạo", "academic affairs", "giáo vụ", "教务处", "教務", "교무처", "교무", "a2-102", "a2 102", "a2102"],
+        "phong_ctsv": ["công tác sinh viên", "công tác chính trị", "quản lý sinh viên", "student affairs", "ctsv", "học bổng sinh viên", "a2-208", "a2 208", "a2208"],
         "ky_tuc_xa": ["ký túc xá", "ktx", "dormitory", "dorm", "寮", "기숙사", "宿舍"],
         "nha_khach_chuyen_gia": ["nhà khách chuyên gia", "nhà khách", "phòng chuyên gia", "guest house", "khách sạn trường", "ゲストハウス", "게스트하우스", "招待所"],
         "nha_an_canteen": ["căn tin", "căng tin", "nhà ăn", "canteen", "ăn trưa", "cafeteria", "food court", "学食", "식당", "餐厅"],
@@ -5652,7 +7016,16 @@ class ConversationEngine:
     @classmethod
     def _match_campus_location(cls, lower: str, lower_no: str):
         """Khớp địa điểm khuôn viên chính xác theo biên từ và khử đồng âm (hỗ trợ cả có dấu & không dấu)."""
+        _is_sports_health = any(w in lower_no for w in ("chan thuong", "phuc hoi sau", "tap luyen", "tin the thao", "xem bong", "the thao dien tu"))
+        _is_ext_hospital = any(w in lower_no for w in ("benh vien", "phong kham", "cap cuu 115", "bac si chuyen khoa"))
+        _is_sw_lib = any(w in lower_no for w in ("thu vien python", "thu vien js", "thu vien react", "thu vien pandas", "thu vien numpy", "thu vien c++", "thu vien java"))
         for lk, pats in cls.CAMPUS_LOCATION_PATTERNS.items():
+            if lk == "san_van_dong" and _is_sports_health:
+                continue
+            if lk == "phong_y_te" and _is_ext_hospital:
+                continue
+            if lk == "thu_vien" and _is_sw_lib:
+                continue
             for p in pats:
                 pl = str(p).lower()
                 if not pl:
@@ -6200,13 +7573,15 @@ class ConversationEngine:
                      gender: str = None, style: str = None,
                      image_data_url: str = None,
                      scenario: str = None, translate_to: str = None,
-                     persona_style: str = None) -> dict:
+                     persona_style: str = None, on_stream_chunk=None,
+                     voice_mode: bool = False) -> dict:
         t_start = time.perf_counter()
         session = self.get_or_create_session(session_id)
         session.active_turn_id = turn_id
         session.turn_count += 1
         session.target_lang = target_lang
         session.support_lang = support_lang
+        session.voice_mode = bool(voice_mode)
         if gender and gender in ["nam", "nu"]:
             session.preferred_gender = gender
         if style:
@@ -6242,6 +7617,7 @@ class ConversationEngine:
                 "expression": "CONFUSED",
                 "intent_tier": "META_CONTROL",
                 "intent": "empty_input_prompt",
+                "source": "input_guard",
                 "meta_action": "PROMPT_RETRY",
                 "confidence": 1.0,
                 "suggested_speed": session.preferred_speed,
@@ -6283,6 +7659,7 @@ class ConversationEngine:
                 "expression": "HAPPY",
                 "intent_tier": "META_CONTROL",
                 "intent": "punctuation_only_prompt",
+                "source": "input_guard",
                 "meta_action": "PROMPT_CLARIFY",
                 "confidence": 1.0,
                 "suggested_speed": session.preferred_speed,
@@ -6316,9 +7693,12 @@ class ConversationEngine:
         if self.training_engine is not None and user_clean and not image_data_url and mode in ("free_talk", "qa", ""):
             detected_l = detect_language(user_clean)
             eff_lang = detected_l if detected_l in ("vi", "en", "zh", "ko", "ja") else (target_lang or "vi")
-            learned_hit = self.training_engine.lookup_learned(
-                user_clean, lang=eff_lang, threshold=float(getattr(self, "kb_match_threshold", 0.85))
-            )
+            try:
+                learned_hit = self.training_engine.lookup_learned(
+                    user_clean, lang=eff_lang, threshold=float(getattr(self, "kb_match_threshold", 0.85))
+                )
+            except Exception:
+                learned_hit = None
             if learned_hit:
                 t_end = time.perf_counter()
                 nlu_ms = round((t_end - t_start) * 1000, 2)
@@ -6379,10 +7759,52 @@ class ConversationEngine:
                 t_start=t_start,
             )
 
-        # LUMI-LOGIC-024: ƯU TIÊN TUYỆT ĐỐI CHO LƯỢT HỎI KÈM ẢNH CAMERA.
-        # Có ảnh thì chỉ mô hình thị giác được trả lời; nếu không có mô hình
-        # thị giác thì nói THẬT là không nhìn được, tuyệt đối không rơi xuống
-        # cây kịch bản chữ nghĩa để bịa ra nội dung của ảnh.
+        # 0d. Cam nhan am thanh / YouTube / Media dang mo tren Windows
+        _norm_media_q = strip_accents((user_clean or "").lower())
+        if not image_data_url and any(
+            p in _norm_media_q for p in (
+                "am thanh gi dang mo", "am thanh j dang mo", "co am thanh", "dang mo nhac gi",
+                "dang phat nhac gi", "dang phat gi", "youtube dang mo", "nghe thay tieng gi",
+                "nghe thay nhac khong", "co nghe thay am thanh", "what is playing", "what audio"
+            )
+        ):
+            _win_media = _detect_active_windows_media()
+            if _win_media:
+                _joined = "; ".join(_win_media)
+                _reply_m = f"Mình phát hiện trên máy bạn đang mở: {_joined}. Bạn muốn mình trò chuyện thêm về nội dung này không?"
+            else:
+                _reply_m = "Mình kiểm tra trên máy hiện chưa thấy cửa sổ YouTube hay ứng dụng nhạc nào đang nổi bật. Nếu bạn mở nhạc ở tab nền, hãy bấm nút Chia sẻ màn hình và tích chọn chia sẻ âm thanh tab nhé!"
+            nlu_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
+            return {
+                "reply": _reply_m,
+                "lang": target_lang or "vi",
+                "intent": "system_media_sense",
+                "emotion": "curious",
+                "kb_code": "WIN_MEDIA_SENSE",
+                "confidence": 0.99,
+                "suggested_speed": session.preferred_speed,
+                "suggested_pitch": session.preferred_pitch,
+                "gender": session.preferred_gender,
+                "style": session.preferred_style,
+                "diagnostic": {"detected": False, "error_type": "", "score": "100%", "guide": ""},
+                "timings_ms": {"nlu_ms": nlu_ms, "total_ms": nlu_ms},
+                "stage_timings": {"nlu_ms": nlu_ms},
+            }
+
+        # LUMI-LOGIC-024: ƯU TIÊN TUYỆT ĐỐI CHO LƯỢT HỎI KÈM ẢNH CAMERA,
+        # ngoại trừ câu lệnh thuần mở/điều khiển nhạc không chứa từ khóa thị giác.
+        if (
+            image_data_url
+            and user_clean
+            and AIAgentEngine._user_has_media_request_intent(user_clean, session=session)
+            and not EmbodiedReasoningAgent.looks_like_visual_query(user_clean)
+            and not any(
+                vc in strip_accents(user_clean.lower())
+                for vc in ("anh nay", "hinh nay", "tren anh", "trong anh", "tren man hinh")
+            )
+        ):
+            image_data_url = None
+
         if image_data_url:
             vision_res = EmbodiedReasoningAgent.answer_with_image(
                 user_clean, target_lang=target_lang,
@@ -6501,6 +7923,16 @@ class ConversationEngine:
 
         lower = user_clean.lower()
         lower_no = strip_accents(lower)
+        _forced_l = getattr(session, "forced_reply_lang", "") or ""
+        _is_explicit_switch = any(
+            p in lower_no
+            for p in (
+                "quay lai tieng", "tra loi bang tieng", "chuyen sang tieng",
+                "noi bang tieng", "tat ca cau sau tra loi bang", "switch to ",
+            )
+        )
+        if _forced_l in ("vi", "en", "zh", "ko", "ja") and not _is_explicit_switch:
+            target_lang = _forced_l
         input_lang = target_lang if is_language_neutral_short(user_clean) else detect_language(user_clean)
         turn_ctx.detected_language = input_lang
         
@@ -6522,10 +7954,8 @@ class ConversationEngine:
 
         # 1. Phát hiện chẩn đoán lỗi âm vị học (nếu ở chế độ luyện phát âm)
         diagnostic = self._analyze_phonetics(user_clean, target_lang)
-        
-        # 2. PHÂN LOẠI Ý ĐỊNH 3 TẦNG CHUYÊN SÂU (MODULE A)
-        meta_res = MultiTierIntentClassifier.classify(user_clean, session.__dict__)
-        intent = meta_res["intent"]
+
+        # 1.5 BỘ PHÂN LOẠI ƯU TIÊN TÁC VỤ CODE (trước MultiTierIntentClassifier, AIAgentEngine và LiveWebSearchTool)
         reply_text = ""
         output_lang = target_lang
         expression = "SPEAKING"
@@ -6536,9 +7966,43 @@ class ConversationEngine:
         routine_actions = []
         sim3d_action = None
         speech_segments = None
+        actions_list = None
+        sub_intents_list = None
+
+        _code_priority_res = EmbodiedReasoningAgent._dispatch_code_task(
+            user_clean,
+            target_lang=target_lang,
+            session=session,
+            context={
+                "session_id": session_id,
+                "turn_id": turn_id,
+                "persona_style": active_persona,
+                "security_guard": self.security_guard,
+                "rag_engine": self.rag_engine,
+                "training_engine": self.training_engine,
+            },
+            on_stream_chunk=on_stream_chunk,
+        )
+        if _code_priority_res and _code_priority_res.get("text"):
+            agent_res = _code_priority_res
+            reply_text = _code_priority_res["text"]
+            expression = _code_priority_res.get("expression", "SPEAKING")
+            intent = _code_priority_res.get("intent", "code_agent_multistep")
+            action_data = _code_priority_res.get("action")
+            output_lang = _code_priority_res.get("language") or target_lang
+            meta_res = {
+                "tier": "TASK_CONTENT",
+                "intent": intent,
+                "confidence": 0.99,
+                "meta_action": "CODE_ENGINEERING",
+            }
+        else:
+            # 2. PHÂN LOẠI Ý ĐỊNH 3 TẦNG CHUYÊN SÂU (MODULE A)
+            meta_res = MultiTierIntentClassifier.classify(user_clean, session.__dict__)
+            intent = meta_res["intent"]
 
         # ƯU TIÊN 0: XỬ LÝ PHẢN HỒI ĐỀ NGHỊ KHÔI PHỤC TÁC VỤ DỞ DANG (PENDING RESUMPTION OFFER)
-        if session and getattr(session, 'pending_resumption_offer', None):
+        if not reply_text and session and getattr(session, 'pending_resumption_offer', None):
             resumption_res = FollowupContextResolver.resolve(user_clean, session=session, target_lang=target_lang)
             if resumption_res:
                 agent_res = resumption_res
@@ -6806,6 +8270,12 @@ class ConversationEngine:
                     session.preferred_style = "chi_google"
                     voice_name = "Chị Google Quốc Dân"
                     reply_text = "Dạ vâng! Mình đã chuyển sang kiểu giọng Chị Google quen thuộc cho bạn rồi đây ạ. Bạn cần mình mở bài hát hay hỗ trợ gì tiếp theo không?"
+                elif any(w in lower_no for w in ["ngoc huyen", "ngọc huyền"]):
+                    session.preferred_gender = "nu"
+                    session.preferred_style = "ngoc_huyen"
+                    session.persona_style = "ngoc_huyen"
+                    voice_name = "Ngọc Huyền (Nữ Nam Bộ Hào hứng)"
+                    reply_text = "Chào bạn nha! Mình đã chuyển sang model giọng Ngọc Huyền tươi tắn, hào hứng lắm luôn nè. Hôm nay tụi mình cùng trò chuyện chủ đề gì thú vị luôn nghen!"
                 elif any(w in lower_no for w in ["thanh huyen", "thanh huyền"]):
                     session.preferred_gender = "nu"
                     session.preferred_style = "thanh_huyen"
@@ -6863,8 +8333,8 @@ class ConversationEngine:
             EmbodiedReasoningAgent._record_reply_rhythm(session, reply_text, "QUICK_REACTION")
             expression = "SPEAKING"
 
-        # 1.1 Thông tin Wi-Fi khách khuôn viên trường (tránh cướp câu hỏi kiến thức về 'internet')
-        elif match_phrase([
+        # 1.1 Thông tin Wi-Fi khách khuôn viên trường (nhường bộ tách đa nhiệm nếu là câu ghép >= 2 vế)
+        elif len(CognitiveSkillsEngine.split_compound_intents(user_clean)) < 2 and match_phrase([
             "wifi", "wi-fi", "mật khẩu wifi", "pass wifi", "mạng wifi", "guest wifi", "waifai",
             "와이파이", "ワイファイ", "无线网", "kết nối internet", "vào internet", "mạng internet trường",
             "wifi của trường", "mạng trường",
@@ -6885,20 +8355,25 @@ class ConversationEngine:
                 expression = agent_res.get("expression", "SPEAKING")
                 intent = agent_res.get("intent", "ai_agent_action")
                 action_data = agent_res.get("action")
+                if isinstance(agent_res.get("actions"), list) and agent_res["actions"]:
+                    actions_list = list(agent_res["actions"])
+                if isinstance(agent_res.get("sub_intents"), list) and agent_res["sub_intents"]:
+                    sub_intents_list = list(agent_res["sub_intents"])
                 if agent_res.get("source"):
                     if isinstance(action_data, dict):
                         action_data = dict(action_data)
                         action_data.setdefault("source", agent_res.get("source"))
                     elif action_data is None:
                         action_data = {"type": "AGENT_ACTION", "source": agent_res.get("source")}
-                output_lang = target_lang
+                output_lang = agent_res.get("language") or target_lang
 
         # ƯU TIÊN SUY LUẬN ĐỘNG & TRA CỨU TRI THỨC VỚI 9ROUTER / LLM KHI CHẠY TRỰC TIẾP
         # Giải quyết triệt để yêu cầu: không dùng câu trả lời lập trình sẵn bị đơ, mà trả lời tự nhiên theo ngữ cảnh
+        cloud_llm_attempted = False
         if not reply_text and not (
-            EmbodiedReasoningAgent.is_test_environment() or
-            any(m in (str(session_id).lower() if session_id else "") or m in (str(turn_id).lower() if turn_id else "")
-                for m in ["test", "mat_", "matrix", "stress", "perf", "phase1", "bench", "mock", "dummy", "automated", "turn_0", "turn_s", "sess_speed", "sess_a1"])
+            EmbodiedReasoningAgent.is_test_environment()
+            or str(session_id or "").lower().startswith(("qa_", "mat_", "matrix_", "bench_", "sess_speed", "sess_a1", "automated_", "mock_", "dummy_"))
+            or str(turn_id or "").lower().startswith(("qa_", "mat_", "matrix_", "bench_", "automated_", "mock_", "dummy_"))
         ) and EmbodiedReasoningAgent.has_live_llm_backend():
             # Kiểm tra địa điểm khuôn viên trường để gửi mục tiêu di chuyển Nav2 nếu hỏi đường
             matched_nav_loc = None
@@ -6931,6 +8406,7 @@ class ConversationEngine:
                     matched_nav_lk = lk
                     break
 
+            cloud_llm_attempted = True
             agent_res = EmbodiedReasoningAgent.generate_response(
                 user_clean, target_lang=target_lang, support_lang=support_lang, session=session,
                 context={
@@ -6940,7 +8416,8 @@ class ConversationEngine:
                     "security_guard": self.security_guard,
                     "rag_engine": self.rag_engine,
                     "training_engine": self.training_engine,
-                }
+                },
+                on_stream_chunk=on_stream_chunk,
             )
             if agent_res and agent_res.get("source") in ["live_llm", "local_llm"]:
                 reply_text = agent_res.get("text", "")
@@ -7013,24 +8490,6 @@ class ConversationEngine:
                 "source": "instant_voice_learner",
             }
         elif (
-            self.rag_engine is not None
-            and self.rag_engine.has_custom_documents()
-            and (_rag_hit := self.rag_engine.answer_with_citations(user_clean, lang=input_lang or target_lang, top_k=3)) is not None
-            and _rag_hit["top_hit"].get("origin") == "uploaded_doc"
-            and float(_rag_hit["top_hit"].get("hybrid_score", 0.0)) >= 0.42
-        ):
-            intent = "hybrid_rag_grounded_answer"
-            output_lang = input_lang or target_lang
-            expression = "SPEAKING"
-            reply_text = _rag_hit["answer_text"]
-            action_data = {
-                "type": "HYBRID_RAG_CITATIONS",
-                "citations": _rag_hit["citations"],
-                "hits": _rag_hit["hits"],
-                "retrieval_ms": _rag_hit["retrieval_ms"],
-                "source": "hybrid_rag_engine",
-            }
-        elif is_confessing_unknown := (
             match_phrase(["không biết tiếng", "chưa biết tiếng", "chưa học tiếng", "không hiểu tiếng", "mù tịt", "không biết gì", "chưa biết gì", "chưa từng học", "chua tung hoc", "chưa bao giờ học", "不会说", "不会中文", "모릅니다", "分かりません"]) or
             (target_lang in ["ko", "ja", "zh", "en"] and match_phrase([f"không biết {self._get_lang_name(target_lang)}", f"không biết tiếng {self._get_lang_name(target_lang)}", f"chưa học {self._get_lang_name(target_lang)}", f"chưa từng học {self._get_lang_name(target_lang)}"]))
         ):
@@ -7270,9 +8729,36 @@ class ConversationEngine:
             expression = "SPEAKING"
 
         elif match_phrase([
+            "bằng kép", "bang kep", "song bằng", "song bang", "song ngành", "song nganh", "học song song", "hoc song song",
+        ]):
+            intent = "student_affairs_dual_degree"
+            output_lang = target_lang
+            reply_text = (
+                "Về học Bằng kép / Song song hai ngành: Sinh viên cần hoàn thành xong năm thứ nhất của ngành thứ nhất, "
+                "có điểm trung bình tích lũy (GPA) đạt mức Khá trở lên (thường >= 2.50/4.0), không trong diện cảnh cáo học vụ "
+                "và nộp đơn đăng ký đúng đợt tại Phòng Quản lý Đào tạo (Tòa A2-102) theo quy chế đào tạo tín chỉ hiện hành."
+                if target_lang == "vi" else
+                "For a dual-degree / second major: students must complete their first year, hold Good academic standing (GPA >= 2.50/4.0), have no academic warnings, and apply during the registration window at Academic Affairs (A2-102)."
+            )
+            expression = "SPEAKING"
+
+        elif match_phrase([
+            "cố vấn học tập", "co van hoc tap", "academic advisor", "liên hệ cố vấn", "lien he co van",
+        ]):
+            intent = "student_affairs_advisor"
+            output_lang = target_lang
+            reply_text = (
+                "Về cách liên hệ Cố vấn học tập (CVHT): Bạn xem tên, email công vụ và lịch trực tuần của CVHT được gắn theo từng lớp sinh viên trên Cổng thông tin đào tạo (portal). "
+                "Khi cần hỗ trợ khẩn cấp về lộ trình học tập hoặc đăng ký môn, bạn có thể nhắn qua email trường/nhóm lớp hoặc liên hệ Văn phòng Khoa chủ quản."
+                if target_lang == "vi" else
+                "To contact your Academic Advisor: check their official university email and weekly office hours on your student portal under class details, or reach out via your faculty office."
+            )
+            expression = "SPEAKING"
+
+        elif match_phrase([
             "lịch thi", "lich thi", "học lại", "hoc lai", "thi lại", "phúc khảo", "phuc khao",
-            "bảo lưu", "bao luu", "cảnh cáo học vụ", "điểm f", "song bằng", "chuyển ngành",
-            "học kỳ hè", "cố vấn học tập", "visa du học", "hợp tác", "考试日程", "重修", "기말시험", "재수강", "試験日程"
+            "bảo lưu", "bao luu", "cảnh cáo học vụ", "điểm f", "chuyển ngành",
+            "học kỳ hè", "visa du học", "hợp tác", "考试日程", "重修", "기말시험", "재수강", "試験日程"
         ]):
             intent = "student_affairs_exams"
             output_lang = target_lang
@@ -7308,15 +8794,73 @@ class ConversationEngine:
         elif match_phrase([
             "bạn là ai", "ban la ai", "who are you", "who r u", "tên bạn là gì", "bạn tên là gì", "ban ten la gi",
             "bạn tên gì", "ban ten gi", "tên là gì", "what can you do", "bạn làm được những gì", "ban lam duoc nhung gi",
-            "giới thiệu bản thân", "你是谁", "你叫什么", "당신은 누구", "名前は"
+            "giới thiệu bản thân", "what languages", "which languages", "mấy ngôn ngữ", "mấy thứ tiếng", "nói được tiếng",
+            "nói được mấy", "speak languages", "你是谁", "你叫什么", "당신은 누구", "名前は"
         ]):
             intent = "self_identity"
             output_lang = target_lang
-            reply_text = EmbodiedReasoningAgent._build_self_identity_reply(
-                user_clean, target_lang, session=session, persona_style=active_persona
-            )
+            if any(k in lower_no for k in ("what languages", "which languages", "speak languages", "may ngon ngu", "may thu tieng")):
+                reply_text = (
+                    "I speak and teach 5 languages natively: Vietnamese, English, Chinese (Mandarin), Korean, and Japanese!"
+                    if target_lang == "en" else
+                    "Mình hỗ trợ 5 ngôn ngữ chính: Tiếng Việt, Tiếng Anh (English), Tiếng Trung (中文), Tiếng Hàn (한국어) và Tiếng Nhật (日本語)!"
+                )
+            else:
+                reply_text = EmbodiedReasoningAgent._build_self_identity_reply(
+                    user_clean, target_lang, session=session, persona_style=active_persona
+                )
             EmbodiedReasoningAgent._record_reply_rhythm(session, reply_text, "GENERAL_CHAT")
             expression = "PRAISING"
+
+        # Tình huống: Hỏi lại câu vừa hỏi / lịch sử gần nhất (đọc trực tiếp từ history_mgr, chạy cả khi ngoại tuyến)
+        elif (
+            bool(re.search(
+                r'\b(?:toi vua hoi gi|minh vua hoi gi|vua hoi gi|cau truoc (?:toi|minh) (?:noi|hoi) gi|luot vua roi (?:toi|minh) hoi gi|what did i just ask|what was my last question)\b',
+                lower_no,
+            ))
+            or any(cjk_h in lower for cjk_h in ("我刚才问了什么", "我刚刚问了什么", "上一句我问了什么", "방금 내가 뭐라고 물", "방금 뭐라고 물", "さっき何を聞い", "さっき何て聞い"))
+        ):
+            intent = "history_recall_last_user"
+            output_lang = target_lang
+            expression = "SPEAKING"
+            prev_user_txt = ""
+            try:
+                hist_items = list(getattr(session.history_mgr, "history", None) or getattr(session.history_mgr, "turns", None) or [])
+                if not hist_items and hasattr(session.history_mgr, "get_recent"):
+                    hist_items = list(session.history_mgr.get_recent(8) or [])
+                for item in reversed(hist_items):
+                    r_role = item.get("role") if isinstance(item, dict) else getattr(item, "role", "")
+                    r_txt = item.get("text") if isinstance(item, dict) else (getattr(item, "text", "") or getattr(item, "content", ""))
+                    if r_role == "user" and str(r_txt or "").strip():
+                        prev_user_txt = str(r_txt).strip()
+                        break
+            except Exception:
+                prev_user_txt = ""
+            if not prev_user_txt:
+                prev_user_txt = str(getattr(session, "last_user_utterance", "") or "").strip()
+            if prev_user_txt:
+                prev_map = {
+                    "vi": f'Câu ngay trước đó bạn vừa hỏi mình là: "{prev_user_txt}".',
+                    "en": f'Your previous message was: "{prev_user_txt}".',
+                    "zh": f'你上一句问我的是：“{prev_user_txt}”。',
+                    "ko": f'방금 전에 하신 질문은 "{prev_user_txt}"입니다.',
+                    "ja": f'さっきの質問は「{prev_user_txt}」でした。',
+                }
+                reply_text = prev_map.get(target_lang, prev_map["vi"])
+            else:
+                first_map = {
+                    "vi": "Đây là câu hỏi đầu tiên của bạn trong phiên này nên chưa có câu hỏi nào trước đó.",
+                    "en": "This is your first question in this session, so there is no previous message yet.",
+                    "zh": "这是你本次对话的第一个问题，还没有上一句记录。",
+                    "ko": "이번 대화의 첫 질문이라 아직 이전 질문이 없어요.",
+                    "ja": "このセッションでの最初の質問なので、まだ前の質問はありません。",
+                }
+                reply_text = first_map.get(target_lang, first_map["vi"])
+            action_data = {
+                "type": "HISTORY_RECALL",
+                "previous_user_text": prev_user_txt,
+                "source": "session_history_mgr",
+            }
 
         # Tình huống: Lời cảm ơn thuần túy từ người dùng (Không chiếm quyền lời khen/tán thưởng để banter đa dạng hơn)
         elif (
@@ -7331,10 +8875,27 @@ class ConversationEngine:
             EmbodiedReasoningAgent._record_reply_rhythm(session, reply_text, "CASUAL_BANTER")
             expression = "PRAISING"
 
+        # Tình huống: Lời xin lỗi thuần túy từ người dùng
+        elif (
+            EmbodiedReasoningAgent._kw_hit(lower, lower_no, ["xin loi", "sorry", "excuse me", "对不起", "죄송", "すみません"])
+            and not any(w in lower_no for w in ["day toi", "luyen tap", "tieng nhat", "tieng han", "tieng trung", "tieng anh", "nghia la gi", "dich"])
+        ):
+            intent = "apology_reply"
+            output_lang = target_lang
+            apology_map = {
+                "vi": "Không có gì đâu bạn nhé, có chuyện gì cứ thoải mái nói tiếp nha.",
+                "en": "No worries at all—feel free to go ahead!",
+                "zh": "没关系，不用客气，随时继续说就好！",
+                "ko": "괜찮아요! 편하게 이어서 말씀해 주세요.",
+                "ja": "大丈夫ですよ、気にしないでそのまま続けてくださいね。",
+            }
+            reply_text = apology_map.get(target_lang, apology_map["vi"])
+            expression = "HAPPY"
+
         # Tình huống: Người dùng mệt mỏi, căng thẳng, cần chia sẻ cảm xúc (Thấu cảm tự nhiên, không sáo rỗng)
         elif (
             EmbodiedReasoningAgent._kw_hit(lower, lower_no, [
-                "met", "duoi", "cang thang", "stress", "ap luc", "buon", "moi met", "oai qua", "hoi met", "nan qua", "kiet suc", "be tac"
+                "met", "đuối", "duoi suc", "cang thang", "stress", "ap luc", "buon", "moi met", "oai qua", "hoi met", "nan qua", "kiet suc", "be tac"
             ])
             and not EmbodiedReasoningAgent._has_false_empathy_word(lower, lower_no)
         ):
@@ -7350,11 +8911,11 @@ class ConversationEngine:
             match_phrase([
                 "luyện phát âm", "sửa lỗi phát âm", "luyện nói", "học từ vựng", "luyện nghe",
                 "luyện giao tiếp", "học giao tiếp", "luyện phỏng vấn", "nhập vai mua sắm",
-                "đánh giá phát âm", "dạy tôi", "đếm số", "introduce", "self introduction"
+                "đánh giá phát âm", "chấm phát âm", "chấm điểm phát âm", "dạy tôi", "luyện tập tiếng", "đếm số", "introduce", "self introduction"
             ])
             or (
                 (target_lang != "vi" or any(l in lower for l in ["tiếng anh", "tiếng nhật", "tiếng hàn", "tiếng trung", "ngoại ngữ", "phát âm", "luyện tập", "bằng tiếng"]))
-                and match_phrase(["phỏng vấn", "mua sắm", "giao tiếp", "xin lỗi", "đánh giá", "chào hỏi", "cảm ơn", "giới thiệu bản thân"])
+                and match_phrase(["phỏng vấn", "mua sắm", "giao tiếp", "xin lỗi", "đánh giá", "chấm phát âm", "chấm điểm", "chào hỏi", "cảm ơn", "giới thiệu bản thân"])
             )
             or ("cảm ơn" in lower and any(l in lower for l in ["tiếng", "nhật", "hàn", "trung", "anh"]))
             or ("introduce" in lower and "myself" in lower)
@@ -7405,15 +8966,26 @@ class ConversationEngine:
                 reply_text = "한국어 숫자에는 한자어(Hán-Hàn: 일, 이, 삼...)와 순우리말(하나, 둘, 셋...) 두 가지 체계가 있습니다. 어떤 것을 먼저 연습해 볼까요?"
             elif "chào hỏi buổi sáng" in lower and target_lang == "ja":
                 reply_text = "日本語の丁寧な朝の挨拶は おはようございます (Ohayou gozaimasu) です。一緒に声を出してみましょう：Ohayou gozaimasu!"
-            elif "đánh giá" in lower:
-                eval_msgs = {
-                    "zh": "你今天的中文发音非常自信，语调流畅自然，进步很大！请继续保持！",
-                    "en": "Hôm nay bạn phát âm tiếng Anh rất tự tin, nhịp điệu trôi chảy và có nhiều tiến bộ rõ rệt! Your pronunciation today is very confident and natural. Keep up the great work!",
-                    "ko": "오늘 한국어 발음이 아주 자신감 넘치고 자연스러워요! 앞으로도 이렇게 계속 연습해 보세요.",
-                    "ja": "今日の発音はとても自信に満ちていて、リズムも自然ですね！この調子で頑張りましょう。",
-                    "vi": "Hôm nay bạn phát âm rất tự tin, nhịp điệu trôi chảy và có nhiều tiến bộ rõ rệt! Hãy tiếp tục duy trì nhé."
-                }
-                reply_text = eval_msgs.get(target_lang, eval_msgs["vi"])
+            elif any(k in lower_no for k in ("danh gia", "cham phat am", "cham diem phat am")):
+                has_audio_sample = bool(getattr(session, "last_audio_assessment", None)) if session is not None else False
+                if has_audio_sample:
+                    reply_text = str(session.last_audio_assessment.get("summary") or "")
+                else:
+                    output_lang = input_lang or target_lang
+                    eval_no_audio = {
+                        "vi": (
+                            "Mình chưa nhận được tệp ghi âm hay âm thanh phát âm trực tiếp của bạn trong lượt này nên không thể chấm điểm chính xác. "
+                            "Bạn hãy bấm micro đọc thử 1 câu tiếng Anh hoặc gửi văn bản cần kiểm tra ngữ pháp để mình góp ý cụ thể nhé!"
+                        ),
+                        "en": (
+                            "I haven't received a live microphone recording or audio sample in this turn, so I cannot accurately score your pronunciation yet. "
+                            "Please tap the microphone and speak a sentence so I can give you real feedback!"
+                        ),
+                        "zh": "我在本轮尚未收到您的语音录音或音频样本，因此无法准确评估发音，请点击麦克风试读一句话。",
+                        "ko": "이번 턴에는 음성 녹음이나 오디오 샘플이 전달되지 않아 발음을 정확히 평가할 수 없습니다. 마이크를 켜고 한 문장을 말해 주세요.",
+                        "ja": "このターンでは音声録音やオーディオが届いていないため発音評価ができません。マイクをオンにして一文話してみてください。",
+                    }
+                    reply_text = eval_no_audio.get(output_lang, eval_no_audio["vi"])
             else:
                 drills = LANGUAGE_CURRICULUM.get(target_lang, LANGUAGE_CURRICULUM.get("en", {}))
                 topics_str = ", ".join(drills.get("topics", []))
@@ -7457,9 +9029,68 @@ class ConversationEngine:
                 expression = "PRAISING"
                 reply_text = self._get_native_praise(target_lang)
 
+        # Mặc định: Tra cứu tài liệu RAG (sau khi đã qua mọi bộ nghiệp vụ định danh/học vụ/ngoại ngữ/toán), tiếp theo là Tra cứu & LLM
+        if not reply_text and (
+            self.rag_engine is not None
+            and self.rag_engine.has_custom_documents()
+            and not bool(re.search(
+                r'\b(?:xin chao|chao|hello|hi|hey|cam on|tam biet|bye|khoe khong|xin loi|xin phep|ten toi la|minh ten la|goi minh la|nho nhe|nho giup|vua hoi gi|cau truoc|nhac lai|tai chinh apple|thoi tiet|tieng anh giao tiep)\b',
+                lower_no,
+            ))
+            and (
+                (
+                    _explicit_doc_hint := any(
+                        k in lower_no for k in (
+                            "do an", "bien ban", "nghiem thu", "bao cao do an", "soak test",
+                            "offline audio", "ma nguon du an", "tai lieu noi bo", "theo tai lieu",
+                            "trong tai lieu", "quy che", "du an robot lumi", "robot lumi", "mcp",
+                            "docs/", "noi bo",
+                        )
+                    )
+                )
+                or (
+                    not any(k in lower_no for k in ("bao cao tai chinh", "tai lieu hoc ", "trong doi song", "la gi"))
+                )
+            )
+            and (
+                (_rag_hit := self.rag_engine.answer_with_citations(
+                    user_clean,
+                    lang=input_lang or target_lang,
+                    top_k=3,
+                    min_score=0.38 if _explicit_doc_hint else 0.56,
+                    min_coverage=0.45 if _explicit_doc_hint else 0.85,
+                )) is not None
+            )
+            and _rag_hit["top_hit"].get("origin") == "uploaded_doc"
+            and (
+                _explicit_doc_hint
+                or not str(_rag_hit["top_hit"].get("title") or "").startswith("[MCP:local-project-docs]")
+            )
+            and (
+                (_explicit_doc_hint and float(_rag_hit["top_hit"].get("hybrid_score", 0.0)) >= 0.38)
+                or float(_rag_hit["top_hit"].get("vector_score", 0.0)) >= 0.65
+                or (
+                    int(_rag_hit["top_hit"].get("matched_terms", 0)) >= 2
+                    and float(_rag_hit["top_hit"].get("query_coverage", 0.0)) >= 0.85
+                    and float(_rag_hit["top_hit"].get("cosine_score", 0.0)) >= 0.30
+                    and float(_rag_hit["top_hit"].get("hybrid_score", 0.0)) >= 0.56
+                )
+            )
+        ):
+            intent = "hybrid_rag_grounded_answer"
+            output_lang = input_lang or target_lang
+            expression = "SPEAKING"
+            reply_text = _rag_hit["answer_text"]
+            action_data = {
+                "type": "HYBRID_RAG_CITATIONS",
+                "citations": _rag_hit["citations"],
+                "hits": _rag_hit["hits"],
+                "retrieval_ms": _rag_hit["retrieval_ms"],
+                "source": "hybrid_rag_engine",
+            }
+
         # Mặc định: Giao tiếp sư phạm thông minh & Tra cứu tri thức mở (Live Knowledge & Open Search)
-        # Mặc định: Giao tiếp sư phạm thông minh & Tra cứu tri thức mở (Live Knowledge & Open Search)
-        elif not reply_text:
+        if not reply_text:
             is_live_feed_query = any(w in lower_no for w in [
                 "thoi tiet", "nhiet do", "du bao thoi tiet", "troi mua",
                 "gia bitcoin", "gia btc", "gia coin", "gia ethereum", "gia eth"
@@ -7497,7 +9128,7 @@ class ConversationEngine:
                     "tool": "web_search",
                     "status": "SUCCESS",
                     "mode": s_res.get("mode", "web"),
-                    "engine": s_res.get("engine", "scira_embedded"),
+                    "engine": s_res.get("engine", "web_search_embedded"),
                     "title": s_res.get("title"),
                     "snippet": s_res.get("snippet"),
                     "source": s_res.get("source"),
@@ -7517,7 +9148,8 @@ class ConversationEngine:
                         "security_guard": self.security_guard,
                         "rag_engine": self.rag_engine,
                         "training_engine": self.training_engine,
-                    }
+                    },
+                    allow_cloud_override=(not cloud_llm_attempted),
                 )
                 intent = agent_res.get("intent", "conversational_reply")
                 output_lang = target_lang
@@ -7742,6 +9374,7 @@ class ConversationEngine:
             "expression": expression,
             "intent_tier": meta_res["tier"],
             "intent": intent,
+            "source": _trace_source,
             "meta_action": meta_res["meta_action"],
             "confidence": meta_res["confidence"],
             "suggested_speed": suggested_speed,
@@ -7753,6 +9386,8 @@ class ConversationEngine:
             "diagnostic": diagnostic,
             "action": action_data,
             "action_data": action_data,
+            "actions": actions_list if actions_list is not None else ([action_data] if isinstance(action_data, dict) else []),
+            "sub_intents": sub_intents_list,
             "synesthesia": synesthesia,
             "neural_trace": neural_trace_entry,
             "timings_ms": {
@@ -7886,7 +9521,7 @@ class ConversationEngine:
             if agent_out and agent_out.get("text"):
                 return agent_out["text"]
 
-        # 8. Tra cứu tri thức trực tuyến qua Scira cho các câu hỏi tra cứu
+        # 8. Tra cứu tri thức trực tuyến qua LiveWebSearchTool cho các câu hỏi tra cứu
         is_knowledge_query = any(w in strip_accents(lower) for w in [
             "tim ", "tra cuu", "thong tin", "la gi", "la ai", "o dau", "nhu the nao",
             "tai sao", "khi nao", "bao nhieu", "dinh nghia", "y nghia", "nguyen nhan",

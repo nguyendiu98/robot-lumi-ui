@@ -70,11 +70,11 @@
     );
 
     // Crisp radar dish face & concentric range rings (1m, 2.5m, 5m)
-    parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + maxR.toFixed(1) + '" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-opacity="0.55" stroke-width="1.1"/>');
-    const rings = [0.25, 0.55, 0.82];
+    parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + maxR.toFixed(1) + '" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-opacity="0.48" stroke-width="1"/>');
+    const rings = [0.28, 0.56, 0.84];
     for (let i = 0; i < rings.length; i++) {
       const r = (maxR * rings[i]).toFixed(1);
-      parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--border-strong)" stroke-opacity="0.38" stroke-width="1" stroke-dasharray="' + (i === 0 ? '3 3' : 'none') + '"/>');
+      parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--border-strong)" stroke-opacity="0.34" stroke-width="0.9" stroke-dasharray="' + (i === 0 ? '2.5 2.5' : 'none') + '"/>');
     }
     // Crosshairs
     parts.push('<line x1="' + cx + '" y1="' + (cy - maxR) + '" x2="' + cx + '" y2="' + (cy + maxR) + '" stroke="var(--border-strong)" stroke-opacity="0.32" stroke-width="0.9"/>');
@@ -268,9 +268,11 @@
 
     return (
       '<svg class="lumi-spark-svg" viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="' + h + '" aria-hidden="true">' +
-      '<polygon points="' + areaPts + '" fill="' + color + '" opacity="0.18"/>' +
-      '<polyline points="' + linePts + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
-      '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="2.8" fill="' + color + '"/>' +
+      '<line x1="' + padX + '" y1="' + (h - padY) + '" x2="' + (w - padX) + '" y2="' + (h - padY) + '" stroke="var(--border-hairline)" stroke-width="1"/>' +
+      '<polygon points="' + areaPts + '" fill="' + color + '" opacity="0.14"/>' +
+      '<polyline points="' + linePts + '" fill="none" stroke="' + color + '" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="5.2" fill="' + color + '" opacity="0.20"/>' +
+      '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="2.6" fill="' + color + '"/>' +
       '</svg>'
     );
   }

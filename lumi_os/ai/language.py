@@ -13,7 +13,6 @@ from lumi_os.paths import REPO_ROOT
 def _load_env_file():
     env_candidates = [
         os.path.join(REPO_ROOT, ".env"),
-        os.path.join(REPO_ROOT, "legacy_standalone", ".env"),
     ]
     for env_path in env_candidates:
         if os.path.isfile(env_path):
@@ -191,7 +190,7 @@ def detect_requested_study_language(text: str) -> str:
 class AutonomousSelfDiagnostics:
     """
     Tác nhân Chẩn đoán Sức khỏe và Tự kiểm tra Hệ thống Toàn diện (Self-Diagnosis Agent).
-    Kiểm tra trạng thái thời gian thực của các phân hệ: Web Server, ROS 2 Bridge, Scira, TTS, Guardrails.
+    Kiểm tra trạng thái thời gian thực của các phân hệ: Web Server, ROS 2 Bridge, TTS, Guardrails.
     """
     @classmethod
     def check_port(cls, port: int, host: str = "127.0.0.1", timeout: float = 0.15) -> bool:
@@ -205,7 +204,6 @@ class AutonomousSelfDiagnostics:
     def run_diagnostics(cls) -> dict:
         server_ok = cls.check_port(8085)
         ros2_ok = cls.check_port(9090)
-        scira_ok = cls.check_port(3000)
 
         checks = {
             "web_server_8085": {
@@ -217,11 +215,6 @@ class AutonomousSelfDiagnostics:
                 "status": "ONLINE" if ros2_ok else "OFFLINE",
                 "healthy": ros2_ok,
                 "detail": "Cầu nối thời gian thực rosbridge ROS 2 (Port 9090)"
-            },
-            "scira_research_3000": {
-                "status": "ONLINE" if scira_ok else "STANDBY",
-                "healthy": True,
-                "detail": "Cổng tra cứu trí tuệ nhân tạo Scira (Port 3000)"
             },
             "tts_neural_engine": {
                 "status": "READY",

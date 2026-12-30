@@ -1,4 +1,4 @@
-"""Comprehensive HTTP integration & regression tests for legacy_standalone/server.py & intelligence.py (v9.0)."""
+"""Comprehensive HTTP integration & regression tests for lumi_os/server/app.py & lumi_os/ai/engine.py."""
 import json
 import os
 import threading
@@ -11,8 +11,8 @@ import pytest
 os.environ["LUMI_DISABLE_PREWARM"] = "1"
 os.environ["LUMI_DISABLE_RATE_LIMIT"] = "1"
 
-import legacy_standalone.server as srv  # noqa: E402
-from legacy_standalone.campus_kb import CAMPUS_LOCATIONS  # noqa: E402
+import lumi_os.server.app as srv  # noqa: E402
+from lumi_os.ai.campus_kb import CAMPUS_LOCATIONS  # noqa: E402
 
 
 @pytest.fixture(scope="module")

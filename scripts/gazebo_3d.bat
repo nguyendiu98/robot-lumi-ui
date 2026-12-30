@@ -14,7 +14,7 @@ echo ===========================================================================
 echo.
 
 for /f "delims=" %%I in ('wsl -d Ubuntu-22.04 wslpath -a "%CD%"') do set "WSL_DIR=%%I"
-wsl -d Ubuntu-22.04 bash -c "cd '%WSL_DIR%' && bash tb3_avoid/scripts/run_gazebo_foxglove.sh"
+wsl -d Ubuntu-22.04 bash -c "cd '%WSL_DIR%' && bash simulation/scripts/run_gazebo_foxglove.sh"
 if errorlevel 1 (
     echo.
     echo [CANH BAO] Gazebo 3D da dung lai voi ma loi %errorlevel%.

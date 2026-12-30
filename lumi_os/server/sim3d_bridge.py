@@ -347,7 +347,7 @@ def read_sim3d_telemetry() -> dict:
 def build_sim3d_command(engine: str = "gazebo", world: str = None) -> list:
     """Tạo lệnh khởi chạy mô phỏng 3D thuần Gazebo Fortress (đủ 10 phong cảnh Sáng/Tối + Văn Miếu + HPC)."""
     wkey = normalize_world_id(world)
-    script_rel = "tb3_avoid/scripts/run_gazebo_foxglove.sh"
+    script_rel = "simulation/scripts/run_gazebo_foxglove.sh"
     extra = ["--world", wkey]
     if os.name == 'nt':
         drive, rest = os.path.splitdrive(os.path.abspath(ROOT))

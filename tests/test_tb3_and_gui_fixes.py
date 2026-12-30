@@ -96,7 +96,7 @@ def test_edge_speech_processor_no_hallucination_on_silence(tmp_path):
 
 def test_manual_teleop_non_ros_and_angular_sector():
     import importlib.util
-    spec = importlib.util.spec_from_file_location("manual_teleop_gui", str(ROOT / "tb3_avoid/scripts/manual_teleop_gui.py"))
+    spec = importlib.util.spec_from_file_location("manual_teleop_gui", str(ROOT / "simulation/scripts/manual_teleop_gui.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 
@@ -127,11 +127,11 @@ def test_configs_and_infrastructure_standards():
     assert nav2["bt_navigator"]["ros__parameters"]["odom_topic"] == "/odometry/filtered"
     assert "max_allowed_time_to_collision_up_to_carrot" in nav2["controller_server"]["ros__parameters"]["FollowPath"]
 
-    passwd_lines = [ln for ln in (ROOT / "server/mosquitto/passwd").read_text(encoding="utf-8").splitlines() if ln.strip()]
+    passwd_lines = [ln for ln in (ROOT / "infra/mosquitto/passwd.example").read_text(encoding="utf-8").splitlines() if ln.strip()]
     assert len(passwd_lines) == 3
     for ln in passwd_lines:
         assert not ln.startswith("#")
         assert ":$7$101$" in ln
 
-    assert (ROOT / "server/laravel-admin/app/Http/Controllers/Controller.php").is_file()
-    assert (ROOT / "server/laravel-admin/config/lumi.php").is_file()
+    assert (ROOT / "infra/laravel-admin/app/Http/Controllers/Controller.php").is_file()
+    assert (ROOT / "infra/laravel-admin/config/lumi.php").is_file()

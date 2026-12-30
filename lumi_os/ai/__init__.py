@@ -24,7 +24,6 @@ from lumi_os.ai.pedagogy import (
 )
 from lumi_os.ai.tools import (
     LiveWeatherEngine,
-    SciraResearchGateway,
     LiveWebSearchTool,
     AppLauncherTool,
     ROSEnvironmentTool,

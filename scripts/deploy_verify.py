@@ -235,15 +235,14 @@ def _find_node() -> str:
 def _collect_python_sources() -> list:
     py_files = [
         os.path.join(ROOT_DIR, "main.py"),
-        os.path.join(ROOT_DIR, "server", "mock_server.py"),
+        os.path.join(ROOT_DIR, "infra", "mock_server.py"),
     ]
     for pattern in (
         os.path.join(ROOT_DIR, "lumi_os", "*.py"),
         os.path.join(ROOT_DIR, "lumi_os", "*", "*.py"),
-        os.path.join(ROOT_DIR, "legacy_standalone", "*.py"),
         os.path.join(ROOT_DIR, "scripts", "*.py"),
-        os.path.join(ROOT_DIR, "tb3_avoid", "tb3_avoid", "*.py"),
-        os.path.join(ROOT_DIR, "tb3_avoid", "scripts", "gazebo_lumi_controller.py"),
+        os.path.join(ROOT_DIR, "simulation", "tb3_avoid", "*.py"),
+        os.path.join(ROOT_DIR, "simulation", "scripts", "gazebo_lumi_controller.py"),
     ):
         py_files.extend(glob.glob(pattern))
     return sorted({os.path.abspath(p) for p in py_files if os.path.isfile(p)})
@@ -320,7 +319,7 @@ def gate_2_ui_vector_standard() -> tuple:
         os.path.join(ROOT_DIR, "web", "dialogue_1on1.html"),
         os.path.join(ROOT_DIR, "web", "kiosk.html"),
         os.path.join(ROOT_DIR, "web", "assets", "css", "lumi-design-system.css"),
-        os.path.join(ROOT_DIR, "server", "laravel-admin", "resources", "views", "dashboard.blade.php"),
+        os.path.join(ROOT_DIR, "infra", "laravel-admin", "resources", "views", "dashboard.blade.php"),
     ] + [os.path.join(ROOT_DIR, "web", "assets", "js", js) for js in FRONTEND_JS_MODULES]
 
     for uf in ui_files:

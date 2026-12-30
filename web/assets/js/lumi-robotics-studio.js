@@ -80,9 +80,12 @@
       if (!Charts) return;
       const list = Array.isArray(history) ? history : lastSparkHistory;
       if (list && list.length) lastSparkHistory = list.slice(-40);
-      const cpuVals = lastSparkHistory.map(function (s) { return s.cpu; }).filter(function (v) { return typeof v === 'number'; });
-      const ramVals = lastSparkHistory.map(function (s) { return s.ram; }).filter(function (v) { return typeof v === 'number'; });
-      const latVals = lastSparkHistory.map(function (s) { return s.latency_ms; }).filter(function (v) { return typeof v === 'number'; });
+      let cpuVals = lastSparkHistory.map(function (s) { return s.cpu; }).filter(function (v) { return typeof v === 'number'; });
+      let ramVals = lastSparkHistory.map(function (s) { return s.ram; }).filter(function (v) { return typeof v === 'number'; });
+      let latVals = lastSparkHistory.map(function (s) { return s.latency_ms; }).filter(function (v) { return typeof v === 'number'; });
+      if (cpuVals.length === 1) cpuVals = [cpuVals[0], cpuVals[0]];
+      if (ramVals.length === 1) ramVals = [ramVals[0], ramVals[0]];
+      if (latVals.length === 1) latVals = [latVals[0], latVals[0]];
 
       const elCpu = document.getElementById('ovSparkCpu');
       const elRam = document.getElementById('ovSparkRam');
@@ -133,6 +136,7 @@
 
       const snap = lastSim3d || { running: false, telemetry: null, stations: currentStations, world: currentWorld };
       const tel = snap.telemetry || null;
+      renderOverviewMiniRadar(snap);
 
       // Update world buttons active state & synced 3D scenic world label
       document.querySelectorAll('[data-studio-world]').forEach(function (btn) {
@@ -221,7 +225,6 @@
           return (
             '<button type="button" class="lumi-station-pill" data-nav-id="' + escHtml(st.id) + '" ' +
             'data-nav-name="' + escHtml(st.name) + '" data-nav-x="' + st.x + '" data-nav-y="' + st.y + '">' +
-            Icons.svg('mapPin', 13) +
             '<span>' + escHtml(st.name) + '</span>' +
             '<span class="lumi-mono lumi-text-muted">(' + Number(st.x).toFixed(1) + ', ' + Number(st.y).toFixed(1) + ')</span>' +
             '</button>'
@@ -458,7 +461,6 @@
         { id: 'v_robotics', group: 'Điều hướng', title: 'Điều khiển Gazebo Fortress 3D', hint: 'LiDAR 360°, Bản đồ 2D, Lái WASD, 18 Biểu cảm', icon: 'robot', run: function () { setActiveWorkspaceView('robotics'); } },
         { id: 'v_sensors', group: 'Điều hướng', title: 'Trung tâm Cảm biến & Dữ liệu', hint: 'LiDAR 5 vùng, Phổ âm thanh Micro, CPU/RAM & Kho tri thức', icon: 'radar', run: function () { setActiveWorkspaceView('sensors'); } },
         { id: 'v_activity', group: 'Điều hướng', title: 'Trung tâm Nhật ký Hoạt động', hint: 'Sự kiện trực tiếp, tốc độ phản hồi & phiên đã lưu', icon: 'activity', run: function () { setActiveWorkspaceView('activity'); } },
-        { id: 'v_directory', group: 'Điều hướng', title: 'Danh bạ Khuôn viên HPC', hint: 'Tra cứu địa điểm & dẫn đường Gazebo 3D', icon: 'directory', run: function () { setActiveWorkspaceView('directory'); } },
         { id: 'v_scenes', group: 'Điều hướng', title: 'Studio 10 Phong cảnh Sáng & Tối', hint: 'Trung thu ban đêm, Đêm Hội An, Cực quang, Bình minh Hồ Tây...', icon: 'scene', run: function () { setActiveWorkspaceView('scenes'); } },
         { id: 'a_providers', group: 'Quản trị AI', title: 'Cấu hình Model AI & Kết nối', hint: 'Gemini, OpenAI, AI Cục bộ & Chuyển đổi dự phòng', icon: 'ai', run: function () { openConfigModal('providers'); } },
         { id: 'a_training', group: 'Quản trị AI', title: 'Huấn luyện tri thức & Duyệt lỗi', hint: 'Kho tri thức HPC, Hàng đợi duyệt & Đánh giá chất lượng', icon: 'settings', run: function () { openConfigModal('training'); } },
@@ -601,7 +603,6 @@
       listEl.innerHTML = cmdFilteredItems.map(function (it, idx) {
         return (
           '<button type="button" class="lumi-cmd-item' + (idx === cmdSelectedIndex ? ' is-selected' : '') + '" data-cmd-idx="' + idx + '">' +
-            '<span class="lumi-cmd-ico">' + Icons.svg(it.icon, 16) + '</span>' +
             '<span class="lumi-cmd-main">' +
               '<span class="lumi-cmd-title">' + escHtml(it.title) + '</span>' +
               '<span class="lumi-cmd-hint">' + escHtml(it.hint) + '</span>' +
@@ -910,6 +911,11 @@
         onConnectionChange: function (ok) {
           if (sseBadge) sseBadge.textContent = ok ? 'Kết nối trực tiếp' : 'Đang kết nối lại';
           if (sseDot) sseDot.className = 'lumi-status-dot ' + (ok ? 'is-safe' : 'is-warn');
+          const fsmEl = document.getElementById('fsmBadge');
+          if (fsmEl) {
+            fsmEl.setAttribute('data-sse', ok ? 'live' : 'reconnecting');
+            fsmEl.title = (ok ? 'Luồng thời gian thực: Kết nối trực tiếp' : 'Luồng thời gian thực: Đang kết nối lại') + ' — Nhấn để bật hoặc tạm dừng Micro';
+          }
         },
         onSystem: function (sys) {
           onSystemStats(sys);

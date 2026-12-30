@@ -4,14 +4,17 @@
 lumi_os/server/app.py
 Robot LUMI Autonomous OS v10.0 — Unified Modular HTTP & Real-Time SSE Server.
 """
+# ruff: noqa: F401
 import base64
 import ctypes
 import glob
+import ipaddress
 import json
 import math
 import os
 import platform
 import re
+import secrets
 import shutil
 import socket
 import sqlite3
@@ -62,7 +65,6 @@ from lumi_os.ai import (
     QuizFlashcardEngine,
     ReminderTimerManager,
     RobotChoreographyEngine,
-    SciraResearchGateway,
     SmartConverterEngine,
     SmartTaskListManager,
     StandardErrorCodes,
@@ -105,6 +107,13 @@ from lumi_os.runtime import (
     segment_multilingual_speech,
     split_sentences_for_streaming,
 )
+from lumi_os.runtime.kiosk_extensions import (
+    HandoffTicketStore,
+    SessionFeedbackStore,
+    build_estop_escalation_notice,
+    build_offline_status_snapshot,
+)
+from lumi_os.runtime.mcp_registry import MCPRegistry
 from lumi_os.server.camera import HardwareCameraManager
 from lumi_os.server.ros2_hw_client import get_ros2_hardware_client
 from lumi_os.server.scene_worlds_3d import (
@@ -160,6 +169,7 @@ from lumi_os.server.speech import (
     _synthesize_audio_internal,
     analyze_phonetics,
     convert_to_natural_ssml,
+    detect_audio_mime,
     fetch_fpt_tts,
     fetch_google_tts,
     fetch_tiktok_tts,
@@ -167,7 +177,9 @@ from lumi_os.server.speech import (
     generate_edge_tts,
     get_audio_bytes,
     list_voice_profiles_by_lang,
+    prewarm_stt_model,
     prewarm_tts_cache,
+    prewarm_tts_connections,
     recognize_speech_audio,
     resolve_voice_profile,
 )
@@ -198,6 +210,7 @@ from robot.lumi_core.capability_registry import (
 METRICS_LOCK = threading.Lock()
 WEATHER_CACHE = {"ts": 0.0, "data": None, "by_city": {}}
 SESSION_REQUEST_IDS = {}
+_LAST_BROWSER_CLIENT_SEEN_TS = 0.0
 
 FACE_TRACKER_STATE = {
     "enabled": False,
@@ -213,6 +226,7 @@ FACE_TRACKER_STATE = {
 
 SECURITY_GUARD = SecurityGuard(db_path=DB_PATH)
 PROVIDER_VAULT = ProviderVault(root_dir=ROOT)
+MCP_REGISTRY = MCPRegistry(root_dir=ROOT, provider_vault=PROVIDER_VAULT)
 TRAINING_ENGINE = TrainingEngine(root_dir=ROOT, db_path=DB_PATH)
 OUTBOX_SYNC = OutboxSyncWorker(db_path=DB_PATH)
 RUNTIME_SUPERVISOR = RuntimeSupervisor(
@@ -223,11 +237,19 @@ RUNTIME_SUPERVISOR = RuntimeSupervisor(
     provider_vault=PROVIDER_VAULT,
 )
 
+_BG_SQLITE_LOCK = threading.Lock()
 CONVERSATION_ENGINE = ConversationEngine()
 CONVERSATION_ENGINE.training_engine = TRAINING_ENGINE
 CONVERSATION_ENGINE.security_guard = SECURITY_GUARD
-CONVERSATION_ENGINE.kb_match_threshold = float(RUNTIME_SUPERVISOR.get_tuning().get("kb_match_threshold", 0.85))
-CONVERSATION_ENGINE.default_persona_style = str(RUNTIME_SUPERVISOR.get_tuning().get("ai_persona_style", "adaptive"))
+_init_tuning = RUNTIME_SUPERVISOR.get_tuning()
+CONVERSATION_ENGINE.kb_match_threshold = float(_init_tuning.get("kb_match_threshold", 0.85))
+CONVERSATION_ENGINE.default_persona_style = str(_init_tuning.get("ai_persona_style", "adaptive"))
+EmbodiedReasoningAgent.set_custom_persona(
+    name=_init_tuning.get("ai_persona_name", "Lumi"),
+    role=_init_tuning.get("ai_persona_role", ""),
+    traits=_init_tuning.get("ai_persona_traits", ""),
+    pronouns=_init_tuning.get("ai_persona_pronouns", ""),
+)
 REMINDER_MANAGER = get_reminder_manager(db_path=DB_PATH)
 AIAgentEngine.reminder_manager = REMINDER_MANAGER
 USER_MEMORY = get_user_memory_store(db_path=DB_PATH)
@@ -238,6 +260,8 @@ STUDY_TRACKER = get_study_tracker(db_path=DB_PATH)
 AIAgentEngine.study_tracker = STUDY_TRACKER
 FLASHCARD_STORE = get_flashcard_store(db_path=DB_PATH)
 AIAgentEngine.flashcard_store = FLASHCARD_STORE
+SESSION_FEEDBACK_STORE = SessionFeedbackStore(db_path=DB_PATH)
+HANDOFF_TICKET_STORE = HandoffTicketStore(db_path=DB_PATH)
 ROS2_HW_CLIENT = get_ros2_hardware_client()
 _SERVER_BOOT_TS = time.time()
 _LAST_WAL_CHECKPOINT_TS = 0.0
@@ -266,12 +290,22 @@ def _on_reminder_due(item: dict):
 
 
 REMINDER_MANAGER.register_due_callback(_on_reminder_due)
-ROBOT_ADMIN_TOKEN = os.environ.get("ROBOT_ADMIN_TOKEN", "lumi_station_secret_2026")
+_WEAK_PLACEHOLDER_TOKENS = {"", "change_this_demo_admin_token", "lumi_demo_admin_token"}
+_EPHEMERAL_ADMIN_TOKEN = secrets.token_urlsafe(24)
+
+
+def _resolve_configured_admin_token() -> str:
+    raw = (os.environ.get("ADMIN_TOKEN") or os.environ.get("ROBOT_ADMIN_TOKEN") or "").strip()
+    return "" if raw in _WEAK_PLACEHOLDER_TOKENS else raw
+
+
+ADMIN_TOKEN = _resolve_configured_admin_token() or _EPHEMERAL_ADMIN_TOKEN
+ROBOT_ADMIN_TOKEN = ADMIN_TOKEN
 
 
 def get_active_admin_token() -> str:
-    env_tok = (os.environ.get("ROBOT_ADMIN_TOKEN") or "").strip()
-    return env_tok if env_tok else ROBOT_ADMIN_TOKEN
+    cfg_tok = _resolve_configured_admin_token()
+    return cfg_tok if cfg_tok else ADMIN_TOKEN
 
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -465,6 +499,7 @@ ALLOWED_CONFIGS = {
     "diff_drive_controllers.yaml",
     "lumi.yaml",
     "runtime_tuning.json",
+    "mcp_servers.json",
 }
 CONFIG_PATH_OVERRIDES = {
     "lumi.yaml": os.path.join(ROOT, "robot", "src", "lumi_core", "config", "lumi.yaml"),
@@ -1094,9 +1129,201 @@ def _ensure_sse_sampler():
     threading.Thread(target=_loop, daemon=True, name="lumi-sse-sampler").start()
 
 
+_TRUSTED_LAN_NETWORKS = (
+    ipaddress.ip_network('127.0.0.0/8'),
+    ipaddress.ip_network('10.0.0.0/8'),
+    ipaddress.ip_network('172.16.0.0/12'),
+    ipaddress.ip_network('192.168.0.0/16'),
+    ipaddress.ip_network('169.254.0.0/16'),
+    ipaddress.ip_network('::1/128'),
+    ipaddress.ip_network('fc00::/7'),
+    ipaddress.ip_network('fe80::/10'),
+)
+
+
+def _enrich_agent_status_5phases(raw_status: dict) -> dict:
+    """Ánh xạ trạng thái tool hiện tại sang tiến độ 5 pha (Phát hiện -> Cô lập -> Vá -> Kiểm thử -> Áp dụng)."""
+    st = dict(raw_status or {})
+    tool = str(st.get('tool') or '').strip().lower()
+    active = bool(st.get('active'))
+    finished = float(st.get('finished_at') or 0.0) > 0.0
+
+    phase_defs = [
+        (1, 'discover', 'Phát hiện'),
+        (2, 'isolate', 'Cô lập'),
+        (3, 'patch', 'Vá'),
+        (4, 'verify', 'Kiểm thử'),
+        (5, 'apply', 'Áp dụng'),
+    ]
+    phase_idx = 0
+    if active:
+        if tool in ('list_files', 'search_code', 'get_file_outline', 'read_file', ''):
+            phase_idx = 1
+        elif tool in ('edit_file', 'apply_patch_batch', 'write_file', 'delete_files'):
+            phase_idx = 3
+        elif tool in ('run_readonly_test', 'check_syntax', 'run_safe_command'):
+            phase_idx = 4
+        elif tool in ('rollback_last_change',):
+            phase_idx = 5
+        else:
+            phase_idx = 1
+    elif finished and int(st.get('step') or 0) > 0:
+        phase_idx = 5
+
+    phases = []
+    for idx, key, label in phase_defs:
+        if phase_idx == 0:
+            p_state = 'pending'
+        elif not active and finished and phase_idx == 5:
+            p_state = 'done'
+        elif idx < phase_idx:
+            p_state = 'done'
+        elif idx == phase_idx:
+            p_state = 'active'
+        else:
+            p_state = 'pending'
+        phases.append({'index': idx, 'key': key, 'label': label, 'status': p_state})
+
+    cur_phase = next((p for p in phases if p['index'] == phase_idx), None)
+    st['phase'] = cur_phase['key'] if cur_phase else ''
+    st['phase_index'] = phase_idx
+    st['phase_label'] = cur_phase['label'] if cur_phase else ''
+    st['phases'] = phases
+    return st
+
+
+def _has_py_extension(files_list) -> bool:
+    for item in (files_list or []):
+        name = str(item.get('file') or '') if isinstance(item, dict) else str(item or '')
+        low = name.strip().lower()
+        if low.endswith('.py') or '.py (' in low:
+            return True
+    return False
+
+
+def _snapshot_code_history_head():
+    try:
+        from lumi_os.ai.code_editor import _load_history
+        hist = _load_history()
+        return len(hist), (hist[-1] if hist else None)
+    except Exception:
+        return 0, None
+
+
+def _attach_code_turn_metadata(res: dict, before_snap, session_id: str) -> None:
+    """Bổ sung requires_restart, code_diff_summary, can_rollback và pending_confirmation vào payload chat."""
+    if not isinstance(res, dict):
+        return
+    before_len, before_head = before_snap if isinstance(before_snap, tuple) else (0, None)
+    after_len, after_head = _snapshot_code_history_head()
+
+    before_tx = (before_head or {}).get('tx_id') or (before_head or {}).get('timestamp')
+    after_tx = (after_head or {}).get('tx_id') or (after_head or {}).get('timestamp')
+
+    changed_batch = None
+    rolled_back_batch = None
+    if after_len > before_len or (after_head and after_tx != before_tx):
+        changed_batch = after_head
+    elif after_len < before_len and before_head:
+        rolled_back_batch = before_head
+
+    if changed_batch:
+        files_meta = list(changed_batch.get('files') or [])
+        m_path = str(changed_batch.get('manifest_path') or '')
+        if m_path and os.path.isfile(m_path):
+            try:
+                with open(m_path, 'r', encoding='utf-8') as mf:
+                    m_obj = json.load(mf)
+                if m_obj.get('status') == 'committed':
+                    files_meta = list(m_obj.get('files') or files_meta)
+            except Exception:
+                pass
+        res['edited_files'] = [f.get('file') for f in files_meta if f.get('file')]
+        res['can_rollback'] = bool(files_meta)
+        res['code_diff_summary'] = {
+            'tx_id': changed_batch.get('tx_id', ''),
+            'summary': changed_batch.get('summary', ''),
+            'files': [
+                {
+                    'file': f.get('file', ''),
+                    'action': f.get('action', 'edit'),
+                    'added': int(f.get('added') or 0),
+                    'removed': int(f.get('removed') or 0),
+                }
+                for f in files_meta
+            ],
+        }
+        if _has_py_extension(files_meta):
+            res['requires_restart'] = True
+
+    if rolled_back_batch and _has_py_extension(rolled_back_batch.get('files') or []):
+        res['requires_restart'] = True
+
+    act = res.get('action')
+    if isinstance(act, dict):
+        act_res = act.get('result') if isinstance(act.get('result'), dict) else {}
+        if _has_py_extension(act.get('files') or act_res.get('files')):
+            res['requires_restart'] = True
+
+    try:
+        from lumi_os.ai.agent_tools import REGISTRY as _AGENT_REG
+        pend = _AGENT_REG.get_pending(session_id or 'default')
+        if pend:
+            res['pending_confirmation'] = {
+                'id': pend.get('id', ''),
+                'tool': pend.get('tool', ''),
+                'queue_size': _AGENT_REG.pending_count(session_id or 'default'),
+                'args': pend.get('args', {}),
+            }
+    except Exception:
+        pass
+
+
+UI_BUILD_VERSION = "v32"
+_MJPEG_SEMAPHORE = threading.BoundedSemaphore(4)
+_TTS_BURST_LOCK = threading.Lock()
+_TTS_BURST_HITS = {}
+
+
+def _allow_tts_burst(client_ip: str, max_per_min: int = 160) -> bool:
+    if os.environ.get("LUMI_DISABLE_RATE_LIMIT") == "1":
+        return True
+    now = time.monotonic()
+    cutoff = now - 60.0
+    ip_key = client_ip or "127.0.0.1"
+    with _TTS_BURST_LOCK:
+        hits = _TTS_BURST_HITS.get(ip_key)
+        if hits is None:
+            hits = []
+            _TTS_BURST_HITS[ip_key] = hits
+        else:
+            hits[:] = [ts for ts in hits if ts >= cutoff]
+        if len(hits) >= max_per_min:
+            return False
+        hits.append(now)
+        if len(_TTS_BURST_HITS) > 512:
+            for k in [k for k, v in _TTS_BURST_HITS.items() if not v or v[-1] < cutoff]:
+                _TTS_BURST_HITS.pop(k, None)
+        return True
+
+
 class Handler(SimpleHTTPRequestHandler):
+    timeout = 30
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=os.path.join(ROOT, 'web'), **kwargs)
+
+    def handle(self):
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass
+
+    def finish(self):
+        try:
+            super().finish()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass
 
     def address_string(self):
         # Tránh tra cứu ngược DNS (Reverse DNS Lookup) gây độ trễ 2 giây trên Windows
@@ -1109,15 +1336,69 @@ class Handler(SimpleHTTPRequestHandler):
             pass
 
     def end_headers(self):
-        # Đảm bảo HTML/JS/CSS luôn tải bản mới nhất khi F5 & chèn HTTP Security Headers (#56)
+        # Đảm bảo HTML/JS/CSS luôn tải bản mới nhất khi F5 & chèn HTTP Security Headers (#56 + v27 CSP)
         p = urlparse(getattr(self, 'path', '') or '').path.lower()
-        if p in ('', '/', '/index.html') or p.endswith(('.html', '.js', '.css')):
+        if p in ('', '/', '/index.html') or p.endswith(('.html', '.js', '.css', '.webmanifest')):
             self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
             self.send_header('Pragma', 'no-cache')
+        if p in ('', '/', '/index.html') or p.endswith('.html'):
+            self.send_header(
+                'Content-Security-Policy',
+                "default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob: https:; "
+                "connect-src 'self' ws: wss:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                "font-src 'self' https://fonts.gstatic.com data:; script-src 'self'; frame-src 'self'; "
+                "object-src 'none'; base-uri 'self'",
+            )
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('X-Frame-Options', 'SAMEORIGIN')
-        self.send_header('Referrer-Policy', 'no-referrer')
+        self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
         super().end_headers()
+
+    def _is_loopback_ip(self) -> bool:
+        return self._client_ip() in ('127.0.0.1', '::1', 'localhost', '::ffff:127.0.0.1')
+
+    def _is_cross_site_browser_request(self) -> bool:
+        sec_site = (self.headers.get('Sec-Fetch-Site') or '').strip().lower()
+        if sec_site == 'cross-site':
+            return True
+        raw_host = (self.headers.get('Host') or '').strip()
+        h_host = ''
+        h_port = PORT
+        if raw_host:
+            hp = urlparse('http://' + raw_host)
+            h_host = (hp.hostname or '').strip().lower().rstrip('.')
+            h_port = hp.port or PORT
+            # Chống DNS Rebinding: nếu Host không phải localhost hay IP literal hợp lệ thì chặn request không kèm token
+            if h_host and h_host not in ('127.0.0.1', 'localhost', '::1'):
+                try:
+                    ipaddress.ip_address(h_host)
+                except ValueError:
+                    return True
+        origin = (self.headers.get('Origin') or '').strip()
+        if origin:
+            if origin.lower() == 'null':
+                return True
+            op = urlparse(origin)
+            o_host = (op.hostname or '').strip().lower().rstrip('.')
+            o_port = op.port or (443 if (op.scheme or '').lower() == 'https' else 80)
+            if not o_host:
+                return True
+            loopbacks = {'127.0.0.1', 'localhost', '::1'}
+            if h_host:
+                same_host = (o_host == h_host) or (o_host in loopbacks and h_host in loopbacks)
+                if not (same_host and o_port == h_port):
+                    return True
+            elif o_host not in loopbacks:
+                return True
+        return False
+
+    def _apply_cors_headers(self):
+        origin = (self.headers.get('Origin') or '').strip()
+        if origin and not self._is_cross_site_browser_request():
+            self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Vary', 'Origin')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Robot-Token, X-Admin-Key, X-Lumi-Local-UI, Authorization')
 
     def _reply(self, code, body, ctype='application/json', extra_headers=None):
         if not isinstance(body, bytes):
@@ -1126,13 +1407,13 @@ class Handler(SimpleHTTPRequestHandler):
             safe_body = _sanitize_json_value(body)
             body = json.dumps(safe_body, ensure_ascii=False, allow_nan=False).encode('utf-8')
         self.send_response(code)
+        if ctype == 'application/json':
+            ctype = 'application/json; charset=utf-8'
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(body)))
         if ctype.startswith('audio/'):
-            self.send_header('Cache-Control', 'public, max-age=86400')
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Robot-Token, X-Admin-Key, Authorization')
+            self.send_header('Cache-Control', 'private, max-age=300')
+        self._apply_cors_headers()
         if extra_headers:
             for hk, hv in extra_headers.items():
                 self.send_header(hk, str(hv))
@@ -1143,24 +1424,33 @@ class Handler(SimpleHTTPRequestHandler):
             pass
 
     def _stream_mjpeg_camera(self):
-        self.send_response(200)
-        self.send_header('Content-Type', 'multipart/x-mixed-replace; boundary=frame')
-        self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
-        self.send_header('Pragma', 'no-cache')
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.end_headers()
+        if not _MJPEG_SEMAPHORE.acquire(blocking=False):
+            return self._reply(503, {'success': False, 'error': 'Luồng camera MJPEG đã đạt giới hạn kết nối đồng thời'})
         try:
+            self.send_response(200)
+            self.send_header('Content-Type', 'multipart/x-mixed-replace; boundary=frame')
+            self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+            self.send_header('Pragma', 'no-cache')
+            self._apply_cors_headers()
+            self.end_headers()
+            empty_since = time.monotonic()
             while True:
                 frame = HardwareCameraManager.get_frame()
                 if frame:
+                    empty_since = time.monotonic()
                     self.wfile.write(b'--frame\r\n')
                     self.wfile.write(b'Content-Type: image/jpeg\r\n')
                     self.wfile.write(f'Content-Length: {len(frame)}\r\n\r\n'.encode('utf-8'))
                     self.wfile.write(frame)
                     self.wfile.write(b'\r\n')
+                    self.wfile.flush()
+                elif (time.monotonic() - empty_since) >= 5.0:
+                    break
                 time.sleep(0.06)
         except Exception:
             pass
+        finally:
+            _MJPEG_SEMAPHORE.release()
 
     def _stream_sse_events(self, once: bool = False):
         """Real-time Server-Sent Events (SSE) push stream for system/sim3d/activity telemetry."""
@@ -1169,7 +1459,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
         self.send_header('Connection', 'close' if once else 'keep-alive')
         self.send_header('X-Accel-Buffering', 'no')
-        self.send_header('Access-Control-Allow-Origin', '*')
+        self._apply_cors_headers()
         self.end_headers()
 
         cid, q = TELEMETRY_HUB.subscribe()
@@ -1205,10 +1495,12 @@ class Handler(SimpleHTTPRequestHandler):
             TELEMETRY_HUB.unsubscribe(cid)
 
     def do_OPTIONS(self):
+        if self._is_cross_site_browser_request():
+            self.send_response(403)
+            self.end_headers()
+            return
         self.send_response(200)
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Robot-Token, X-Admin-Key, Authorization')
+        self._apply_cors_headers()
         self.end_headers()
 
     def _cfg_path(self):
@@ -1244,7 +1536,38 @@ class Handler(SimpleHTTPRequestHandler):
     def _client_ip(self) -> str:
         return self.client_address[0] if self.client_address else '127.0.0.1'
 
-    def _extract_token(self) -> str:
+    def _is_trusted_lan_ui_request(self) -> bool:
+        """Chỉ cấp quyền quản trị ngầm cho UI cùng nguồn trên loopback (hoặc LAN khi bật rõ LUMI_ALLOW_UNAUTH_LAN_ADMIN=1), chặn tuyệt đối CSRF & IP lạ."""
+        if (self.headers.get('X-Lumi-Local-UI') or '').strip() != '1':
+            return False
+        if self._is_cross_site_browser_request():
+            return False
+        allow_lan_admin = str(os.environ.get('LUMI_ALLOW_UNAUTH_LAN_ADMIN') or '').strip().lower() in ('1', 'true', 'yes')
+        if not allow_lan_admin:
+            xff = (self.headers.get('X-Forwarded-For') or '').strip()
+            if xff:
+                for raw_ip in (p.strip() for p in xff.split(',') if p.strip()):
+                    if raw_ip not in ('127.0.0.1', '::1', 'localhost', '::ffff:127.0.0.1'):
+                        return False
+            return self._is_loopback_ip()
+        xff = (self.headers.get('X-Forwarded-For') or '').strip()
+        candidates = [p.strip() for p in xff.split(',') if p.strip()] if xff else []
+        candidates.append(self._client_ip())
+        for raw_ip in candidates:
+            norm_ip = '127.0.0.1' if raw_ip == 'localhost' else raw_ip
+            if '%' in norm_ip:
+                norm_ip = norm_ip.split('%', 1)[0]
+            try:
+                addr = ipaddress.ip_address(norm_ip)
+                if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped:
+                    addr = addr.ipv4_mapped
+                if not any(addr in net for net in _TRUSTED_LAN_NETWORKS):
+                    return False
+            except ValueError:
+                return False
+        return True
+
+    def _extract_explicit_token(self) -> str:
         tok = self.headers.get('X-Robot-Token') or ''
         if not tok:
             auth = self.headers.get('Authorization') or ''
@@ -1254,8 +1577,28 @@ class Handler(SimpleHTTPRequestHandler):
             tok = parse_qs(urlparse(self.path).query).get('token', [''])[0]
         return tok.strip()
 
+    def _extract_token(self) -> str:
+        tok = self._extract_explicit_token()
+        if not tok and self._is_trusted_lan_ui_request():
+            return get_active_admin_token()
+        return tok
+
     def _require_admin_token(self):
         """Xác thực chặt bằng X-Robot-Token (hmac.compare_digest + khóa 15 phút sau 5 lần sai)."""
+        if self._is_cross_site_browser_request() and not self._extract_explicit_token():
+            try:
+                clen = int(self.headers.get('Content-Length') or 0)
+                if 0 < clen <= 65536:
+                    self.rfile.read(clen)
+            except Exception:
+                pass
+            self._reply(403, {
+                'success': False,
+                'error': {'code': 'E_FORBIDDEN_CROSS_SITE', 'message': 'Từ chối yêu cầu quản trị khác nguồn (CSRF Blocked).'},
+                'error_code': StandardErrorCodes.E_UNAUTHORIZED,
+            }, extra_headers={'Connection': 'close'})
+            self.close_connection = True
+            return False
         ok, status_code, msg = SECURITY_GUARD.verify_admin_token(
             self._extract_token(), get_active_admin_token(), client_ip=self._client_ip()
         )
@@ -1277,12 +1620,31 @@ class Handler(SimpleHTTPRequestHandler):
         return True
 
     def _is_localhost_or_admin(self) -> bool:
-        if self._client_ip() in ('127.0.0.1', '::1', 'localhost', '::ffff:127.0.0.1'):
+        explicit_tok = self._extract_explicit_token()
+        if explicit_tok:
+            ok, _, _ = SECURITY_GUARD.verify_admin_token(
+                explicit_tok, get_active_admin_token(), client_ip=self._client_ip()
+            )
+            return ok
+        if self._is_cross_site_browser_request():
+            return False
+        cmd = getattr(self, 'command', 'GET')
+        if cmd in ('POST', 'DELETE'):
+            is_browser_ua = bool(
+                self.headers.get('Origin')
+                or self.headers.get('Sec-Fetch-Site')
+                or ('Mozilla/' in (self.headers.get('User-Agent') or ''))
+            )
+            if is_browser_ua:
+                has_local_hdr = (self.headers.get('X-Lumi-Local-UI') or '').strip() == '1'
+                ctype_low = (self.headers.get('Content-Type') or '').strip().lower()
+                if not (has_local_hdr or ctype_low.startswith('application/json')):
+                    return False
+        if self._is_loopback_ip():
             return True
-        ok, _, _ = SECURITY_GUARD.verify_admin_token(
-            self._extract_token(), get_active_admin_token(), client_ip=self._client_ip()
-        )
-        return ok
+        if self._is_trusted_lan_ui_request():
+            return True
+        return False
 
     def _is_authorized(self):
         ok, _, _ = SECURITY_GUARD.verify_admin_token(
@@ -1404,9 +1766,23 @@ class Handler(SimpleHTTPRequestHandler):
                 title=title,
             )
             return self._reply(200 if deleted > 0 else 404, {'success': deleted > 0, 'deleted_chunks': deleted})
+
+        if path == '/api/mcp/servers':
+            if not self._is_localhost_or_admin():
+                return self._reply(401, {'success': False, 'error': {'code': 'E_UNAUTHORIZED', 'message': 'Chỉ cho phép từ localhost hoặc X-Robot-Token hợp lệ'}})
+            sid = qs.get('id', [''])[0].strip()
+            purge_rag = qs.get('purge_rag', ['0'])[0].strip().lower() in ('1', 'true', 'yes')
+            try:
+                res = MCP_REGISTRY.delete_server(sid, rag_engine=CONVERSATION_ENGINE.rag_engine, purge_rag_docs=purge_rag)
+                return self._reply(200 if res.get('deleted') else 404, {'success': bool(res.get('deleted')), **res})
+            except ValueError as exc:
+                return self._reply(400, {'success': False, 'error': {'code': 'E_BAD_MCP_ID', 'message': str(exc)}})
         return self._reply(404, {'success': False, 'error': {'code': 'E_NOT_FOUND', 'message': 'Endpoint DELETE không tồn tại'}})
 
     def do_GET(self):
+        global _LAST_BROWSER_CLIENT_SEEN_TS
+        if 'Mozilla/' in (self.headers.get('User-Agent') or ''):
+            _LAST_BROWSER_CLIENT_SEEN_TS = time.monotonic()
         try:
             return self._handle_get()
         except Exception as exc:
@@ -1424,10 +1800,31 @@ class Handler(SimpleHTTPRequestHandler):
         path = parsed.path
         qs = parse_qs(parsed.query)
 
-        # 0. Điều hướng trang chủ và index.html sang giao diện Voice OS 1:1 chuẩn
-        if path in ('/', '/index.html'):
+        # 0. Điều hướng trang chủ: mở thẳng Lumi Voice Orb Studio mới; các đường dẫn legacy chuyển sang Lumi Start -> MCP Hub
+        if path in ('/', '/index.html', '/kiosk.html'):
+            ui_param = qs.get('ui', [''])[0].strip().lower()
+            env_ui = os.environ.get('LUMI_UI', 'new').strip().lower()
+            target_ui = '/lumi_start.html' if (ui_param == 'legacy' or (env_ui == 'legacy' and ui_param != 'new')) else '/lumi_studio.html?autonomous=1'
             self.send_response(302)
-            self.send_header('Location', '/dialogue_1on1.html')
+            self.send_header('Location', target_ui)
+            self.end_headers()
+            return
+
+        if path in ('/legacy', '/start', '/welcome', '/dialogue_1on1.html'):
+            self.send_response(302)
+            self.send_header('Location', '/lumi_start.html')
+            self.end_headers()
+            return
+
+        if path == '/studio':
+            self.send_response(302)
+            self.send_header('Location', '/lumi_studio.html')
+            self.end_headers()
+            return
+
+        if path in ('/mcp', '/config', '/hub'):
+            self.send_response(302)
+            self.send_header('Location', '/lumi_mcp_hub.html')
             self.end_headers()
             return
 
@@ -1440,13 +1837,21 @@ class Handler(SimpleHTTPRequestHandler):
             self.end_headers()
             return
 
+        if path == '/api/live/ws':
+            from lumi_os.server.live_stream import handle_live_websocket_upgrade
+            handle_live_websocket_upgrade(self, qs)
+            return
+
         # 1. API TTS TỔNG HỢP ÂM THANH: /api/tts?lang=vi&gender=nam&style=adam&engine=auto&text=...
         if path == '/api/tts':
-            text = qs.get('text', [''])[0].strip()
+            if not _allow_tts_burst(self._client_ip()):
+                return self._reply(429, {'error': 'Quá nhiều yêu cầu tổng hợp âm thanh trong thời gian ngắn', 'error_code': 'E_RATE_LIMIT'}, extra_headers={'Retry-After': '5'})
+            text = qs.get('text', [''])[0].strip()[:600]
             lang = qs.get('lang', ['vi'])[0].strip().lower()
             gender = qs.get('gender', [''])[0].strip().lower()
             style = qs.get('style', [''])[0].strip().lower()
             engine = qs.get('engine', ['auto'])[0].strip().lower()
+            instructions = qs.get('instructions', [''])[0].strip()[:300]
             rate = qs.get('rate', [''])[0].strip()
             pitch = qs.get('pitch', [''])[0].strip()
             vbee_token = qs.get('vbee_token', [''])[0].strip() or None
@@ -1464,13 +1869,22 @@ class Handler(SimpleHTTPRequestHandler):
                 custom_pitch=pitch if pitch else None,
                 vbee_token=vbee_token,
                 fpt_token=fpt_token,
-                prefer_fast=fast
+                prefer_fast=fast,
+                engine=engine,
+                voice_instructions=instructions,
             )
             if audio_bytes and len(audio_bytes) > 0:
-                return self._reply(200, audio_bytes, 'audio/mpeg')
+                return self._reply(200, audio_bytes, detect_audio_mime(audio_bytes))
             return self._reply(500, {'error': 'Lỗi sinh âm thanh TTS', 'error_code': StandardErrorCodes.E_TTS_UNAVAILABLE})
 
         # 1a. API Kiểm tra sống siêu nhẹ (< 5 ms): /api/healthz (#66)
+        if path == '/api/agent/status':
+            try:
+                from lumi_os.ai.agent_tools import get_live_agent_status
+                return self._reply(200, _enrich_agent_status_5phases(get_live_agent_status()))
+            except Exception:
+                return self._reply(200, _enrich_agent_status_5phases({'active': False, 'step': 0, 'tool': '', 'label': '', 'steps': []}))
+
         if path == '/api/healthz':
             try:
                 _sess_cnt = len(getattr(CONVERSATION_ENGINE, 'sessions', {}) or {})
@@ -1488,6 +1902,7 @@ class Handler(SimpleHTTPRequestHandler):
                 'ok': True,
                 'success': True,
                 'version': LUMI_OS_VERSION,
+                'ui_build': UI_BUILD_VERSION,
                 'pid': os.getpid(),
                 'uptime_s': RUNTIME_SUPERVISOR.get_uptime_seconds(),
                 'sse_clients': TELEMETRY_HUB.active_client_count(),
@@ -1530,17 +1945,26 @@ class Handler(SimpleHTTPRequestHandler):
                 'newly_triggered': due_now,
             })
 
-        # 1a1b3. API Bộ nhớ Cá nhân Bền vững: GET /api/memory
+        # 1a1b3. API Bộ nhớ Cá nhân Bền vững & Dòng thời gian (Temporal Memory): GET /api/memory
         if path == '/api/memory':
             if not self._is_localhost_or_admin():
                 return self._reply(401, {'success': False, 'error': {'code': 'E_UNAUTHORIZED', 'message': 'Chỉ cho phép từ localhost hoặc X-Robot-Token hợp lệ'}})
             profile_id = qs.get('profile_id', ['default'])[0].strip() or 'default'
+            mem_key = qs.get('key', [''])[0].strip() or None
+            include_current = qs.get('include_current', ['0'])[0].strip().lower() in ('1', 'true', 'yes')
             items = USER_MEMORY.list_memories(profile_id=profile_id)
+            history = USER_MEMORY.list_memory_history(
+                mem_key=mem_key,
+                include_current=include_current,
+                profile_id=profile_id,
+            )
             return self._reply(200, {
                 'success': True,
                 'profile_id': profile_id,
                 'items': items,
                 'total': len(items),
+                'history': history,
+                'history_total': len(history),
             })
 
         # 1a1b4. API Tự kiểm thử Backend Không cần Trình duyệt (Headless Auto-QA): GET /api/diagnostics/self_test
@@ -1669,6 +2093,11 @@ class Handler(SimpleHTTPRequestHandler):
                 'stats': CONVERSATION_ENGINE.rag_engine.get_corpus_stats(),
                 'documents': CONVERSATION_ENGINE.rag_engine.list_custom_documents(),
             })
+
+        if path == '/api/rag/graph':
+            lim = _safe_int(qs.get('limit', ['50'])[0], 50, lo=1, hi=200)
+            snap = CONVERSATION_ENGINE.rag_engine.get_knowledge_graph_snapshot(limit=lim)
+            return self._reply(200, {'success': True, **snap})
 
         if path == '/api/pronunciation/analytics':
             lim = _safe_int(qs.get('limit', ['20'])[0], 20, lo=1, hi=100)
@@ -1810,6 +2239,20 @@ class Handler(SimpleHTTPRequestHandler):
                 })
             return self._reply(200, {'success': True, **track})
 
+        if path == '/api/media/lyrics':
+            tid = (qs.get('tid', [''])[0] or '').strip()
+            title = (qs.get('title', [''])[0] or '').strip()
+            artist = (qs.get('artist', [''])[0] or '').strip()
+            q = (qs.get('q', [''])[0] or '').strip()
+            try:
+                dur = max(0, int(float(qs.get('duration', ['0'])[0] or 0)))
+            except (ValueError, TypeError):
+                dur = 0
+            lyrics_res = UNIVERSAL_AUDIO_RESOLVER.resolve_lyrics(
+                title=title, artist=artist, query=q, duration_sec=dur, track_id=tid
+            )
+            return self._reply(200, lyrics_res)
+
         if path == '/api/media/stream':
             tid = (qs.get('tid', [''])[0] or '').strip()
             q = (qs.get('q', [''])[0] or '').strip()
@@ -1848,6 +2291,24 @@ class Handler(SimpleHTTPRequestHandler):
             force = qs.get('refresh', ['0'])[0] in ('1', 'true', 'yes')
             caps = RUNTIME_SUPERVISOR.discover_capabilities(force_refresh=force)
             return self._reply(200, {'success': True, **caps})
+
+        if path == '/api/system/offline_status':
+            kb_total = len(CAMPUS_LOCATIONS) if isinstance(CAMPUS_LOCATIONS, (list, tuple, dict)) else 0
+            snap = build_offline_status_snapshot(RUNTIME_SUPERVISOR, kb_entries_count=kb_total)
+            return self._reply(200, snap)
+
+        if path == '/api/feedback':
+            if not self._require_admin_token():
+                return
+            lim = _safe_int(qs.get('limit', ['20'])[0], 20, lo=1, hi=100)
+            return self._reply(200, SESSION_FEEDBACK_STORE.get_summary(limit=lim))
+
+        if path == '/api/handoff':
+            if not self._require_admin_token():
+                return
+            st_f = qs.get('status', [''])[0]
+            lim = _safe_int(qs.get('limit', ['30'])[0], 30, lo=1, hi=100)
+            return self._reply(200, HANDOFF_TICKET_STORE.list_tickets(status=st_f, limit=lim))
 
         # 1a4. API Đọc 16 thông số tinh chỉnh nóng: /api/config/tuning
         if path == '/api/config/tuning':
@@ -1911,6 +2372,16 @@ class Handler(SimpleHTTPRequestHandler):
             budget = SECURITY_GUARD.get_daily_usage()
             return self._reply(200, {'success': True, **PROVIDER_VAULT.get_masked_status(budget_info=budget, last_llm_error=EmbodiedReasoningAgent.LAST_LLM_ERROR)})
 
+        if path == '/api/mcp/servers':
+            if not self._is_localhost_or_admin():
+                return self._reply(401, {'success': False, 'error': {'code': 'E_UNAUTHORIZED', 'message': 'Chỉ cho phép từ localhost hoặc X-Robot-Token hợp lệ'}})
+            return self._reply(200, {'success': True, **MCP_REGISTRY.list_servers()})
+
+        if path == '/api/mcp/export':
+            if not self._is_localhost_or_admin():
+                return self._reply(401, {'success': False, 'error': {'code': 'E_UNAUTHORIZED', 'message': 'Chỉ cho phép từ localhost hoặc X-Robot-Token hợp lệ'}})
+            return self._reply(200, {'success': True, **MCP_REGISTRY.export_standard_mcp_json()})
+
         # 1a8. API Huấn luyện & Hàng đợi lỗi (Tất cả bắt buộc Token theo AUD-04 / BE-06)
         if path == '/api/training/knowledge':
             if not self._require_admin_token():
@@ -1927,12 +2398,6 @@ class Handler(SimpleHTTPRequestHandler):
             status_f = qs.get('status', ['PENDING'])[0]
             items = TRAINING_ENGINE.list_review_queue(status=status_f)
             return self._reply(200, {'success': True, 'items': items, 'total': len(items)})
-
-        if path == '/api/training/runs':
-            if not self._require_admin_token():
-                return
-            data = TRAINING_ENGINE.list_training_runs()
-            return self._reply(200, {'success': True, **data})
 
         if path == '/api/training/export.jsonl':
             if not self._require_admin_token():
@@ -1984,19 +2449,6 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             report = get_metrics_summary()
             return self._reply(200, report)
-
-        # 3.2. API Trạng thái Cổng nghiên cứu Scira: /api/scira/status
-        if path == '/api/scira/status':
-            status_info = {
-                "success": True,
-                "engine": "Scira Hybrid Research Gateway",
-                "version": "1.0.0",
-                "modes": ["web", "academic", "crypto", "weather"],
-                "active_upstream": SciraResearchGateway.SCIRA_SERVICE_URL,
-                "local_server_running": SciraResearchGateway.is_service_alive(),
-                "status": "HEALTHY"
-            }
-            return self._reply(200, status_info)
 
         # 3.3. API Ngân hàng bài tập luyện âm: /api/pedagogy/drills?lang=...
         if path == '/api/pedagogy/drills':
@@ -2143,6 +2595,8 @@ class Handler(SimpleHTTPRequestHandler):
 
         # 3.11. API Ảnh tĩnh Camera Phần cứng Robot: /api/camera/snapshot
         if path == '/api/camera/snapshot':
+            if not self._is_localhost_or_admin():
+                return self._reply(403, {'success': False, 'error': 'Từ chối truy cập camera trái phép'})
             frame = HardwareCameraManager.get_frame()
             if frame:
                 return self._reply(200, frame, 'image/jpeg')
@@ -2150,7 +2604,21 @@ class Handler(SimpleHTTPRequestHandler):
 
         # 3.12. API Luồng Camera MJPEG Phần cứng: /api/camera/stream
         if path == '/api/camera/stream':
+            if not self._is_localhost_or_admin():
+                return self._reply(403, {'success': False, 'error': 'Từ chối truy cập luồng camera trái phép'})
             return self._stream_mjpeg_camera()
+
+        # 3.13. API Lịch sử sửa code (chỉ đọc từ localhost/admin)
+        if path.startswith('/api/code/'):
+            if not self._is_localhost_or_admin():
+                return self._reply(403, {'ok': False, 'success': False, 'error': 'Từ chối truy cập API mã nguồn trái phép'})
+            if path == '/api/code/history':
+                try:
+                    from lumi_os.ai.code_editor import list_edit_history
+                    return self._reply(200, {'ok': True, 'history': list_edit_history(20)})
+                except Exception as exc:
+                    return self._reply(500, {'ok': False, 'error': str(exc)})
+            return self._reply(405, {'ok': False, 'error': 'Phương thức GET không được hỗ trợ cho endpoint này'})
 
         # 4. SEO Tệp robots.txt, sitemap.xml, site.webmanifest
         if path == '/robots.txt':
@@ -2172,6 +2640,9 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
+        global _LAST_BROWSER_CLIENT_SEEN_TS
+        if 'Mozilla/' in (self.headers.get('User-Agent') or ''):
+            _LAST_BROWSER_CLIENT_SEEN_TS = time.monotonic()
         try:
             return self._handle_post()
         except Exception as exc:
@@ -2217,6 +2688,98 @@ class Handler(SimpleHTTPRequestHandler):
                 'error_code': StandardErrorCodes.E_PAYLOAD_TOO_LARGE
             }, extra_headers={'Connection': 'close'})
 
+        if path.startswith('/api/code/'):
+            if not self._is_localhost_or_admin():
+                try:
+                    if 0 < content_length <= 65536:
+                        self.rfile.read(content_length)
+                except Exception:
+                    pass
+                self.close_connection = True
+                return self._reply(403, {
+                    'ok': False,
+                    'success': False,
+                    'error': 'Từ chối truy cập API mã nguồn: chỉ cho phép từ localhost hoặc quản trị viên hợp lệ.',
+                    'error_code': StandardErrorCodes.E_UNAUTHORIZED,
+                }, extra_headers={'Connection': 'close'})
+
+        if path == '/api/code/edit':
+            try:
+                from lumi_os.ai.code_editor import StagingPatchTransaction
+                from lumi_os.ai.agent_tools import run_code_agent_workflow
+                body = self._read_body_json(content_length)
+                before_snap = _snapshot_code_history_head()
+                ops = body.get('operations')
+                if isinstance(ops, list) and ops:
+                    with StagingPatchTransaction(
+                        summary=str(body.get('summary') or 'API code edit'),
+                        confirmed=bool(body.get('confirmed')),
+                    ) as tx:
+                        st_res = tx.stage_batch(ops)
+                        diff_prev = tx.get_diff_preview()
+                        if not st_res.get('ok'):
+                            st_res['diff_preview'] = diff_prev
+                            return self._reply(400, st_res)
+                        res = tx.commit()
+                        res['diff_preview'] = diff_prev
+                else:
+                    file_hint = str(body.get('file') or '').strip()
+                    instruction = str(body.get('instruction') or '').strip()
+                    if not instruction:
+                        return self._reply(400, {'ok': False, 'error': 'Thiếu trường instruction hoặc operations.'})
+                    prompt = f"Trong file {file_hint}: {instruction}" if file_hint else instruction
+                    sess_k = str(body.get('session_id') or 'code_api').strip()
+                    res = run_code_agent_workflow(user_text=prompt, session_key=sess_k)
+                _after_len, _after_head = _snapshot_code_history_head()
+                if res.get('ok') and (
+                    _has_py_extension(res.get('files'))
+                    or (_after_head and _after_head != before_snap[1] and _has_py_extension(_after_head.get('files')))
+                ):
+                    res['requires_restart'] = True
+                return self._reply(200 if res.get('ok') else 400, res)
+            except Exception as exc:
+                return self._reply(500, {'ok': False, 'error': str(exc)})
+
+        if path == '/api/code/search':
+            try:
+                from lumi_os.ai.code_editor import search_codebase
+                body = self._read_body_json(content_length)
+                try:
+                    max_res = max(1, min(50, int(body.get('limit') or 10)))
+                except (ValueError, TypeError):
+                    max_res = 10
+                hits = search_codebase(str(body.get('query') or ''), max_results=max_res)
+                return self._reply(200, {'ok': True, 'hits': hits})
+            except Exception as exc:
+                return self._reply(500, {'ok': False, 'error': str(exc)})
+
+        if path == '/api/code/history':
+            try:
+                from lumi_os.ai.code_editor import list_edit_history
+                self._read_body_json(content_length)
+                return self._reply(200, {'ok': True, 'history': list_edit_history(20)})
+            except Exception as exc:
+                return self._reply(500, {'ok': False, 'error': str(exc)})
+
+        if path == '/api/code/rollback':
+            try:
+                from lumi_os.ai.code_editor import rollback_last_edit
+                self._read_body_json(content_length)
+                res = rollback_last_edit()
+                if res.get('ok') and _has_py_extension(res.get('files')):
+                    res['requires_restart'] = True
+                return self._reply(200 if res.get('ok') else 400, res)
+            except Exception as exc:
+                return self._reply(500, {'ok': False, 'error': str(exc)})
+
+        if path == '/api/rag/sync':
+            try:
+                from lumi_os.ai.offline_rag import sync_knowledge_docs as _sync_rag
+                stats = _sync_rag()
+                return self._reply(200, {'ok': True, 'success': True, **stats})
+            except Exception as _re:
+                return self._reply(500, {'ok': False, 'success': False, 'error': str(_re)})
+
         # 0. API Quản lý Vòng đời Phiên (Idempotent): /api/session/start & /api/session/reset
         if path == '/api/session/start':
             data = self._read_body_json(content_length)
@@ -2246,8 +2809,16 @@ class Handler(SimpleHTTPRequestHandler):
         if path == '/api/session/reset':
             data = self._read_body_json(content_length)
             old_sid = str(data.get('session_id') or '').strip()
+            reason_str = str(data.get('reason') or 'manual_reset')
             if old_sid:
                 CONVERSATION_ENGINE.reset_session(old_sid)
+            if bool(data.get('kiosk_privacy_wipe')) or reason_str == 'kiosk_privacy_timeout':
+                try:
+                    USER_MEMORY.delete_memory(clear_all=True, profile_id='kiosk')
+                    if old_sid:
+                        USER_MEMORY.delete_memory(clear_all=True, profile_id=old_sid)
+                except Exception:
+                    pass
             new_sid = f"sess_{int(time.time()*1000)}_{os.urandom(3).hex()}"
             CONVERSATION_ENGINE.get_or_create_session(new_sid)
             return self._reply(200, {
@@ -2255,8 +2826,40 @@ class Handler(SimpleHTTPRequestHandler):
                 'cleared_session_id': old_sid,
                 'new_session_id': new_sid,
                 'session_id': new_sid,
-                'reason': str(data.get('reason') or 'manual_reset'),
+                'reason': reason_str,
             })
+
+        if path == '/api/feedback':
+            data = self._read_body_json(content_length)
+            try:
+                fb_res = SESSION_FEEDBACK_STORE.record_feedback(
+                    session_id=str(data.get('session_id') or ''),
+                    rating=data.get('rating'),
+                    lang=str(data.get('lang') or 'vi'),
+                    mode=str(data.get('mode') or 'qa'),
+                    source=str(data.get('source') or 'web'),
+                    idempotency_key=str(data.get('idempotency_key') or ''),
+                )
+            except ValueError as exc:
+                return self._reply(400, {'success': False, 'error': {'code': 'E_INVALID_RATING', 'message': str(exc)}})
+            return self._reply(200, fb_res)
+
+        if path == '/api/handoff':
+            data = self._read_body_json(content_length)
+            ho_res = HANDOFF_TICKET_STORE.create_ticket(
+                reason=str(data.get('reason') or ''),
+                lang=str(data.get('lang') or 'vi'),
+                location=str(data.get('location') or 'Sảnh HPC'),
+                idempotency_key=str(data.get('idempotency_key') or ''),
+            )
+            tk = ho_res.get('ticket') or {}
+            TELEMETRY_HUB.record_activity(
+                category="handoff",
+                message=f"Yêu cầu nhân viên hỗ trợ {tk.get('ticket_code', '')}: {tk.get('reason', '')}",
+                status="warn",
+                meta={"ticket_code": tk.get("ticket_code", ""), "location": tk.get("location", "")},
+            )
+            return self._reply(200, ho_res)
 
         # 0.5 API Hẹn giờ & Nhắc nhở Thông minh: POST /api/reminders
         if path == '/api/reminders':
@@ -2298,7 +2901,14 @@ class Handler(SimpleHTTPRequestHandler):
             data = self._read_body_json(content_length)
             profile_id = _safe_str(data.get('profile_id'), 'default') or 'default'
             lang = (_safe_str(data.get('lang'), 'vi') or 'vi').lower()[:2]
+            act_mode = (_safe_str(data.get('action'), '') or '').strip().lower()
             raw_text = _safe_str(data.get('text') or data.get('command'))
+            if act_mode == 'clear':
+                deleted = USER_MEMORY.delete_memory(clear_all=True, profile_id=profile_id)
+                return self._reply(200, {'success': True, 'deleted_count': deleted, 'items': []})
+            if act_mode == 'observe' and raw_text:
+                extracted = USER_MEMORY.auto_extract_from_utterance(raw_text, profile_id=profile_id)
+                return self._reply(200, {'success': True, 'extracted': extracted, 'items': USER_MEMORY.list_memories(profile_id=profile_id)})
             if raw_text:
                 res_cmd = USER_MEMORY.execute_voice_command(raw_text, target_lang=lang, profile_id=profile_id)
                 if not res_cmd:
@@ -2665,6 +3275,27 @@ class Handler(SimpleHTTPRequestHandler):
             res_rag = CONVERSATION_ENGINE.rag_engine.search(q, top_k=top_k, alpha=alpha, lang_hint=lang)
             return self._reply(200, {'success': True, **res_rag})
 
+        if path == '/api/rag/agentic_search':
+            data = self._read_body_json(content_length)
+            q = _safe_str(data.get('query') or data.get('q'))
+            if not q:
+                return self._reply(400, {'success': False, 'error': {'code': 'E_PARAM_MISSING', 'message': 'Thiếu câu truy vấn query'}})
+            top_k = _safe_int(data.get('top_k'), 5, lo=1, hi=12)
+            max_rounds = _safe_int(data.get('max_rounds'), 3, lo=1, hi=3)
+            lang = (_safe_str(data.get('lang'), 'vi') or 'vi').lower()[:2]
+            use_web = bool(data.get('allow_web', True))
+            from lumi_os.ai.tools import LiveWebSearchTool
+            web_fn = (lambda q_str: LiveWebSearchTool.search(q_str, target_lang=lang)) if use_web else None
+            ag_res = CONVERSATION_ENGINE.rag_engine.agentic_search(
+                q,
+                top_k=top_k,
+                lang_hint=lang,
+                mcp_registry=MCP_REGISTRY,
+                web_search_fn=web_fn,
+                max_rounds=max_rounds,
+            )
+            return self._reply(200, {'success': True, **ag_res})
+
         if path == '/api/rag/ingest':
             if not self._is_localhost_or_admin():
                 return self._reply(401, {'success': False, 'error': {'code': 'E_UNAUTHORIZED', 'message': 'Chỉ cho phép từ localhost hoặc X-Robot-Token hợp lệ'}})
@@ -2709,6 +3340,12 @@ class Handler(SimpleHTTPRequestHandler):
                 saved = RUNTIME_SUPERVISOR.update_tuning(updates, reset_defaults=reset_defaults)
                 CONVERSATION_ENGINE.kb_match_threshold = float(saved.get('kb_match_threshold', 0.85))
                 CONVERSATION_ENGINE.default_persona_style = str(saved.get('ai_persona_style', 'adaptive'))
+                EmbodiedReasoningAgent.set_custom_persona(
+                    name=saved.get('ai_persona_name', 'Lumi'),
+                    role=saved.get('ai_persona_role', ''),
+                    traits=saved.get('ai_persona_traits', ''),
+                    pronouns=saved.get('ai_persona_pronouns', ''),
+                )
                 return self._reply(200, {'success': True, 'tuning': saved})
             except (ValueError, TypeError) as exc:
                 return self._reply(400, {'success': False, 'error': {'code': 'E_INVALID_TUNING', 'message': str(exc)}})
@@ -2760,10 +3397,12 @@ class Handler(SimpleHTTPRequestHandler):
                 'ko': '안녕하세요, 하노이 백과기술전문대학의 로봇 루미입니다.',
                 'ja': 'こんにちは、ハノイ百科技術短期大学のロボットルミです。',
             }
+            engine = _safe_str(data.get('engine'), 'auto').lower()
+            instructions = _safe_str(data.get('instructions'))
             sample_text = normalize_for_speech(_safe_str(data.get('sample_text')) or default_samples.get(lang, default_samples['vi']), lang=lang)
-            audio_bytes = get_audio_bytes(sample_text, lang=lang, gender=gender, style=style)
+            audio_bytes = get_audio_bytes(sample_text, lang=lang, gender=gender, style=style, engine=engine, voice_instructions=instructions)
             if audio_bytes:
-                return self._reply(200, audio_bytes, 'audio/mpeg')
+                return self._reply(200, audio_bytes, detect_audio_mime(audio_bytes))
             # Clean fallback to fixed welcome WAV
             fallback_wav = os.path.join(ROOT, 'robot', 'audio_fixed', f'welcome_{lang}.wav')
             if os.path.isfile(fallback_wav):
@@ -2786,9 +3425,9 @@ class Handler(SimpleHTTPRequestHandler):
                     "std_msgs/msg/String",
                     {"data": json.dumps({"fsm_state": fsm_st})},
                 )
-            return self._reply(200, {'success': True, 'uptime_s': RUNTIME_SUPERVISOR.get_uptime_seconds()})
+            return self._reply(200, {'success': True, 'uptime_s': RUNTIME_SUPERVISOR.get_uptime_seconds(), 'ui_build': UI_BUILD_VERSION})
 
-        # 0f. API Quản trị Nhà cung cấp & API Token (Provider Vault): /api/admin/providers* & /api/admin/token/rotate
+        # 0f. API Quản trị Nhà cung cấp AI (.env): /api/admin/providers* & /api/admin/backup
         if path == '/api/admin/providers':
             if not self._is_localhost_or_admin():
                 return self._reply(401, {'success': False, 'error': {'code': 'E_UNAUTHORIZED', 'message': 'Chỉ cho phép từ localhost hoặc X-Robot-Token hợp lệ'}})
@@ -2827,6 +3466,39 @@ class Handler(SimpleHTTPRequestHandler):
             )
             return self._reply(200, {'success': True, **probe})
 
+        if path == '/api/mcp/servers':
+            if not self._is_localhost_or_admin():
+                return self._reply(401, {'success': False, 'error': {'code': 'E_UNAUTHORIZED', 'message': 'Chỉ cho phép từ localhost hoặc X-Robot-Token hợp lệ'}})
+            data = self._read_body_json(content_length)
+            try:
+                res = MCP_REGISTRY.upsert_server(data)
+                return self._reply(200, {'success': True, **res})
+            except (ValueError, TypeError, PermissionError) as exc:
+                return self._reply(400, {'success': False, 'error': {'code': 'E_INVALID_MCP_CFG', 'message': str(exc)}})
+
+        if path == '/api/mcp/servers/test':
+            if not self._is_localhost_or_admin():
+                return self._reply(401, {'success': False, 'error': {'code': 'E_UNAUTHORIZED', 'message': 'Chỉ cho phép từ localhost hoặc X-Robot-Token hợp lệ'}})
+            data = self._read_body_json(content_length)
+            sid = str(data.get('id') or '').strip()
+            try:
+                res = MCP_REGISTRY.test_connection(server_id=sid, inline_payload=data)
+                return self._reply(200, {'success': True, **res})
+            except (ValueError, PermissionError, FileNotFoundError) as exc:
+                return self._reply(400, {'success': False, 'error': {'code': 'E_MCP_TEST_FAIL', 'message': str(exc)}})
+
+        if path == '/api/mcp/servers/sync':
+            if not self._is_localhost_or_admin():
+                return self._reply(401, {'success': False, 'error': {'code': 'E_UNAUTHORIZED', 'message': 'Chỉ cho phép từ localhost hoặc X-Robot-Token hợp lệ'}})
+            data = self._read_body_json(content_length)
+            sid = str(data.get('id') or '').strip()
+            lang = (_safe_str(data.get('lang'), 'vi') or 'vi').lower()[:2]
+            try:
+                res = MCP_REGISTRY.sync_to_rag(server_id=sid, rag_engine=CONVERSATION_ENGINE.rag_engine, lang=lang)
+                return self._reply(200, {'success': True, **res})
+            except (ValueError, PermissionError, FileNotFoundError, RuntimeError) as exc:
+                return self._reply(400, {'success': False, 'error': {'code': 'E_MCP_SYNC_FAIL', 'message': str(exc)}})
+
         if path == '/api/admin/backup':
             if not self._require_admin_token():
                 return
@@ -2845,24 +3517,6 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._reply(200, payload)
             except Exception as exc:
                 return self._reply(500, {'success': False, 'error': {'code': 'E_BACKUP_FAIL', 'message': str(exc)}})
-
-        if path == '/api/admin/token/rotate':
-            if not self._require_admin_token():
-                return
-            data = self._read_body_json(content_length)
-            new_tok_req = str(data.get('new_token') or '').strip()
-            try:
-                new_tok = PROVIDER_VAULT.rotate_admin_token(new_tok_req)
-                global ROBOT_ADMIN_TOKEN
-                ROBOT_ADMIN_TOKEN = new_tok
-                return self._reply(200, {
-                    'success': True,
-                    'message': 'Đã xoay vòng ROBOT_ADMIN_TOKEN thành công. Token cũ đã bị thu hồi.',
-                    'new_token': new_tok,
-                    'masked': PROVIDER_VAULT.get_masked_status()['admin_token_masked'],
-                })
-            except ValueError as exc:
-                return self._reply(400, {'success': False, 'error': {'code': 'E_INVALID_TOKEN', 'message': str(exc)}})
 
         # 0g. API Huấn luyện Nhiều Đợt & Duyệt lỗi (Token required): /api/training/*
         if path == '/api/training/knowledge':
@@ -2902,31 +3556,6 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._reply(400, {'success': False, 'error': {'code': 'E_PARAM_MISSING', 'message': 'Thiếu id bản ghi hợp lệ cần bỏ qua'}})
             ok = TRAINING_ENGINE.dismiss_review(rid)
             return self._reply(200 if ok else 404, {'success': ok, 'dismissed_id': rid})
-
-        if path == '/api/training/run':
-            if not self._require_admin_token():
-                return
-            data = self._read_body_json(content_length)
-            max_core = _safe_int(data.get('max_core'), 100, lo=1, hi=500)
-            custom_cases = data.get('custom_cases')
-
-            def _eval_case(q_text, q_lang):
-                r = CONVERSATION_ENGINE.process_turn(
-                    session_id=f"train_eval_{int(time.time())}",
-                    turn_id=f"eval_{os.urandom(3).hex()}",
-                    user_text=q_text,
-                    target_lang=q_lang,
-                    support_lang=q_lang,
-                    mode="qa",
-                )
-                return {"reply": r.get("text", ""), "source": r.get("source") or r.get("intent") or "offline"}
-
-            res = TRAINING_ENGINE.run_training_round(
-                evaluator_fn=_eval_case,
-                max_core=max_core,
-                custom_cases=custom_cases,
-            )
-            return self._reply(200, {'success': True, **res})
 
         # 1. API Cấu hình lưu tệp (Token required, 6 tệp thật gồm lumi.yaml): /api/config?file=...
         if path == '/api/config':
@@ -3074,9 +3703,18 @@ class Handler(SimpleHTTPRequestHandler):
                 target_lang = req_lang
             elif mode in ('practice', 'tutor') and not is_explain_or_followup:
                 target_lang = req_lang if auto_detected == req_lang else auto_detected
+            elif req_lang == 'vi':
+                # Khi giao diện đang chọn Tiếng Việt (VI), tuyệt đối giữ Tiếng Việt trừ khi người dùng nói nguyên câu ngoại ngữ dài rõ ràng (>= 4 từ tiếng Anh hoặc >= 3 ký tự Hàn/Nhật/Trung)
+                _cjk_cnt = len(re.findall(r'[\uac00-\ud7a3\u3040-\u30ff\u4e00-\u9fff]', user_text or ''))
+                _word_cnt = len(re.findall(r'\b[a-zA-Z]{2,}\b', user_text or ''))
+                _has_vi_mark = bool(re.search(r'[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]', (user_text or '').lower()))
+                if not _has_vi_mark and auto_detected in ('ko', 'ja', 'zh') and _cjk_cnt >= 3:
+                    target_lang = auto_detected
+                elif not _has_vi_mark and auto_detected == 'en' and _word_cnt >= 4 and not bool(data.get('voice_mode')):
+                    target_lang = 'en'
+                else:
+                    target_lang = 'vi'
             else:
-                # NGUYÊN TẮC 5 NGÔN NGỮ ĐỘC LẬP: Luôn nhận biết người hỏi đang nói ngôn ngữ nào
-                # để trả lời và giải thích bằng CHÍNH ngôn ngữ đó (kể cả khi đang dạy ngôn ngữ khác).
                 target_lang = auto_detected if user_text else req_lang
             if target_lang not in ('vi', 'en', 'zh', 'ko', 'ja'):
                 target_lang = 'vi'
@@ -3138,6 +3776,11 @@ class Handler(SimpleHTTPRequestHandler):
 
             req_gender = _safe_str(data.get('gender')).lower()
             req_style = _safe_str(data.get('style')).lower()
+            req_engine = _safe_str(data.get('engine') or data.get('tts_engine'), 'auto').lower()
+            req_voice_mode = bool(data.get('voice_mode') or data.get('live_voice'))
+            req_tts_fast = bool(data.get('tts_fast')) or req_engine in ('fast', 'turbo') or (
+                req_voice_mode and req_engine in ('', 'auto')
+            )
             req_persona_style = (
                 _safe_str(data.get('persona_style')).lower()
                 or str(RUNTIME_SUPERVISOR.get_tuning().get('ai_persona_style', 'adaptive'))
@@ -3212,7 +3855,8 @@ class Handler(SimpleHTTPRequestHandler):
                 or DevAndLifeSkillsEngine.can_handle(user_text)
                 or len(CognitiveSkillsEngine.split_compound_intents(user_text)) == 2
             )
-            _allow_tier0 = (mode != 'translate' and not _is_media_voice and not _is_utility_voice)
+            _is_code_voice = bool(EmbodiedReasoningAgent._classify_code_task(user_text, session=_sess_cur).get('is_code_task'))
+            _allow_tier0 = (mode != 'translate' and not _is_media_voice and not _is_utility_voice and not _is_code_voice)
             vision_cmd = parse_vision_voice_command(user_text) if _allow_tier0 else None
             mode_cmd = parse_smart_mode_voice_command(user_text) if (_allow_tier0 and not vision_cmd) else None
             expr_cmd = parse_expression_voice_command(user_text) if (_allow_tier0 and not vision_cmd and not mode_cmd) else None
@@ -3220,6 +3864,123 @@ class Handler(SimpleHTTPRequestHandler):
             direct_motion = adv_motion or (parse_sim3d_voice_motion(user_text) if (_allow_tier0 and not vision_cmd and not mode_cmd and not expr_cmd) else {})
             cap_inquiry = parse_capability_inquiry(user_text) if (_allow_tier0 and not vision_cmd and not mode_cmd and not expr_cmd and not direct_motion) else False
 
+            sse_headers_sent = False
+            live_stream_chunks = 0
+            live_ttft_ms = None
+            sse_broken = False
+            emitted_sent_offset = 0
+            emitted_sent_count = 0
+            emitted_raw_prefix = ""
+            is_kiosk_turn = bool(data.get('kiosk')) or str(session_id or '').startswith('kiosk_')
+            early_prewarmed_sentences = set()
+            _is_synth_chat_sess = any(
+                m in str(session_id or "").lower() for m in ("stress", "bench", "qa_", "test_", "fuzz_")
+            )
+            _allow_tts_prewarm = (
+                not os.environ.get('LUMI_DISABLE_PREWARM')
+                and not os.environ.get('PYTEST_CURRENT_TEST')
+                and not _is_synth_chat_sess
+            )
+            _prewarm_rate_arg = f"{speed}x" if abs(speed - 1.0) > 0.01 else None
+            _prewarm_pitch_arg = f"{'+' if pitch >= 0 else ''}{pitch}Hz" if pitch != 0 else None
+
+            def _kickoff_sentence_tts_prewarm(sent_text: str, sent_lang: str, g_gender: str, g_style: str):
+                if not _allow_tts_prewarm or not sent_text:
+                    return
+                clean_s = sent_text.strip()[:320]
+                if not clean_s or clean_s in early_prewarmed_sentences:
+                    return
+                early_prewarmed_sentences.add(clean_s)
+
+                def _run_prewarm(txt=clean_s, lg=sent_lang[:2], gd=g_gender, st=g_style):
+                    try:
+                        get_audio_bytes(
+                            txt, lg, gd, st,
+                            custom_rate=_prewarm_rate_arg,
+                            custom_pitch=_prewarm_pitch_arg,
+                            prefer_fast=req_tts_fast,
+                            engine=req_engine,
+                        )
+                    except Exception:
+                        pass
+
+                threading.Thread(target=_run_prewarm, daemon=True, name="lumi-tts-sent-warm").start()
+
+            def _emit_live_sse_chunk(delta_txt: str, full_txt: str):
+                nonlocal sse_headers_sent, live_stream_chunks, live_ttft_ms, sse_broken, emitted_sent_offset, emitted_sent_count, emitted_raw_prefix
+                if not is_sse_stream or sse_broken:
+                    return
+                safe_full = scrub_secrets(full_txt or "")
+                safe_delta = scrub_secrets(delta_txt or "")
+                if not safe_full:
+                    return
+                try:
+                    if not sse_headers_sent:
+                        self.send_response(200)
+                        self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
+                        self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+                        self.send_header('X-Accel-Buffering', 'no')
+                        self._apply_cors_headers()
+                        self.end_headers()
+                        sse_headers_sent = True
+                        live_ttft_ms = round((time.time() - t_start) * 1000, 1)
+                        self.wfile.write(TELEMETRY_HUB.format_sse("meta", {
+                            "trace_id": trace_id,
+                            "turn_id": turn_id,
+                            "session_id": session_id,
+                            "detected_lang": target_lang,
+                            "source": "live_llm",
+                            "ttft_ms": live_ttft_ms,
+                        }))
+                    try:
+                        from lumi_os.ai.agent_tools import get_live_agent_status as _get_live_st
+                        _live_st = _enrich_agent_status_5phases(_get_live_st())
+                        if _live_st.get("active"):
+                            self.wfile.write(TELEMETRY_HUB.format_sse("status", _live_st))
+                    except Exception:
+                        pass
+                    self.wfile.write(TELEMETRY_HUB.format_sse("chunk", {
+                        "index": live_stream_chunks,
+                        "delta": safe_delta,
+                        "text": safe_full,
+                    }))
+                    # Chỉ tách câu theo dấu ngắt câu thật (.!?。！？\n hoặc dấu phẩy/chấm phẩy sau >= 34 ký tự), tuyệt đối không cắt ngang cụm danh từ/từ nối
+                    _first_clause_min = 34 if req_voice_mode else 58
+                    _first_clause_scan = 16 if req_voice_mode else 28
+                    while emitted_sent_offset < len(safe_full):
+                        tail = safe_full[emitted_sent_offset:]
+                        m_end = re.search(r'[.!?。！？\n]+(?:\s+|$)', tail)
+                        if m_end is None and emitted_sent_count == 0 and len(tail) >= _first_clause_min:
+                            m_end = re.search(r'[,;:，；：—]\s+', tail[_first_clause_scan:])
+                            if m_end is not None:
+                                end_pos = _first_clause_scan + m_end.end()
+                            else:
+                                break
+                        elif m_end is not None:
+                            end_pos = m_end.end()
+                        else:
+                            break
+                        raw_sent = tail[:end_pos].strip()
+                        if len(raw_sent) < (8 if req_voice_mode else 10):
+                            break
+                        emitted_sent_offset += end_pos
+                        emitted_raw_prefix = safe_full[:emitted_sent_offset]
+                        sent_spoken = normalize_for_speech(raw_sent, lang=target_lang).strip()[:320]
+                        if sent_spoken:
+                            self.wfile.write(TELEMETRY_HUB.format_sse("sentence", {
+                                "index": emitted_sent_count,
+                                "text": sent_spoken,
+                                "lang": target_lang,
+                            }))
+                            if emitted_sent_count < 3:
+                                _kickoff_sentence_tts_prewarm(sent_spoken, target_lang, req_gender, req_style)
+                            emitted_sent_count += 1
+                    self.wfile.flush()
+                    live_stream_chunks += 1
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                    sse_broken = True
+
+            _before_code_snap = _snapshot_code_history_head()
             if vision_cmd:
                 publish_rosbridge_async("/lumi/cmd/expression", "std_msgs/msg/String", {"data": json.dumps({"expression": "CURIOUS", "duration_s": 5.0})})
                 sim_snap = read_sim3d_telemetry()
@@ -3328,6 +4089,63 @@ class Handler(SimpleHTTPRequestHandler):
                     "status": "SUCCESS",
                     "_sim3d_pre_action": {"type": "capability_overview", "total_capabilities": summ["total_capabilities"]},
                 }
+            elif (
+                mode == "qa"
+                and target_lang in ("vi", "en", "zh", "ko", "ja")
+                and strip_accents(user_text.lower()).strip(" .,!?:;") in {
+                    "xin chao", "chao", "chao ban", "hello", "hi", "hey",
+                    "ni hao", "你好", "您好", "annyeong", "안녕하세요",
+                    "konnichiwa", "こんにちは", "ohayou", "おはよう",
+                }
+            ):
+                p_name = str(tuning.get("ai_persona_name") or "Lumi").strip() or "Lumi"
+                p_pronouns = str(tuning.get("ai_persona_pronouns") or "Mình – Bạn").strip()
+                p_role = str(tuning.get("ai_persona_role") or "").strip()
+                p_parts = [p.strip() for p in re.split(r"\s*[–—\-]\s*", p_pronouns, maxsplit=1) if p.strip()]
+                self_p = p_parts[0] if len(p_parts) >= 1 else "Mình"
+                user_p = p_parts[1] if len(p_parts) >= 2 else "bạn"
+                user_p_low = user_p.lower()
+                is_default_vi_persona = (
+                    p_name == "Lumi"
+                    and strip_accents(self_p.lower()) == "minh"
+                    and strip_accents(user_p_low) == "ban"
+                    and req_persona_style in ("", "adaptive")
+                )
+                is_ngoc_huyen_turn = (
+                    req_persona_style == "ngoc_huyen"
+                    or str(req_style or "").strip().lower().startswith("ngoc_huyen")
+                )
+                if target_lang == "vi" and is_ngoc_huyen_turn:
+                    vi_greet = (
+                        f"Chào {user_p_low} nha! Hổng biết ngày hôm nay của {user_p_low} như thế nào rồi ta? "
+                        f"{self_p} là {p_name} đây — đang hào hứng lắm luôn nè, tụi mình bắt đầu trò chuyện hay khám phá điều gì thú vị luôn nghen!"
+                    )
+                elif target_lang == "vi" and not is_default_vi_persona:
+                    role_clause = f" ({p_role})" if p_role and len(p_role) <= 85 else ""
+                    if req_persona_style == "witty_friend" or strip_accents(self_p.lower()) in ("tui", "to"):
+                        vi_greet = f"Chào {user_p_low} nha! {self_p} là {p_name}{role_clause} đây — hôm nay {user_p_low} muốn tụi mình trò chuyện hay khám phá chủ đề gì nào?"
+                    elif strip_accents(self_p.lower()) == "em":
+                        vi_greet = f"Dạ xin chào {user_p_low}! {self_p} là {p_name}{role_clause}, {self_p.lower()} có thể hỗ trợ thông tin hay dẫn đường gì cho {user_p_low} ạ?"
+                    else:
+                        vi_greet = f"Xin chào {user_p_low}! {self_p} là {p_name}{role_clause}, rất vui được trò chuyện cùng {user_p_low}. Hôm nay {self_p.lower()} có thể giúp gì cho {user_p_low}?"
+                else:
+                    vi_greet = "Xin chào bạn! Mình là Robot Lumi, rất vui được đồng hành cùng bạn. Bạn muốn hỏi đáp, luyện giao tiếp hay điều khiển robot?"
+                greeting_reply = {
+                    "vi": vi_greet,
+                    "en": f"Hello! I'm {p_name}, ready to help you chat, practice, or control the robot.",
+                    "zh": f"你好！我是 {p_name}，很高兴和你交流。你想问答、练习语言还是控制机器人？",
+                    "ko": f"안녕하세요! 저는 {p_name}입니다. 대화, 언어 연습 또는 로봇 제어를 도와드릴까요?",
+                    "ja": f"こんにちは！私は {p_name} です。会話練習、質問、ロボット操作のどれをお手伝いしましょうか？",
+                }[target_lang]
+                res = {
+                    "text": greeting_reply,
+                    "source": "local_greeting",
+                    "intent": "greeting",
+                    "intent_tier": "TASK_CONTENT",
+                    "language_response": target_lang,
+                    "confidence": 1.0,
+                    "status": "SUCCESS",
+                }
             else:
                 res = CONVERSATION_ENGINE.process_turn(
                     session_id=session_id,
@@ -3344,14 +4162,24 @@ class Handler(SimpleHTTPRequestHandler):
                     scenario=scenario,
                     translate_to=translate_to,
                     persona_style=req_persona_style,
+                    on_stream_chunk=_emit_live_sse_chunk if is_sse_stream else None,
+                    voice_mode=req_voice_mode,
                 )
             elapsed_ms = round((time.time() - t_start) * 1000, 2)
+            if live_ttft_ms is not None:
+                res["ttft_ms"] = live_ttft_ms
 
             # 2c. Secret Scrubber trên mọi văn bản đầu ra
             clean_reply = scrub_secrets(res.get("text") or "")
             resp_lang = (res.get("language_response") or res.get("language") or target_lang).lower()[:2]
             if resp_lang not in ('vi', 'en', 'zh', 'ko', 'ja'):
                 resp_lang = target_lang
+            _carrier_reply = re.sub(r"[\"'“”‘’«»`][^\"'“”‘’«»`]*[\"'“”‘’«»`]", " ", clean_reply)
+            if resp_lang != 'vi' and re.search(
+                r'[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]',
+                _carrier_reply.lower(),
+            ) and detect_language(_carrier_reply) == 'vi':
+                resp_lang = 'vi'
             audio_prof = RUNTIME_SUPERVISOR.get_audio_profile()
             dual_enabled = bool((audio_prof.get("dual_voice_code_switching") or {}).get("enabled", True))
             spoken = normalize_for_speech(clean_reply, lang=resp_lang)
@@ -3362,7 +4190,7 @@ class Handler(SimpleHTTPRequestHandler):
             act_obj = res.get("action") if isinstance(res.get("action"), dict) else {}
             intent_str = str(res.get("intent") or "").lower()
             is_media_turn = (
-                act_obj.get("type") in ("OPEN_MEDIA", "STOP_MEDIA", "RESUME_MEDIA")
+                act_obj.get("type") in ("OPEN_MEDIA", "QUEUE_MEDIA", "STOP_MEDIA", "RESUME_MEDIA", "SET_MEDIA_VOLUME", "SEEK_MEDIA")
                 or intent_str.startswith("media_")
                 or act_obj.get("player_mode") == "mp3_bar"
             )
@@ -3449,21 +4277,30 @@ class Handler(SimpleHTTPRequestHandler):
             if "timings_ms" in res:
                 res["timings_ms"]["total_ms"] = elapsed_ms
 
-            SECURITY_GUARD.increment_usage("total_turns", 1)
+            _attach_code_turn_metadata(res, _before_code_snap, session_id)
 
-            # 2d. Tự phát hiện 4 tín hiệu lỗi vào AutoReviewQueue (đã ẩn danh PII)
-            flagged_reasons = TRAINING_ENGINE.evaluate_turn_for_review(
-                session_id=session_id,
-                turn_id=turn_id,
-                trace_id=trace_id,
-                lang=target_lang,
-                user_text=user_text,
-                bot_reply=clean_reply,
-                reply_source=reply_source,
-                latency_ms=elapsed_ms,
-                is_generic_fallback=is_generic,
-            )
-            res["review_flagged"] = flagged_reasons
+            try:
+                SECURITY_GUARD.increment_usage("total_turns", 1)
+            except Exception:
+                pass
+
+            # 2d. Tự phát hiện 4 tín hiệu lỗi vào AutoReviewQueue (đã ẩn danh PII) — chạy tuần tự trong luồng nền sau khi trả kết quả
+            _in_pytest = bool(os.environ.get("PYTEST_CURRENT_TEST"))
+            if _in_pytest:
+                flagged_reasons = TRAINING_ENGINE.evaluate_turn_for_review(
+                    session_id=session_id,
+                    turn_id=turn_id,
+                    trace_id=trace_id,
+                    lang=target_lang,
+                    user_text=user_text,
+                    bot_reply=clean_reply,
+                    reply_source=reply_source,
+                    latency_ms=elapsed_ms,
+                    is_generic_fallback=is_generic,
+                )
+                res["review_flagged"] = flagged_reasons
+            else:
+                res["review_flagged"] = []
 
             # 2e. Chỉ liên thông 3D khi thực sự có lệnh điều khiển/dẫn đường 3D (không gắn thẻ 3D vào tin nhắn nhạc/chat/tiện ích thường)
             pre_sim3d = res.pop("_sim3d_pre_action", None)
@@ -3515,41 +4352,44 @@ class Handler(SimpleHTTPRequestHandler):
             if sim3d_action and sim3d_action.get("type") not in (None, "", "hud_sync"):
                 res["sim3d_action"] = sim3d_action
 
-            _is_synth_chat_sess = any(
-                m in str(session_id or "").lower() for m in ("stress", "bench", "qa_", "test_", "fuzz_")
-            )
-            if (
-                spoken
-                and HAS_EDGE_TTS
-                and not os.environ.get('LUMI_DISABLE_PREWARM')
-                and not os.environ.get('PYTEST_CURRENT_TEST')
-                and not _is_synth_chat_sess
-            ):
+            if spoken and _allow_tts_prewarm:
                 try:
                     g_gender = res["gender"]
                     g_style = res["style"]
-                    prewarm_list = segments[:2] if segments else [{"text": spoken[:400], "lang": resp_lang}]
+                    prewarm_items = []
+                    for sent_txt in (sentences or [])[:3]:
+                        s_clean = (sent_txt or "").strip()[:320]
+                        if s_clean and s_clean not in early_prewarmed_sentences:
+                            prewarm_items.append({"text": s_clean, "lang": resp_lang})
+                    for seg in (segments or [])[:2]:
+                        seg_txt = (seg.get("text") or "").strip()[:320]
+                        seg_lang = (seg.get("lang") or resp_lang)[:2]
+                        if seg_txt and seg_txt not in early_prewarmed_sentences and all(x["text"] != seg_txt for x in prewarm_items):
+                            prewarm_items.append({"text": seg_txt, "lang": seg_lang})
 
-                    def _prewarm_dual_segments(segs_to_warm, p_gender, p_style, p_speed, p_pitch):
-                        for seg in segs_to_warm:
-                            seg_txt = (seg.get("text") or "").strip()[:400]
-                            seg_lang = (seg.get("lang") or resp_lang)[:2]
-                            if not seg_txt:
-                                continue
-                            try:
-                                get_audio_bytes(
-                                    seg_txt, seg_lang, p_gender, p_style,
-                                    custom_rate=f"{p_speed}x" if abs(p_speed - 1.0) > 0.01 else None,
-                                    custom_pitch=f"{'+' if p_pitch >= 0 else ''}{p_pitch}Hz" if p_pitch != 0 else None,
-                                )
-                            except Exception:
-                                pass
+                    if prewarm_items:
+                        def _prewarm_dual_segments(segs_to_warm, p_gender, p_style, p_rate, p_pitch, p_fast, p_engine):
+                            for seg in segs_to_warm:
+                                seg_txt = (seg.get("text") or "").strip()[:320]
+                                seg_lang = (seg.get("lang") or resp_lang)[:2]
+                                if not seg_txt:
+                                    continue
+                                try:
+                                    get_audio_bytes(
+                                        seg_txt, seg_lang, p_gender, p_style,
+                                        custom_rate=p_rate,
+                                        custom_pitch=p_pitch,
+                                        prefer_fast=p_fast,
+                                        engine=p_engine,
+                                    )
+                                except Exception:
+                                    pass
 
-                    threading.Thread(
-                        target=_prewarm_dual_segments,
-                        args=(prewarm_list, g_gender, g_style, speed, pitch),
-                        daemon=True,
-                    ).start()
+                        threading.Thread(
+                            target=_prewarm_dual_segments,
+                            args=(prewarm_items[:3], g_gender, g_style, _prewarm_rate_arg, _prewarm_pitch_arg, req_tts_fast, req_engine),
+                            daemon=True,
+                        ).start()
                 except Exception:
                     pass
 
@@ -3567,7 +4407,40 @@ class Handler(SimpleHTTPRequestHandler):
                 "latency_ms": elapsed_ms,
                 "status": res.get("status", "SUCCESS")
             }
-            record_turn_metric(metric_record)
+            if _in_pytest:
+                record_turn_metric(metric_record)
+            else:
+                def _bg_post_turn(rec, s_id, t_id, tr_id, lg, u_txt, b_rep, r_src, l_ms, is_gen):
+                    with _BG_SQLITE_LOCK:
+                        try:
+                            record_turn_metric(rec)
+                        except Exception:
+                            pass
+                        if not is_kiosk_turn:
+                            try:
+                                USER_MEMORY.auto_extract_from_utterance(u_txt)
+                            except Exception:
+                                pass
+                        try:
+                            TRAINING_ENGINE.submit_turn_for_background_training(
+                                session_id=s_id,
+                                turn_id=t_id,
+                                trace_id=tr_id,
+                                lang=lg,
+                                user_text=u_txt,
+                                bot_reply=b_rep,
+                                reply_source=r_src,
+                                latency_ms=l_ms,
+                                is_generic_fallback=is_gen,
+                            )
+                        except Exception:
+                            pass
+
+                threading.Thread(
+                    target=_bg_post_turn,
+                    args=(metric_record, session_id, turn_id, trace_id, target_lang, user_text, clean_reply, reply_source, elapsed_ms, is_generic),
+                    daemon=True,
+                ).start()
             TELEMETRY_HUB.record_telemetry_sample(latency_ms=elapsed_ms)
             TELEMETRY_HUB.record_activity(
                 category="dialogue",
@@ -3577,39 +4450,89 @@ class Handler(SimpleHTTPRequestHandler):
             )
 
             if is_sse_stream:
-                self.send_response(200)
-                self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
-                self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
-                self.send_header('X-Accel-Buffering', 'no')
-                self.send_header('Access-Control-Allow-Origin', '*')
-                self.end_headers()
+                if sse_broken:
+                    return
                 try:
-                    self.wfile.write(TELEMETRY_HUB.format_sse("meta", {
-                        "trace_id": trace_id,
-                        "turn_id": turn_id,
-                        "session_id": session_id,
-                        "detected_lang": resp_lang,
-                        "source": reply_source,
-                        "model": res.get("model", ""),
-                        "intent": res.get("intent", ""),
-                    }))
-                    self.wfile.flush()
-                    # Stream sentence/clause chunks cleanly for responsive real-time rendering
-                    stream_parts = [p for p in re.split(r'(?<=[.!?。\n])\s+', clean_reply) if p] or [clean_reply]
-                    accumulated = ""
-                    for idx, part in enumerate(stream_parts):
-                        sep = (" " if (accumulated and not accumulated.endswith("\n")) else "")
-                        delta = sep + part
-                        accumulated += delta
-                        self.wfile.write(TELEMETRY_HUB.format_sse("chunk", {
-                            "index": idx,
-                            "delta": delta,
-                            "text": accumulated,
+                    if not sse_headers_sent:
+                        self.send_response(200)
+                        self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
+                        self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+                        self.send_header('X-Accel-Buffering', 'no')
+                        self._apply_cors_headers()
+                        self.end_headers()
+                        self.wfile.write(TELEMETRY_HUB.format_sse("meta", {
+                            "trace_id": trace_id,
+                            "turn_id": turn_id,
+                            "session_id": session_id,
+                            "detected_lang": resp_lang,
+                            "source": reply_source,
+                            "model": res.get("model", ""),
+                            "intent": res.get("intent", ""),
                         }))
                         self.wfile.flush()
-                    if res.get("action") or res.get("sim3d_action"):
+                        # Stream sentence/clause chunks cleanly for instant local replies
+                        stream_parts = [p for p in re.split(r'(?<=[.!?。\n])\s+', clean_reply) if p] or [clean_reply]
+                        accumulated = ""
+                        for idx, part in enumerate(stream_parts):
+                            sep = (" " if (accumulated and not accumulated.endswith("\n")) else "")
+                            delta = sep + part
+                            accumulated += delta
+                            self.wfile.write(TELEMETRY_HUB.format_sse("chunk", {
+                                "index": idx,
+                                "delta": delta,
+                                "text": accumulated,
+                            }))
+                            part_spoken = normalize_for_speech(part, lang=resp_lang).strip()[:320]
+                            if part_spoken:
+                                self.wfile.write(TELEMETRY_HUB.format_sse("sentence", {
+                                    "index": idx,
+                                    "text": part_spoken,
+                                    "lang": resp_lang,
+                                }))
+                            self.wfile.flush()
+                    else:
+                        rem_raw = ""
+                        if not emitted_raw_prefix:
+                            rem_raw = clean_reply
+                        elif clean_reply.startswith(emitted_raw_prefix):
+                            rem_raw = clean_reply[len(emitted_raw_prefix):]
+                        else:
+                            anchor = emitted_raw_prefix.strip()[-28:].strip()
+                            anchor_pos = clean_reply.find(anchor) if len(anchor) >= 6 else -1
+                            if anchor_pos != -1:
+                                rem_raw = clean_reply[anchor_pos + len(anchor):]
+                            elif emitted_sent_offset < len(clean_reply):
+                                rem_raw = clean_reply[emitted_sent_offset:]
+                        rem_spoken_full = normalize_for_speech(rem_raw, lang=resp_lang).strip()
+                        if rem_spoken_full:
+                            rem_parts = split_sentences_for_streaming(rem_spoken_full) or [rem_spoken_full]
+                            for r_part in rem_parts:
+                                r_clean = r_part.strip()
+                                while len(r_clean) > 280:
+                                    cut_at = r_clean.rfind(" ", 120, 280)
+                                    if cut_at <= 0:
+                                        cut_at = 280
+                                    piece = r_clean[:cut_at].strip()
+                                    r_clean = r_clean[cut_at:].strip()
+                                    if piece:
+                                        self.wfile.write(TELEMETRY_HUB.format_sse("sentence", {
+                                            "index": emitted_sent_count,
+                                            "text": piece,
+                                            "lang": resp_lang,
+                                        }))
+                                        emitted_sent_count += 1
+                                if r_clean:
+                                    self.wfile.write(TELEMETRY_HUB.format_sse("sentence", {
+                                        "index": emitted_sent_count,
+                                        "text": r_clean,
+                                        "lang": resp_lang,
+                                    }))
+                                    emitted_sent_count += 1
+                            self.wfile.flush()
+                    if res.get("action") or res.get("actions") or res.get("sim3d_action"):
                         self.wfile.write(TELEMETRY_HUB.format_sse("action", {
                             "action": res.get("action"),
+                            "actions": res.get("actions"),
                             "sim3d_action": res.get("sim3d_action"),
                             "suggestions": res.get("suggestions", []),
                         }))
@@ -3627,6 +4550,16 @@ class Handler(SimpleHTTPRequestHandler):
         # đồng thời KHÔNG bịa nội dung ảnh khi chưa có mô hình thị giác.
         if path == '/api/vision/chat':
             data = self._read_body_json(content_length)
+            turn_id = _safe_str(data.get('turn_id')) or f"vision_{int(time.time()*1000)}"
+            session_id = (_safe_str(data.get('session_id')) or "default_session")[:64]
+            image_sess = _safe_str(data.get('image_session_id') or data.get('frame_session_id'))
+            if bool(data.get('camera_revoked')) or (data.get('camera_active') is False) or (image_sess and image_sess != session_id):
+                return self._reply(409, {
+                    'success': False,
+                    'status': 'CAMERA_FRAME_INVALID',
+                    'error': 'Khung hình camera đã bị thu hồi hoặc không thuộc phiên hội thoại hiện tại.',
+                    'error_code': StandardErrorCodes.E_VISION_UNAVAILABLE,
+                })
             image = _safe_str(data.get('image') or data.get('image_data_url'))
             if not image.startswith('data:image/'):
                 return self._reply(400, {
@@ -3636,12 +4569,15 @@ class Handler(SimpleHTTPRequestHandler):
                     'error_code': StandardErrorCodes.E_INPUT_EMPTY
                 })
             user_text = _safe_str(data.get('text') or data.get('input_text') or data.get('message'))
-            turn_id = _safe_str(data.get('turn_id')) or f"vision_{int(time.time()*1000)}"
-            session_id = (_safe_str(data.get('session_id')) or "default_session")[:64]
             target_lang = (_safe_str(data.get('language') or data.get('lang'), 'vi') or 'vi').lower()[:2]
             support_lang = (_safe_str(data.get('support_lang'), 'vi') or 'vi').lower()[:2]
             req_gender = _safe_str(data.get('gender')).lower()
             req_style = _safe_str(data.get('style')).lower()
+            req_engine = _safe_str(data.get('engine') or data.get('tts_engine'), 'auto').lower()
+            req_voice_mode = bool(data.get('voice_mode') or data.get('live_voice'))
+            req_tts_fast = bool(data.get('tts_fast')) or req_engine in ('fast', 'turbo') or (
+                req_voice_mode and req_engine in ('', 'auto')
+            )
             req_persona_style = (
                 _safe_str(data.get('persona_style')).lower()
                 or str(RUNTIME_SUPERVISOR.get_tuning().get('ai_persona_style', 'adaptive'))
@@ -3665,7 +4601,8 @@ class Handler(SimpleHTTPRequestHandler):
                 gender=req_gender,
                 style=req_style,
                 image_data_url=image,
-                persona_style=req_persona_style
+                persona_style=req_persona_style,
+                voice_mode=req_voice_mode,
             )
             elapsed_ms = round((time.time() - t_start) * 1000, 2)
             trace_id = f"trace_{int(time.time()*1000)}_{turn_id[-6:]}"
@@ -3693,11 +4630,18 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception:
                 pass
 
-            if res.get('text') and HAS_EDGE_TTS:
+            if (
+                res.get('text')
+                and not os.environ.get('LUMI_DISABLE_PREWARM')
+                and not os.environ.get('PYTEST_CURRENT_TEST')
+            ):
                 try:
+                    v_sents = split_sentences_for_streaming(normalize_for_speech(res['text'], lang=target_lang))
+                    v_first = (v_sents[0] if v_sents else res['text'])[:320]
                     threading.Thread(
                         target=get_audio_bytes,
-                        args=(res['text'], target_lang, res['gender'], res['style']),
+                        args=(v_first, target_lang, res['gender'], res['style']),
+                        kwargs={'prefer_fast': req_tts_fast, 'engine': req_engine},
                         daemon=True
                     ).start()
                 except Exception:
@@ -3732,8 +4676,17 @@ class Handler(SimpleHTTPRequestHandler):
             parsed_qs = parse_qs(parsed.query)
             if 'lang' in parsed_qs:
                 lang = parsed_qs['lang'][0]
+            is_live_stt = parsed_qs.get('live', ['0'])[0].strip().lower() in ('1', 'true', 'yes')
+            is_music_playing = parsed_qs.get('music', ['0'])[0].strip().lower() in ('1', 'true', 'yes')
+            stt_t0 = time.perf_counter()
 
             content_type_header = self.headers.get('Content-Type', '')
+            if not content_type_header.startswith('application/json') and len(raw_data) < 400:
+                return self._reply(400, {
+                    'success': False,
+                    'error': 'Dữ liệu âm thanh quá ngắn hoặc không hợp lệ (< 400 bytes)',
+                    'error_code': StandardErrorCodes.E_PARAM_MISSING
+                })
             if content_type_header.startswith('application/json'):
                 try:
                     raw_str = raw_data.decode('utf-8', errors='replace')
@@ -3769,17 +4722,30 @@ class Handler(SimpleHTTPRequestHandler):
                             'error_code': StandardErrorCodes.E_PARAM_MISSING
                         })
                     try:
-                        recognized_text = recognize_speech_audio(audio_raw, lang=lang)
+                        recognized_text = recognize_speech_audio(audio_raw, lang=lang, check_music=is_music_playing)
                     except Exception as e:
                         print(f"[API STT Error] {e}")
             else:
                 try:
                     # Dữ liệu âm thanh nhị phân trực tiếp (audio/wav, audio/webm, multipart)
-                    recognized_text = recognize_speech_audio(raw_data, lang=lang)
+                    recognized_text = recognize_speech_audio(raw_data, lang=lang, check_music=is_music_playing)
                 except Exception as e:
                     print(f"[API STT Error] {e}")
 
+            if is_live_stt:
+                stt_ms = round((time.perf_counter() - stt_t0) * 1000, 1)
+                print(f"[STT Live] bytes={len(raw_data)} lang={lang} music={int(is_music_playing)} ms={stt_ms} -> {recognized_text!r}", flush=True)
+
             if not recognized_text:
+                if is_live_stt:
+                    return self._reply(200, {
+                        'success': True,
+                        'status': 'NO_SPEECH',
+                        'no_speech': True,
+                        'recognized_text': '',
+                        'text': '',
+                        'message': 'Chưa phát hiện lời nói rõ ràng trong đoạn thu.'
+                    })
                 return self._reply(503, {
                     'success': False,
                     'status': 'UNAVAILABLE',
@@ -3798,21 +4764,6 @@ class Handler(SimpleHTTPRequestHandler):
                 'engine': 'lumi_neural_stt_backend',
                 'message': 'Đã tiếp nhận và nhận dạng giọng nói thành công.'
             })
-
-        # 4. API Tra cứu chuyên sâu Đa nguồn Scira: /api/scira/search
-        if path == '/api/scira/search':
-            data = self._read_body_json(content_length)
-            query = _safe_str(data.get('query'))
-            mode = _safe_str(data.get('mode'), 'auto') or 'auto'
-            lang = (_safe_str(data.get('lang'), 'vi') or 'vi').lower()[:2]
-            if not query:
-                return self._reply(400, {
-                    'success': False,
-                    'error': 'Thiếu tham số query cho Scira search',
-                    'error_code': StandardErrorCodes.E_PARAM_MISSING
-                })
-            res = SciraResearchGateway.search(query, mode=mode, target_lang=lang)
-            return self._reply(200, res)
 
         # 5. API Chấm điểm và Phân tích Âm vị học Chuyên sâu: /api/pedagogy/assessment & /api/pronunciation/evaluate
         if path in ('/api/pedagogy/assessment', '/api/pronunciation/evaluate'):
@@ -3870,8 +4821,9 @@ class Handler(SimpleHTTPRequestHandler):
             reason = str(data.get('reason') or 'Kích hoạt dừng khẩn cấp từ giao diện').strip()
             GLOBAL_ROBOT_ARBITER.trigger_emergency_stop()
             SECURITY_GUARD.increment_usage("estop_events", 1)
+            estop_evt_id = f"estop_{int(time.time()*1000)}"
             OUTBOX_SYNC.enqueue_event(
-                f"estop_{int(time.time()*1000)}",
+                estop_evt_id,
                 "ESTOP_EVENT",
                 {"action": "TRIGGER", "source": str(data.get('source') or 'web_ui'), "reason": reason},
             )
@@ -3888,6 +4840,10 @@ class Handler(SimpleHTTPRequestHandler):
                 status="danger",
                 meta={"estop_locked": True},
             )
+            try:
+                TELEMETRY_HUB.publish("system", collect_system_stats())
+            except Exception:
+                pass
             if bool(getattr(CONVERSATION_ENGINE, '_isolated_signature_db', False)) or (not bool(os.environ.get('PYTEST_CURRENT_TEST'))):
                 try:
                     CONVERSATION_ENGINE.flight_recorder.record(
@@ -3902,6 +4858,7 @@ class Handler(SimpleHTTPRequestHandler):
                 'estop_locked': True,
                 'status': GLOBAL_ROBOT_ARBITER.get_status(),
                 'message': 'KHÓA DỪNG KHẨN CẤP E-STOP ĐÃ KÍCH HOẠT',
+                'escalation': build_estop_escalation_notice(data.get('lang', 'vi'), estop_evt_id),
             })
 
         if path == '/api/robot/estop/unlock':
@@ -3923,6 +4880,10 @@ class Handler(SimpleHTTPRequestHandler):
                 status="success",
                 meta={"estop_locked": False},
             )
+            try:
+                TELEMETRY_HUB.publish("system", collect_system_stats())
+            except Exception:
+                pass
             OUTBOX_SYNC.enqueue_event(
                 f"estop_unlock_{int(time.time()*1000)}",
                 "ESTOP_EVENT",
@@ -3998,7 +4959,8 @@ class Handler(SimpleHTTPRequestHandler):
             except (ValueError, TypeError):
                 return self._reply(400, {'success': False, 'error': 'Tọa độ x/y không hợp lệ', 'error_code': StandardErrorCodes.E_PARAM_MISSING})
             dest_name = str(data.get('name', dest['name']))
-            dest_payload = {"id": dest['id'], "name": dest_name, "x": tx, "y": ty, "yaw": yaw}
+            goal_id = _safe_str(data.get('goal_id')) or f"goal_{int(time.time()*1000)}_{os.urandom(2).hex()}"
+            dest_payload = {"id": dest['id'], "goal_id": goal_id, "name": dest_name, "x": tx, "y": ty, "yaw": yaw}
 
             # Thử gửi trực tiếp sang ROS 2 rosbridge (:9090) với advertise + publish chuẩn RFC 6455
             ros_host = os.environ.get('ROS2_BRIDGE_HOST', '127.0.0.1')
@@ -4009,11 +4971,12 @@ class Handler(SimpleHTTPRequestHandler):
                 {"data": json.dumps(dest_payload)},
             )
             if ROS2_HW_CLIENT.connected:
-                hw_nav_ok = ROS2_HW_CLIENT.publish_nav2_goal(tx, ty, yaw)
+                hw_nav_ok = ROS2_HW_CLIENT.publish_nav2_goal(tx, ty, yaw, goal_id=goal_id)
                 ros_dispatched = ros_dispatched or hw_nav_ok
 
             with STATE_LOCK:
                 ACTIVE_NAV_TOUR['destination_id'] = dest['id']
+                ACTIVE_NAV_TOUR['goal_id'] = goal_id
                 ACTIVE_NAV_TOUR['destination_name'] = dest_name
                 ACTIVE_NAV_TOUR['ros2_connected'] = ros_dispatched
                 ACTIVE_NAV_TOUR['status'] = 'DISPATCHED_ROS2' if ros_dispatched else 'QUEUED_NO_ROS2_BRIDGE'
@@ -4032,6 +4995,7 @@ class Handler(SimpleHTTPRequestHandler):
                 'success': True,
                 'ros2_connected': ros_dispatched,
                 'dispatch_status': tour_snapshot['status'],
+                'goal_id': goal_id,
                 'destination': dest_payload,
                 'active_tour': tour_snapshot
             })
@@ -4040,9 +5004,16 @@ class Handler(SimpleHTTPRequestHandler):
         if path == '/api/robot/nav_cancel':
             if not self._require_admin_token():
                 return
-            publish_rosbridge_async("/robot/nav_goal", "std_msgs/msg/String", {"data": json.dumps({"cancel": True})})
+            data = self._read_body_json(content_length) if content_length > 0 else {}
+            req_gid = _safe_str(data.get('goal_id'))
+            with STATE_LOCK:
+                cur_gid = str(ACTIVE_NAV_TOUR.get('goal_id') or '')
+                if req_gid and cur_gid and req_gid != cur_gid:
+                    return self._reply(409, {'success': False, 'error': {'code': 'E_GOAL_MISMATCH', 'message': 'goal_id không khớp với hành trình đang hoạt động'}})
+            publish_rosbridge_async("/robot/nav_goal", "std_msgs/msg/String", {"data": json.dumps({"cancel": True, "goal_id": req_gid or cur_gid})})
             with STATE_LOCK:
                 ACTIVE_NAV_TOUR['destination_id'] = None
+                ACTIVE_NAV_TOUR['goal_id'] = None
                 ACTIVE_NAV_TOUR['destination_name'] = None
                 ACTIVE_NAV_TOUR['status'] = 'IDLE'
                 ACTIVE_NAV_TOUR['progress'] = 0
@@ -4259,7 +5230,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self._reply(200, {
                 'success': ok,
                 'dispatched': ok,
-                'linear_x': round(max(-0.50, min(0.50, vx)), 3),
+                'linear_x': round(max(-0.22, min(0.22, vx)), 3),
                 'angular_z': round(max(-1.80, min(1.80, wz)), 3),
                 'duration_s': round(max(0.0, min(15.0, dur)), 2),
                 'connected': ROS2_HW_CLIENT.connected,
@@ -4484,8 +5455,9 @@ def run_server():
             pass
 
     os.makedirs(CFG, exist_ok=True)
+    default_entry = "/dialogue_1on1.html?autonomous=1" if os.environ.get("LUMI_UI", "new").strip().lower() == "legacy" else "/lumi_studio.html?autonomous=1"
     print(f"=== Robot LUMI Autonomous OS Server v{LUMI_OS_VERSION} (LUMI-MASTER-SPEC-2026-V10.0) ===", flush=True)
-    print(f"URL giao diện: http://127.0.0.1:{PORT}/dialogue_1on1.html?autonomous=1", flush=True)
+    print(f"URL giao diện: http://127.0.0.1:{PORT}{default_entry}", flush=True)
     print(f"Thư mục gốc dự án: {ROOT}", flush=True)
     print(f"Thư mục cấu hình: {CFG}", flush=True)
 
@@ -4526,6 +5498,10 @@ def run_server():
             REMINDER_MANAGER.start_background(poll_interval_s=1.0)
         except Exception as exc:
             print(f"[REMINDER] Cảnh báo khi khởi chạy bộ theo dõi hẹn giờ: {exc}", flush=True)
+        try:
+            TRAINING_ENGINE.start_background_worker(idle_interval_s=12.0)
+        except Exception as exc:
+            print(f"[TRAINING] Cảnh báo khi khởi chạy luồng huấn luyện ngầm: {exc}", flush=True)
 
         try:
             RUNTIME_SUPERVISOR.discover_capabilities(force_refresh=True)
@@ -4538,7 +5514,15 @@ def run_server():
             pass
 
         if not os.environ.get("LUMI_DISABLE_PREWARM"):
-            prewarm_tts_cache()
+            threading.Thread(target=EmbodiedReasoningAgent.prewarm_connections, daemon=True, name="lumi-llm-tls-warm").start()
+            threading.Thread(target=prewarm_tts_connections, daemon=True, name="lumi-tts-tls-warm").start()
+            threading.Thread(target=prewarm_tts_cache, daemon=True, name="lumi-tts-prewarm").start()
+            try:
+                from lumi_os.ai.offline_rag import sync_knowledge_docs as _auto_sync_rag
+                threading.Thread(target=_auto_sync_rag, daemon=True, name="lumi-rag-sync").start()
+            except Exception:
+                pass
+            threading.Thread(target=prewarm_stt_model, daemon=True, name="lumi-stt-warm").start()
             try:
                 def _warm_rag_vectors():
                     try:
@@ -4551,36 +5535,46 @@ def run_server():
 
     threading.Thread(target=_bg_post_and_workers, daemon=True, name="lumi-post-boot").start()
 
-    if "--no-browser" not in sys.argv and not os.environ.get("NO_BROWSER"):
+    no_browser_flag = (
+        "--no-browser" in sys.argv
+        or str(os.environ.get("NO_BROWSER") or "").strip().lower() in ("1", "true", "yes")
+        or str(os.environ.get("LUMI_NO_BROWSER") or "").strip().lower() in ("1", "true", "yes")
+    )
+    if not no_browser_flag:
         def _auto_open_ui():
+            # Đợi 2.0s để nếu người dùng đã có sẵn tab Lumi đang mở (tự kết nối lại SSE/heartbeat), tuyệt đối không mở thêm tab trùng lặp!
+            time.sleep(2.0)
+            if TELEMETRY_HUB.active_client_count() > 0 or _LAST_BROWSER_CLIENT_SEEN_TS > 0.0:
+                return
             lock_file = os.path.join(tempfile.gettempdir(), "lumi_ui_last_browser_open.lock")
             now = time.time()
             try:
                 if os.path.exists(lock_file):
                     with open(lock_file, "r") as f:
                         last_t = float(f.read().strip() or "0")
-                        if now - last_t < 15.0:
+                        if now - last_t < 25.0:
                             return
                 with open(lock_file, "w") as f:
                     f.write(str(now))
             except Exception:
                 pass
-            time.sleep(0.8)
-            url = f"http://127.0.0.1:{PORT}/dialogue_1on1.html?autonomous=1"
-            for candidate in (
-                r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-                r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
-            ):
-                if os.path.isfile(candidate):
-                    try:
-                        subprocess.Popen([candidate, f"--app={url}"])
-                        return
-                    except Exception:
-                        pass
+            default_entry = "/lumi_start.html" if os.environ.get("LUMI_UI", "new").strip().lower() == "legacy" else "/lumi_studio.html?autonomous=1"
+            url = f"http://127.0.0.1:{PORT}{default_entry}"
+            if os.environ.get("LUMI_BROWSER_MODE", "web").strip().lower() == "app":
+                for candidate in (
+                    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+                ):
+                    if os.path.isfile(candidate):
+                        try:
+                            subprocess.Popen([candidate, f"--app={url}"])
+                            return
+                        except Exception:
+                            pass
             try:
                 import webbrowser
-                webbrowser.open(url)
+                webbrowser.open_new_tab(url)
             except Exception:
                 pass
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-legacy_standalone/outbox_sync.py
+lumi_os/runtime/outbox.py
 Tien trinh dong bo nen co khoa luy dang (Idempotent Outbox Worker v9.0):
 Day cac su kien tu bang OutboxSyncQueue (SQLite bien) len Laravel Admin MySQL
 (/api/v1/sync) khi co mang noi bo, tranh Split-Brain DB.

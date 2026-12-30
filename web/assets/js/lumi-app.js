@@ -67,14 +67,11 @@
   const store = new LumiUIStore({
     isKiosk: IS_KIOSK,
     isAutonomous: IS_AUTONOMOUS,
-    theme: IS_KIOSK ? (qs.get('theme') || 'dark') : (qs.get('theme') || safeStorageGet(localStorage, 'lumi_theme', '') || 'dark'),
+    theme: IS_KIOSK ? (qs.get('theme') || 'light') : (qs.get('theme') || safeStorageGet(localStorage, 'lumi_theme', '') || 'light'),
     contrast: qs.get('contrast') || safeStorageGet(localStorage, 'lumi_contrast', '') || 'standard',
     activeLang: qs.get('lang') || safeStorageGet(localStorage, 'lumi_lang', '') || 'vi'
   });
 
-  let adminToken = safeStorageGet(sessionStorage, 'lumi_admin_token', '') || safeStorageGet(localStorage, 'lumi_admin_token', '') || '';
-  let adminVerified = false;
-  let adminVerifyingPromise = null;
   let activeAdminTab = 'tuning';
   let navDestinations = [];
   let drillsCache = [];
@@ -82,7 +79,6 @@
   let cameraStream = null;
   let tapCount = 0;
   let tapResetTimer = null;
-  let lastMatchedRoomId = null;
   let kioskRemainingSec = null;
   let translateTargetLang = safeStorageGet(localStorage, 'lumi_translate_to', 'en') || 'en';
   let roleplayScenario = safeStorageGet(localStorage, 'lumi_roleplay_scenario', 'library_card') || 'library_card';
@@ -108,6 +104,60 @@
   let lastFocusBeforeModal = null;
   let sidebarSim3dTimer = null;
   let sceneManager = null;
+  let lastOfflineStatusLabels = null;
+  let userManuallyRequestedMic = false;
+  const ESTOP_BANNER_I18N = {
+    vi: {
+      banner: 'Khóa an toàn khẩn cấp đang kích hoạt — Động cơ và micro đã ngắt. Hệ thống đã ghi nhận và gửi cảnh báo tới nhân viên trực.',
+      unlock: 'Mở khóa an toàn'
+    },
+    en: {
+      banner: 'Emergency E-STOP locked — Motors and microphone halted. On-duty staff have been notified automatically.',
+      unlock: 'Release Safety Lock'
+    },
+    zh: {
+      banner: '紧急安全锁已启动 — 电机与麦克风已断开，系统已自动通知值班人员。',
+      unlock: '解除安全锁定'
+    },
+    ko: {
+      banner: '비상 안전 잠금 작동 중 — 모터와 마이크가 차단되었으며 담당 직원에게 알림이 전송되었습니다.',
+      unlock: '안전 잠금 해제'
+    },
+    ja: {
+      banner: '緊急安全ロック作動中 — モーターとマイクを遮断し、担当スタッフへ自動通知しました。',
+      unlock: '安全ロック解除'
+    }
+  };
+  const FEEDBACK_I18N = {
+    vi: { prompt: 'Phiên vừa rồi có hữu ích không?', good: 'Rất tốt', ok: 'Bình thường', poor: 'Cần cải thiện', close: 'Đóng', thanks: 'Cảm ơn phản hồi ẩn danh của bạn.' },
+    en: { prompt: 'Was the previous session helpful?', good: 'Helpful', ok: 'Okay', poor: 'Needs work', close: 'Close', thanks: 'Thank you for your anonymous feedback.' },
+    zh: { prompt: '刚才的对话对您有帮助吗？', good: '非常满意', ok: '一般', poor: '需改进', close: '关闭', thanks: '感谢您的匿名反馈。' },
+    ko: { prompt: '방금 대화가 도움이 되셨나요?', good: '매우 만족', ok: '보통', poor: '개선 필요', close: '닫기', thanks: '익명 피드백 감사합니다.' },
+    ja: { prompt: '先ほどの案内はお役に立ちましたか？', good: 'とても良い', ok: '普通', poor: '改善が必要', close: '閉じる', thanks: '匿名フィードバックありがとうございます。' }
+  };
+  let lastFeedbackSessionId = '';
+  let feedbackHideTimer = null;
+
+  function promptSessionFeedback(endedSessionId) {
+    const bar = document.getElementById('sessionFeedbackBar');
+    if (!bar || !endedSessionId) return;
+    lastFeedbackSessionId = endedSessionId;
+    const langKey = String(store.getState().activeLang || 'vi').slice(0, 2);
+    const copy = FEEDBACK_I18N[langKey] || FEEDBACK_I18N.vi;
+    const pEl = document.getElementById('sessionFeedbackPrompt');
+    const bGood = document.getElementById('fbBtnGood');
+    const bOk = document.getElementById('fbBtnNeutral');
+    const bPoor = document.getElementById('fbBtnPoor');
+    const bClose = document.getElementById('fbBtnDismiss');
+    if (pEl) pEl.textContent = copy.prompt;
+    if (bGood) bGood.textContent = copy.good;
+    if (bOk) bOk.textContent = copy.ok;
+    if (bPoor) bPoor.textContent = copy.poor;
+    if (bClose) bClose.textContent = copy.close;
+    bar.hidden = false;
+    if (feedbackHideTimer) clearTimeout(feedbackHideTimer);
+    feedbackHideTimer = setTimeout(function () { bar.hidden = true; }, 12000);
+  }
 
   // DOM References
   const dom = {
@@ -117,7 +167,6 @@
     headerApiKeyBtn: document.getElementById('headerApiKeyBtn'),
     headerSim3dBtn: document.getElementById('headerSim3dBtn'),
     sidebarNewChatBtn: document.getElementById('sidebarNewChatBtn'),
-    sidebarDirectoryBtn: document.getElementById('sidebarDirectoryBtn'),
     sidebarApiKeyPill: document.getElementById('sidebarApiKeyPill'),
     sidebarApiKeyState: document.getElementById('sidebarApiKeyState'),
     sidebarProfileBtn: document.getElementById('sidebarProfileBtn'),
@@ -201,6 +250,9 @@
     captureFrameBtn: document.getElementById('captureFrameBtn'),
     clearMediaBtn: document.getElementById('clearMediaBtn'),
     composerForm: document.getElementById('composerForm'),
+    composerZone: document.getElementById('composerZone'),
+    mainWorkspace: document.getElementById('mainWorkspace'),
+    composerExpandBtn: document.getElementById('composerExpandBtn'),
     imageFileInput: document.getElementById('imageFileInput'),
     attachBtn: document.getElementById('attachBtn'),
     cameraToggleBtn: document.getElementById('cameraToggleBtn'),
@@ -210,12 +262,6 @@
     runtimeMetaText: document.getElementById('runtimeMetaText'),
     sessionMetaText: document.getElementById('sessionMetaText'),
     adminModalBackdrop: document.getElementById('adminModalBackdrop'),
-    adminTokenControls: document.getElementById('adminTokenControls'),
-    adminAuthBadge: document.getElementById('adminAuthBadge'),
-    adminTokenInput: document.getElementById('adminTokenInput'),
-    toggleAdminTokenBtn: document.getElementById('toggleAdminTokenBtn'),
-    verifyTokenBtn: document.getElementById('verifyTokenBtn'),
-    logoutAdminTokenBtn: document.getElementById('logoutAdminTokenBtn'),
     closeAdminModalBtn: document.getElementById('closeAdminModalBtn'),
     adminRailItems: Array.from(document.querySelectorAll('.lumi-rail-item[data-admin-tab]')),
     adminModalContent: document.getElementById('adminModalContent'),
@@ -274,9 +320,10 @@
   }
 
   function adminHeaders(extra) {
-    const h = Object.assign({ 'Content-Type': 'application/json' }, extra || {});
-    if (adminToken) h['X-Robot-Token'] = adminToken;
-    return h;
+    return Object.assign({
+      'Content-Type': 'application/json',
+      'X-Lumi-Local-UI': '1'
+    }, extra || {});
   }
 
   async function apiJson(url, opts) {
@@ -777,7 +824,7 @@
     onVoiceError: function (evt) {
       const msg = (evt && evt.message) || 'Không thể kích hoạt Micro nhận giọng nói.';
       const nowMs = Date.now();
-      if (nowMs - lastMusicBlockToastMs > 6000) {
+      if (userManuallyRequestedMic && nowMs - lastMusicBlockToastMs > 6000) {
         lastMusicBlockToastMs = nowMs;
         showToast(msg);
       }
@@ -788,9 +835,9 @@
       const blockedEl = document.getElementById('tab2BlockedCount');
       if (blockedEl) blockedEl.textContent = String(count);
       const nowMs = Date.now();
-      if (nowMs - lastMusicBlockToastMs > 18000) {
+      if (nowMs - lastMusicBlockToastMs > 30000) {
         lastMusicBlockToastMs = nowMs;
-        showToast('Đã chặn âm thanh nhạc từ Laptop (' + count + ' lần). Hãy gọi "Lumi..." nếu muốn ra lệnh khi đang mở nhạc.');
+        pushOverviewActivity('Âm thanh', 'Đã lọc ' + count + ' đoạn nhạc nền từ loa máy tính.', 'safe');
       }
     },
     onInterimTranscript: function (text) {
@@ -819,7 +866,9 @@
     },
     onUnclearSpeech: function () {
       notifyParentActivity();
-      showToast('Lumi chưa nghe rõ câu lệnh, vui lòng nói lại gần micro hơn một chút.');
+      if (IS_KIOSK || activeWorkspaceView === 'dialogue') {
+        showToast('Lumi chưa nghe rõ câu lệnh, vui lòng nói lại gần micro hơn một chút.');
+      }
     },
     onAudioLevel: function (level) {
       const ratio = Math.max(0, Math.min(1, Number(level || 0)));
@@ -1235,6 +1284,14 @@
     document.documentElement.setAttribute('data-fsm-state', state.fsmState || 'BOOTING');
     if (dom.estopBanner) {
       dom.estopBanner.hidden = !state.estopLocked;
+      const eLang = String(state.activeLang || 'vi').slice(0, 2);
+      const eCopy = ESTOP_BANNER_I18N[eLang] || ESTOP_BANNER_I18N.vi;
+      const eTxt = document.getElementById('estopBannerText');
+      if (eTxt) eTxt.textContent = eCopy.banner;
+      if (dom.bannerUnlockBtn) {
+        dom.bannerUnlockBtn.textContent = eCopy.unlock;
+        dom.bannerUnlockBtn.hidden = Boolean(IS_KIOSK);
+      }
     }
     if (dom.fsmBadge) {
       dom.fsmBadge.setAttribute('data-state', state.fsmState);
@@ -1268,12 +1325,9 @@
     const isMicOn = (state.fsmState === 'LISTENING' || state.fsmState === 'DEBOUNCING');
     const isMicBusy = (state.fsmState === 'PROCESSING' || state.fsmState === 'SPEAKING' || state.fsmState === 'COOLDOWN');
     const micLiveFlag = (isMicOn || isMicBusy) ? 'true' : 'false';
-    const micIconName = (isMicOn || isMicBusy) ? 'mic' : 'micOff';
-    const iconsApi = window.LumiIcons;
 
     const compMicBtn = document.getElementById('composerMicToggleBtn');
     const compMicLbl = document.getElementById('composerMicLabel');
-    const compMicIco = document.getElementById('composerMicIcon');
     if (compMicBtn) {
       compMicBtn.setAttribute('data-mic-live', micLiveFlag);
       compMicBtn.setAttribute('aria-pressed', isMicOn ? 'true' : 'false');
@@ -1282,13 +1336,9 @@
     if (compMicLbl) {
       compMicLbl.textContent = isMicOn ? 'Micro: Đang nghe' : (isMicBusy ? 'Micro: Đang xử lý' : 'Bật Micro');
     }
-    if (compMicIco && iconsApi && typeof iconsApi.svg === 'function') {
-      compMicIco.innerHTML = iconsApi.svg(micIconName, 14);
-    }
 
     const sbMicBtn = document.getElementById('sidebarMicToggleBtn');
     const sbMicLbl = document.getElementById('sidebarMicLabel');
-    const sbMicIco = document.getElementById('sidebarMicIcon');
     if (sbMicBtn) {
       sbMicBtn.setAttribute('data-mic-live', micLiveFlag);
       sbMicBtn.setAttribute('aria-pressed', isMicOn ? 'true' : 'false');
@@ -1296,9 +1346,6 @@
     }
     if (sbMicLbl) {
       sbMicLbl.textContent = isMicOn ? 'Tắt Micro (Đang nghe)' : (isMicBusy ? 'Micro đang hoạt động' : 'Bật Micro');
-    }
-    if (sbMicIco && iconsApi && typeof iconsApi.svg === 'function') {
-      sbMicIco.innerHTML = iconsApi.svg(micIconName, 14);
     }
 
     const sensMicBtn = document.getElementById('sensToggleMicTestBtn');
@@ -1330,11 +1377,13 @@
         dom.activeThreadTitle.textContent = (firstUser && firstUser.text ? firstUser.text : 'Phiên điều khiển Robot Lumi').slice(0, 72);
       }
     }
-    if (dom.sidebarDirectoryBtn) {
-      dom.sidebarDirectoryBtn.classList.toggle('is-active', state.activeDrawer === 'directory');
-    }
     renderStateTruthfulHero(state);
     renderModeContextBar(state);
+    const heroTagEl = document.getElementById('heroTelemetryTag');
+    if (heroTagEl && lastOfflineStatusLabels) {
+      const langKey = String(state.activeLang || 'vi').slice(0, 2);
+      heroTagEl.textContent = lastOfflineStatusLabels[langKey] || lastOfflineStatusLabels.vi || '5 ngôn ngữ · Tự chủ Ngoại tuyến';
+    }
 
     if (dom.newReplyPill) {
       dom.newReplyPill.hidden = !state.hasUnreadReply;
@@ -1390,7 +1439,7 @@
 
   const SOURCE_LABELS = {
     campus_kb: 'Tri thức HPC',
-    campus_directory: 'Danh bạ HPC',
+    campus_directory: 'Tri thức khuôn viên HPC',
     robot_motion_control: 'Điều khiển 3D',
     sim3d_motion: 'Điều khiển 3D',
     sim3d_vision: 'Thị giác Robot',
@@ -1663,10 +1712,9 @@
               '<span class="lumi-artifact-sub">' + escHtml(dict.action_location) + '</span>' +
             '</span>' +
           '</span>' +
-          '<span class="lumi-artifact-cta">Xem phòng</span>';
+          '<span class="lumi-artifact-cta">Hỏi chi tiết</span>';
         roomCard.addEventListener('click', function () {
-          lastMatchedRoomId = turn.matchedRoom.id;
-          openDrawer('directory');
+          submitManualText(turn.matchedRoom.name + ' ở đâu và mở cửa giờ nào?');
         });
         article.appendChild(roomCard);
       }
@@ -2230,11 +2278,6 @@
       setActiveWorkspaceView('robotics');
       return;
     }
-    if (kind === 'directory' && !IS_KIOSK) {
-      closeDrawer();
-      setActiveWorkspaceView('directory');
-      return;
-    }
     if (kind === 'history' && !IS_KIOSK) {
       closeDrawer();
       setActiveWorkspaceView('activity');
@@ -2247,11 +2290,7 @@
     dom.drawer.hidden = false;
     dom.drawer.setAttribute('data-open', 'true');
     if (dom.drawerBackdrop) dom.drawerBackdrop.hidden = false;
-    if (kind === 'directory') {
-      if (dom.drawerBadge) dom.drawerBadge.textContent = 'Danh bạ';
-      dom.drawerTitle.textContent = 'Danh bạ phòng ban';
-      await renderDirectoryDrawer();
-    } else if (kind === 'pronounce') {
+    if (kind === 'pronounce') {
       if (dom.drawerBadge) dom.drawerBadge.textContent = 'Phát âm';
       dom.drawerTitle.textContent = 'Luyện phát âm chuẩn quốc tế';
       await renderPronounceDrawer();
@@ -2369,84 +2408,6 @@
     }
   }
 
-  async function renderDirectoryDrawer() {
-    if (!navDestinations.length) await loadNavDestinations();
-    const lang = store.getState().activeLang;
-    dom.drawerBody.innerHTML =
-      '<div class="lumi-field">' +
-        '<label for="dirSearchInput">Tìm kiếm phòng ban hoặc tòa nhà</label>' +
-        '<input type="search" id="dirSearchInput" placeholder="Ví dụ: Thư viện, A2-102, Canteen...">' +
-      '</div>' +
-      '<div id="dirCardsList" style="display:flex;flex-direction:column;gap:10px;"></div>';
-
-    const listEl = document.getElementById('dirCardsList');
-    const searchEl = document.getElementById('dirSearchInput');
-
-    function drawList(filterText) {
-      const q = String(filterText || '').trim().toLowerCase();
-      listEl.innerHTML = '';
-      const filtered = navDestinations.filter(function (d) {
-        if (!q) return true;
-        const hay = (d.name + ' ' + d.building + ' ' + d.desc + ' ' + (d.aliases || []).join(' ')).toLowerCase();
-        return hay.indexOf(q) !== -1;
-      });
-      if (!filtered.length) {
-        listEl.innerHTML = '<div class="lumi-notice">Không tìm thấy phòng ban phù hợp.</div>';
-        return;
-      }
-      filtered.forEach(function (d) {
-        const card = document.createElement('div');
-        card.className = 'lumi-dir-card' + (lastMatchedRoomId === d.id ? ' is-highlighted' : '');
-        const descText = (d.translations && d.translations[lang]) || d.desc || '';
-        card.innerHTML =
-          '<div class="lumi-dir-name">' + escHtml(d.name) + '</div>' +
-          '<div class="lumi-dir-meta">' + escHtml(d.building) + '</div>' +
-          '<div class="lumi-dir-meta">Giờ làm việc: ' + escHtml(d.hours || '07:30 - 17:00') + '</div>' +
-          '<div style="font-size:13px;margin-top:4px;">' + escHtml(descText) + '</div>';
-
-        const acts = document.createElement('div');
-        acts.className = 'lumi-dir-actions';
-        const askBtn = document.createElement('button');
-        askBtn.type = 'button';
-        askBtn.className = 'lumi-btn lumi-btn-sm';
-        askBtn.textContent = 'Hỏi chi tiết';
-        askBtn.addEventListener('click', function () {
-          closeDrawer();
-          submitManualText(d.name + ' ở đâu và mở cửa giờ nào?');
-        });
-        acts.appendChild(askBtn);
-
-        if (!IS_KIOSK) {
-          const navBtn = document.createElement('button');
-          navBtn.type = 'button';
-          navBtn.className = 'lumi-btn lumi-btn-sm lumi-btn-ghost';
-          navBtn.textContent = 'Dẫn đường 3D';
-          navBtn.addEventListener('click', async function () {
-            const res = await apiJson('/api/robot/move', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'nav_goal', id: d.id, name: d.name, x: d.x, y: d.y })
-            });
-            closeDrawer();
-            if (res && res.ok) {
-              showToast(res.data && res.data.dispatched
-                ? ('Đã gửi lệnh dẫn đường Gazebo 3D tới: ' + d.name)
-                : ('Đã ghi nhận điểm đến ' + d.name + ' trên bản đồ 3D.'));
-              setActiveWorkspaceView('robotics');
-            }
-          });
-          acts.appendChild(navBtn);
-        }
-
-        card.appendChild(acts);
-        listEl.appendChild(card);
-      });
-    }
-
-    searchEl.addEventListener('input', function () { drawList(searchEl.value); });
-    drawList('');
-  }
-
   async function renderPronounceDrawer() {
     const lang = store.getState().activeLang === 'vi' ? 'en' : store.getState().activeLang;
     const res = await apiJson('/api/pedagogy/drills?lang=' + encodeURIComponent(lang));
@@ -2528,6 +2489,9 @@
      SESSION RESET & E-STOP SAFETY
      ========================================================================== */
   async function resetSession(silent) {
+    const prevState = store.getState();
+    const endedSid = prevState.sessionId;
+    const hadTurns = Array.isArray(prevState.turns) && prevState.turns.length > 0;
     if (!IS_KIOSK) saveCurrentSessionToHistory();
     fsm.abortActiveTurn('session_reset');
     fsm.stopAudioPlayback();
@@ -2536,7 +2500,7 @@
     const res = await apiJson('/api/session/reset', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session_id: store.getState().sessionId })
+      body: JSON.stringify({ session_id: endedSid })
     });
     const newId = (res.ok && res.data.new_session_id) || ('sess_' + Date.now());
     store.clearTurns(newId);
@@ -2546,26 +2510,30 @@
       fsm._ensureListeningStarted();
     }
     renderSessionHistory();
-    if (!silent) showToast('Đã làm sạch dữ liệu và mở phiên hội thoại mới.');
+    if (!silent) {
+      if (hadTurns) promptSessionFeedback(endedSid);
+      showToast('Đã làm sạch dữ liệu và mở phiên hội thoại mới.');
+    }
   }
 
   async function triggerEstop() {
+    const activeLang = String(store.getState().activeLang || 'vi').slice(0, 2);
     fsm.setEstopLocked(true);
     store.setState({ estopLocked: true }, 'estop');
     await apiJson('/api/robot/estop', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ source: IS_KIOSK ? 'kiosk_ui' : 'desktop_ui', reason: 'Người vận hành bấm Dừng khẩn cấp' })
+      body: JSON.stringify({
+        source: IS_KIOSK ? 'kiosk_ui' : 'desktop_ui',
+        lang: activeLang,
+        reason: 'Người vận hành bấm Dừng khẩn cấp'
+      })
     });
-    showToast('ĐÃ KÍCH HOẠT KHÓA DỪNG KHẨN CẤP (E-STOP).');
+    const eCopy = ESTOP_BANNER_I18N[activeLang] || ESTOP_BANNER_I18N.vi;
+    showToast(eCopy.banner);
   }
 
   async function unlockEstop() {
-    if (!adminToken) {
-      openConfigModal('diagnostics');
-      showToast('Vui lòng nhập mã xác thực quản trị để mở khóa an toàn.');
-      return;
-    }
     const res = await apiJson('/api/robot/estop/unlock', {
       method: 'POST',
       headers: adminHeaders(),
@@ -2576,207 +2544,19 @@
       fsm.setEstopLocked(false);
       showToast('Đã mở khóa an toàn E-Stop thành công.');
     } else {
-      showToast('Mở khóa thất bại: cần mã xác thực quản trị hợp lệ.');
+      showToast('Mở khóa thất bại: ' + extractApiError(res.data, 'không thể mở khóa an toàn E-Stop.'));
     }
   }
 
   /* ==========================================================================
      LEFT-RAIL 2-COLUMN ADMIN MODAL (6 PANELS - 1 PANEL SHOWN AT A TIME)
      ========================================================================== */
-  function syncAdminAuthUi(customState) {
-    if (dom.adminAuthBadge) {
-      if (customState === 'checking') {
-        dom.adminAuthBadge.className = 'lumi-tag';
-        dom.adminAuthBadge.textContent = 'Đang kiểm tra';
-      } else if (customState === 'invalid') {
-        dom.adminAuthBadge.className = 'lumi-tag lumi-tag-danger';
-        dom.adminAuthBadge.textContent = 'Sai mã xác thực';
-      } else if (adminVerified) {
-        dom.adminAuthBadge.className = 'lumi-tag lumi-tag-safe';
-        dom.adminAuthBadge.textContent = 'Đã xác thực';
-      } else {
-        dom.adminAuthBadge.className = 'lumi-tag lumi-tag-warn';
-        dom.adminAuthBadge.textContent = 'Chưa xác thực';
-      }
-    }
-    if (dom.adminTokenInput) {
-      dom.adminTokenInput.hidden = adminVerified;
-      if (!adminVerified && adminToken && !dom.adminTokenInput.value) {
-        dom.adminTokenInput.value = adminToken;
-      }
-    }
-    if (dom.toggleAdminTokenBtn) dom.toggleAdminTokenBtn.hidden = adminVerified;
-    if (dom.verifyTokenBtn) dom.verifyTokenBtn.hidden = adminVerified;
-    if (dom.logoutAdminTokenBtn) dom.logoutAdminTokenBtn.hidden = !adminVerified;
-  }
-
-  async function verifyAdminTokenNow(silent, overrideToken, rememberBrowser) {
-    const raw = (overrideToken !== undefined)
-      ? String(overrideToken || '').trim()
-      : ((dom.adminTokenInput && !dom.adminTokenInput.hidden ? dom.adminTokenInput.value : adminToken) || '').trim();
-    adminToken = raw;
-    if (!adminToken) {
-      adminVerified = false;
-      syncAdminAuthUi();
-      if (!silent) showToast('Vui lòng nhập mã xác thực quản trị.');
-      return { ok: false, message: 'Vui lòng nhập mã xác thực quản trị.' };
-    }
-    syncAdminAuthUi('checking');
-    if (dom.verifyTokenBtn) dom.verifyTokenBtn.disabled = true;
-    const r = await apiJson('/api/autonomous/status', { headers: adminHeaders() });
-    if (dom.verifyTokenBtn) dom.verifyTokenBtn.disabled = false;
-    adminVerified = Boolean(r.ok);
-    if (r.ok) {
-      sessionStorage.setItem('lumi_admin_token', adminToken);
-      const shouldRemember = (rememberBrowser === true) || (rememberBrowser === undefined && Boolean(localStorage.getItem('lumi_admin_token')));
-      if (shouldRemember) {
-        localStorage.setItem('lumi_admin_token', adminToken);
-      } else if (rememberBrowser === false) {
-        localStorage.removeItem('lumi_admin_token');
-      }
-      if (dom.adminTokenInput) dom.adminTokenInput.value = '';
-      syncAdminAuthUi();
-      if (!silent) showToast('Xác thực quản trị thành công.');
-      if (dom.adminModalBackdrop && !dom.adminModalBackdrop.hidden) {
-        renderAdminTab(activeAdminTab);
-      }
-      return { ok: true, message: '' };
-    }
-    const errMsg = extractApiError(r.data, 'Mã xác thực quản trị không chính xác hoặc đang tạm khóa.');
-    if (silent) {
-      adminToken = '';
-      sessionStorage.removeItem('lumi_admin_token');
-      localStorage.removeItem('lumi_admin_token');
-      syncAdminAuthUi();
-    } else {
-      syncAdminAuthUi('invalid');
-      showToast(errMsg);
-    }
-    return { ok: false, status: r.status, message: errMsg };
-  }
-
-  function logoutAdminToken() {
-    adminToken = '';
-    adminVerified = false;
-    sessionStorage.removeItem('lumi_admin_token');
-    localStorage.removeItem('lumi_admin_token');
-    if (dom.adminTokenInput) {
-      dom.adminTokenInput.value = '';
-      dom.adminTokenInput.type = 'password';
-    }
-    if (dom.toggleAdminTokenBtn) dom.toggleAdminTokenBtn.textContent = 'Hiện';
-    syncAdminAuthUi();
-    showToast('Đã đăng xuất phiên quản trị.');
-    if (dom.adminModalBackdrop && !dom.adminModalBackdrop.hidden) {
-      renderAdminTab(activeAdminTab);
-    }
-  }
-
-  function renderAdminAuthGate(opts) {
-    const o = opts || {};
-    const title = o.title || 'Xác thực quyền quản trị';
-    const desc = o.description || 'Khu vực này bảo vệ dữ liệu huấn luyện và cấu hình hệ thống. Nhập mã xác thực quản trị một lần để mở khóa toàn bộ các mục quản trị.';
-    const initErr = o.errorMsg || '';
-    const rememberChecked = localStorage.getItem('lumi_admin_remember') !== '0';
-
-    dom.adminModalContent.innerHTML =
-      '<div class="lumi-auth-gate">' +
-        '<div class="lumi-auth-gate-head">' +
-          '<h3 class="lumi-auth-gate-title">' + escHtml(title) + '</h3>' +
-          '<p class="lumi-auth-gate-desc">' + escHtml(desc) + '</p>' +
-        '</div>' +
-        '<div class="lumi-field">' +
-          '<label for="inlineAdminTokenInput">Mã xác thực quản trị</label>' +
-          '<div class="lumi-secret-row">' +
-            '<input type="password" id="inlineAdminTokenInput" placeholder="Nhập mã ROBOT_ADMIN_TOKEN..." autocomplete="off">' +
-            '<button type="button" id="inlineToggleTokenBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Hiện</button>' +
-            '<button type="button" id="inlineVerifyTokenBtn" class="lumi-btn lumi-btn-sm">Xác thực và mở khóa</button>' +
-          '</div>' +
-        '</div>' +
-        '<label class="lumi-check-row">' +
-          '<input type="checkbox" id="inlineRememberTokenChk"' + (rememberChecked ? ' checked' : '') + '>' +
-          '<span>Ghi nhớ phiên quản trị trên trình duyệt này</span>' +
-        '</label>' +
-        '<div id="inlineAuthErr" class="lumi-notice lumi-notice-danger"' + (initErr ? '' : ' hidden') + '>' + escHtml(initErr) + '</div>' +
-        '<div class="lumi-auth-gate-meta">' +
-          'Mã quản trị được cấu hình tại biến <span class="lumi-mono">ROBOT_ADMIN_TOKEN</span> trong tệp <span class="lumi-mono">.env</span> (hoặc cấu hình khởi tạo máy chủ). Sau khi xác thực thành công, toàn bộ mục Huấn luyện, Tệp cấu hình, Âm thanh và Chẩn đoán sẽ tự động mở khóa.' +
-        '</div>' +
-      '</div>';
-
-    const inp = document.getElementById('inlineAdminTokenInput');
-    const toggleBtn = document.getElementById('inlineToggleTokenBtn');
-    const submitBtn = document.getElementById('inlineVerifyTokenBtn');
-    const remChk = document.getElementById('inlineRememberTokenChk');
-    const errBox = document.getElementById('inlineAuthErr');
-
-    if (toggleBtn && inp) {
-      toggleBtn.addEventListener('click', function () {
-        const show = inp.type === 'password';
-        inp.type = show ? 'text' : 'password';
-        toggleBtn.textContent = show ? 'Ẩn' : 'Hiện';
-      });
-    }
-
-    async function doInlineVerify() {
-      const val = inp ? inp.value.trim() : '';
-      if (!val) {
-        if (errBox) {
-          errBox.textContent = 'Vui lòng nhập mã xác thực quản trị trước khi xác nhận.';
-          errBox.hidden = false;
-        }
-        if (inp) inp.focus();
-        return;
-      }
-      const remember = remChk ? Boolean(remChk.checked) : true;
-      localStorage.setItem('lumi_admin_remember', remember ? '1' : '0');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Đang xác thực...';
-      }
-      const res = await verifyAdminTokenNow(false, val, remember);
-      if (!res.ok) {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Xác thực và mở khóa';
-        }
-        if (errBox) {
-          errBox.textContent = res.message || 'Mã xác thực quản trị không chính xác.';
-          errBox.hidden = false;
-        }
-        if (inp) inp.focus();
-      }
-    }
-
-    if (submitBtn) submitBtn.addEventListener('click', doInlineVerify);
-    if (inp) {
-      inp.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          doInlineVerify();
-        }
-      });
-      setTimeout(function () { try { inp.focus(); } catch (_e) {} }, 20);
-    }
-  }
-
   function openConfigModal(tabName) {
     if (!dom.adminModalBackdrop) return;
     lastFocusBeforeModal = document.activeElement;
     if (tabName) activeAdminTab = tabName;
-    syncAdminAuthUi();
     dom.adminModalBackdrop.hidden = false;
-    if (adminToken && !adminVerified && !adminVerifyingPromise) {
-      adminVerifyingPromise = verifyAdminTokenNow(true).finally(function () {
-        adminVerifyingPromise = null;
-      });
-      adminVerifyingPromise.then(function () {
-        if (dom.adminModalBackdrop && !dom.adminModalBackdrop.hidden) {
-          renderAdminTab(activeAdminTab);
-        }
-      });
-    } else {
-      renderAdminTab(activeAdminTab);
-    }
+    renderAdminTab(activeAdminTab);
     if (dom.closeAdminModalBtn) dom.closeAdminModalBtn.focus();
   }
 
@@ -2792,10 +2572,6 @@
 
   async function renderAdminTab(tab) {
     activeAdminTab = tab;
-    syncAdminAuthUi();
-    if (dom.adminTokenControls) {
-      dom.adminTokenControls.hidden = (tab === 'providers');
-    }
     dom.adminRailItems.forEach(function (btn) {
       btn.classList.toggle('is-active', btn.getAttribute('data-admin-tab') === tab);
     });
@@ -2813,57 +2589,86 @@
   async function renderAdminTuningTab() {
     const res = await apiJson('/api/config/tuning');
     const tuning = (res.ok && res.data.tuning) || Object.assign({}, DEFAULT_TUNING_RESET);
-    const numFields = [
-      ['followup_window_sec', 'Thời gian chờ hỏi tiếp sau khi gọi Lumi (giây)', 10, 120, 5],
-      ['mic_rms_threshold_db', 'Ngưỡng chống ồn micro tầm gần', -55, -20, 1],
-      ['utterance_debounce_ms', 'Độ trễ gộp câu khi người dùng ngập ngừng (mili giây)', 300, 1500, 50],
-      ['echo_cooldown_ms', 'Khoảng lặng khử vọng loa (mili giây)', 200, 1200, 50],
-      ['echo_similarity_pct', 'Độ tương đồng lọc giọng loa (phần trăm)', 50, 90, 5],
-      ['filler_audio_delay_ms', 'Thời gian chờ trước khi phát câu đệm (mili giây)', 800, 5000, 100],
-      ['tts_speaking_rate', 'Tốc độ đọc giọng nói mặc định', 0.75, 1.35, 0.05],
-      ['tts_volume_pct', 'Âm lượng phát loa (phần trăm)', 0, 100, 5],
-      ['privacy_reset_sec', 'Thời gian vắng người tự làm mới phiên (giây)', 30, 600, 10],
-      ['kb_match_threshold', 'Độ chính xác khi khớp kho tri thức', 0.65, 0.98, 0.01],
-      ['history_context_turns', 'Số lượt ghi nhớ ngữ cảnh trong phiên', 2, 12, 1],
-      ['daily_cloud_llm_limit', 'Giới hạn lượt hỏi AI mỗi ngày', 0, 10000, 10],
-      ['nav_max_linear_vel', 'Vận tốc di chuyển thẳng tối đa (mét trên giây)', 0.05, 0.50, 0.01],
-      ['obstacle_stop_dist_m', 'Khoảng cách phanh dừng trước vật cản (mét)', 0.25, 1.20, 0.05]
-    ];
-
     const listenMode = String(tuning.startup_listen_mode || 'AUTO_FREE').toUpperCase();
     const wakeStr = String(tuning.wake_words || DEFAULT_TUNING_RESET.wake_words);
+    const groups = [
+      {
+        title: 'Âm thanh & Micro',
+        sub: 'Chế độ lắng nghe đầu vào, ngưỡng lọc ồn, khử vọng loa và tốc độ giọng đọc',
+        customHtml:
+          '<div class="lumi-field">' +
+            '<label for="tune_startup_listen_mode">Chế độ lắng nghe khi khởi động</label>' +
+            '<select id="tune_startup_listen_mode">' +
+              '<option value="AUTO_FREE"' + (listenMode === 'AUTO_FREE' ? ' selected' : '') + '>Nghe tự do liên tục ngay khi bật máy</option>' +
+              '<option value="WAKE_WORD"' + (listenMode === 'WAKE_WORD' ? ' selected' : '') + '>Chỉ nghe khi gọi từ khóa Lumi (nơi đông người)</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="lumi-field">' +
+            '<label for="tune_wake_words">Từ khóa gọi Lumi (ngăn cách bằng dấu phẩy)</label>' +
+            '<input type="text" id="tune_wake_words" value="' + escHtml(wakeStr) + '">' +
+          '</div>',
+        fields: [
+          ['mic_rms_threshold_db', 'Ngưỡng chống ồn micro tầm gần (dB)', -55, -20, 1],
+          ['utterance_debounce_ms', 'Độ trễ gộp câu khi ngập ngừng (ms)', 300, 1500, 50],
+          ['echo_cooldown_ms', 'Khoảng lặng khử vọng loa (ms)', 200, 1200, 50],
+          ['echo_similarity_pct', 'Độ tương đồng lọc giọng loa (%)', 50, 90, 5],
+          ['tts_speaking_rate', 'Tốc độ đọc giọng nói mặc định', 0.75, 1.35, 0.05],
+          ['tts_volume_pct', 'Âm lượng phát loa (%)', 0, 100, 5]
+        ]
+      },
+      {
+        title: 'Hội thoại & AI',
+        sub: 'Cửa sổ hội thoại liên tiếp, độ chính xác RAG, bộ nhớ ngữ cảnh và hạn mức đám mây',
+        customHtml: '',
+        fields: [
+          ['followup_window_sec', 'Thời gian chờ hỏi tiếp sau khi gọi Lumi (giây)', 10, 120, 5],
+          ['filler_audio_delay_ms', 'Thời gian chờ trước khi phát câu đệm (ms)', 800, 5000, 100],
+          ['kb_match_threshold', 'Độ chính xác khi khớp kho tri thức', 0.65, 0.98, 0.01],
+          ['history_context_turns', 'Số lượt ghi nhớ ngữ cảnh trong phiên', 2, 12, 1],
+          ['daily_cloud_llm_limit', 'Giới hạn lượt hỏi AI mỗi ngày', 0, 10000, 10]
+        ]
+      },
+      {
+        title: 'An toàn & Robot',
+        sub: 'Tự động xóa dữ liệu riêng tư Kiosk, giới hạn vận tốc và khoảng cách phanh khẩn cấp',
+        customHtml: '',
+        fields: [
+          ['privacy_reset_sec', 'Thời gian vắng người tự làm mới phiên (giây)', 30, 600, 10],
+          ['nav_max_linear_vel', 'Vận tốc di chuyển thẳng tối đa (m/s)', 0.05, 0.50, 0.01],
+          ['obstacle_stop_dist_m', 'Khoảng cách phanh dừng trước vật cản (m)', 0.25, 1.20, 0.05]
+        ]
+      }
+    ];
 
     let html =
       '<div class="lumi-panel-head">' +
         '<h3>Tinh chỉnh thông số vận hành</h3>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
           '<button type="button" id="resetTuningBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Khôi phục mặc định</button>' +
           '<button type="button" id="saveTuningBtn" class="lumi-btn lumi-btn-sm">Lưu và áp dụng</button>' +
         '</div>' +
-      '</div>' +
-      '<div class="lumi-grid-2">' +
-        '<div class="lumi-field">' +
-          '<label for="tune_startup_listen_mode">Chế độ lắng nghe khi khởi động</label>' +
-          '<select id="tune_startup_listen_mode">' +
-            '<option value="AUTO_FREE"' + (listenMode === 'AUTO_FREE' ? ' selected' : '') + '>Nghe tự do liên tục ngay khi bật máy</option>' +
-            '<option value="WAKE_WORD"' + (listenMode === 'WAKE_WORD' ? ' selected' : '') + '>Chỉ nghe khi gọi từ khóa Lumi (nơi đông người)</option>' +
-          '</select>' +
-        '</div>' +
-        '<div class="lumi-field">' +
-          '<label for="tune_wake_words">Từ khóa gọi Lumi (ngăn cách bằng dấu phẩy)</label>' +
-          '<input type="text" id="tune_wake_words" value="' + escHtml(wakeStr) + '">' +
-        '</div>';
+      '</div>';
 
-    numFields.forEach(function (f) {
-      const key = f[0], label = f[1], min = f[2], max = f[3], step = f[4];
-      const val = tuning[key] !== undefined ? tuning[key] : DEFAULT_TUNING_RESET[key];
+    groups.forEach(function (grp) {
       html +=
-        '<div class="lumi-field">' +
-          '<label for="tune_' + key + '">' + escHtml(label) + '</label>' +
-          '<input type="number" id="tune_' + key + '" data-tune-key="' + key + '" value="' + escHtml(val) + '" min="' + min + '" max="' + max + '" step="' + step + '">' +
-        '</div>';
+        '<section class="lumi-tuning-group">' +
+          '<div class="lumi-tuning-group-head">' +
+            '<h4 class="lumi-tuning-group-title">' + escHtml(grp.title) + '</h4>' +
+            '<p class="lumi-tuning-group-sub">' + escHtml(grp.sub) + '</p>' +
+          '</div>' +
+          '<div class="lumi-grid-2">' +
+            grp.customHtml;
+      grp.fields.forEach(function (f) {
+        const key = f[0], label = f[1], min = f[2], max = f[3], step = f[4];
+        const val = tuning[key] !== undefined ? tuning[key] : DEFAULT_TUNING_RESET[key];
+        html +=
+          '<div class="lumi-field">' +
+            '<label for="tune_' + key + '">' + escHtml(label) + '</label>' +
+            '<input type="number" id="tune_' + key + '" data-tune-key="' + key + '" value="' + escHtml(val) + '" min="' + min + '" max="' + max + '" step="' + step + '">' +
+          '</div>';
+      });
+      html += '</div></section>';
     });
-    html += '</div>';
     dom.adminModalContent.innerHTML = html;
 
     document.getElementById('saveTuningBtn').addEventListener('click', async function () {
@@ -2885,7 +2690,7 @@
         store.setState({ tuning: saved }, 'tuning');
         showToast('Đã lưu nguyên tử và áp dụng nóng 16 thông số vận hành.');
       } else {
-        showToast('Không thể lưu: ' + ((r.data.error && r.data.error.message) || 'cần nhập mã xác thực quản trị hợp lệ.'));
+        showToast('Không thể lưu: ' + extractApiError(r.data, 'không thể lưu thông số vận hành.'));
       }
     });
 
@@ -2902,7 +2707,7 @@
         showToast('Đã khôi phục toàn bộ 16 thông số mặc định chuẩn.');
         renderAdminTuningTab();
       } else {
-        showToast('Cần nhập mã xác thực quản trị để khôi phục mặc định.');
+        showToast('Không thể khôi phục thông số mặc định.');
       }
     });
   }
@@ -3154,19 +2959,17 @@
         await fsm.setMicDevice(acousticPrefs.micDeviceId);
         syncAcousticButtons();
 
-        if (adminToken) {
-          await apiJson('/api/config/tuning', {
-            method: 'POST',
-            headers: adminHeaders(),
-            body: JSON.stringify({
-              tuning: {
-                music_guard_enabled: acousticPrefs.musicGuard,
-                require_wake_word_during_music: acousticPrefs.wakeDuringMusic,
-                mic_auto_gain_control: acousticPrefs.autoGainControl
-              }
-            })
-          });
-        }
+        await apiJson('/api/config/tuning', {
+          method: 'POST',
+          headers: adminHeaders(),
+          body: JSON.stringify({
+            tuning: {
+              music_guard_enabled: acousticPrefs.musicGuard,
+              require_wake_word_during_music: acousticPrefs.wakeDuringMusic,
+              mic_auto_gain_control: acousticPrefs.autoGainControl
+            }
+          })
+        });
         const activeMicEl = document.getElementById('tab2ActiveMicLabel');
         if (activeMicEl && fsm.activeMicLabel) activeMicEl.textContent = fsm.activeMicLabel;
         const loopAlert = document.getElementById('tab2LoopbackAlert');
@@ -3253,10 +3056,7 @@
         fsm.applyTuning({ earcon_enabled: earOn, dual_voice_enabled: dualOn });
         showToast('Đã lưu cấu hình âm thanh 5 ngôn ngữ vào config/audio_params.json.');
       } else {
-        showToast('Không thể lưu: ' + extractApiError(r.data, 'Cần xác thực mã quản trị ở góc trên.'));
-        if (r.status === 401 && dom.adminTokenInput && !dom.adminTokenInput.hidden) {
-          dom.adminTokenInput.focus();
-        }
+        showToast('Không thể lưu: ' + extractApiError(r.data, 'không thể lưu cấu hình âm thanh.'));
       }
     });
     document.getElementById('testActiveVoiceBtn').addEventListener('click', function () {
@@ -3339,7 +3139,7 @@
     }
     if (dom.composerModelLabel) {
       dom.composerModelLabel.textContent = anyReady
-        ? ('AI Trực tuyến · ' + modelTitle)
+        ? modelTitle
         : 'Lumi Tự chủ';
     }
     if (dom.sidebarApiKeyBtn) {
@@ -3484,10 +3284,6 @@
         }).join('') +
       '</optgroup>';
     }).join('');
-
-    if (!authed && dom.adminTokenControls) {
-      dom.adminTokenControls.hidden = false;
-    }
 
     const initModelVal = (firstCloud === 'ollama') ? (oll.model || 'qwen2.5:3b') : (oai.model || 'gpt-4o-mini');
     const initBaseVal = (firstCloud === 'ollama') ? (oll.base_url || 'http://127.0.0.1:11434') : (oai.base_url || 'http://127.0.0.1:20128/v1');
@@ -3738,7 +3534,6 @@
         })
       });
       if (!r.ok) {
-        if (r.status === 401 && dom.adminTokenControls) dom.adminTokenControls.hidden = false;
         const errMsg = (r.data && r.data.error && r.data.error.message) || 'Không thể kiểm tra kết nối máy chủ.';
         if (checkResult) {
           checkResult.setAttribute('data-state', 'error');
@@ -3854,7 +3649,6 @@
         showToast('Đã lưu mô hình AI thành công.');
         renderAdminProvidersTab({ state: probeOk ? 'ok' : 'error', text: noticeText });
       } else {
-        if (r.status === 401 && dom.adminTokenControls) dom.adminTokenControls.hidden = false;
         const errMsg = (r.data && r.data.error && r.data.error.message) || 'Không thể lưu cấu hình.';
         if (checkResult) {
           checkResult.hidden = false;
@@ -3866,34 +3660,21 @@
     });
   }
 
-  /* TAB 4: CLOSED-LOOP ITERATIVE TRAINING & REVIEW QUEUE */
+  /* TAB 4: CLOSED-LOOP KNOWLEDGE TEACHING & REVIEW QUEUE */
   async function renderAdminTrainingTab() {
-    const [qRes, kbRes, runsRes] = await Promise.all([
+    const [qRes, kbRes] = await Promise.all([
       apiJson('/api/training/review_queue', { headers: adminHeaders() }),
-      apiJson('/api/training/knowledge', { headers: adminHeaders() }),
-      apiJson('/api/training/runs', { headers: adminHeaders() })
+      apiJson('/api/training/knowledge', { headers: adminHeaders() })
     ]);
     if (!qRes.ok) {
-      if (qRes.status === 401) {
-        adminVerified = false;
-        syncAdminAuthUi();
-      }
-      renderAdminAuthGate({
-        title: 'Mở khóa mục Huấn luyện và Duyệt lỗi',
-        description: 'Nhập mã xác thực quản trị để xem hàng đợi lỗi tự động, dạy tri thức chuẩn mới cho Robot LUMI và chạy đánh giá độ chính xác.',
-        errorMsg: qRes.status === 429 ? extractApiError(qRes.data, '') : ''
-      });
+      dom.adminModalContent.innerHTML =
+        '<div class="lumi-notice lumi-notice-danger">' +
+          escHtml(extractApiError(qRes.data, 'Không thể tải dữ liệu huấn luyện (chỉ cho phép truy cập nội bộ LAN).')) +
+        '</div>';
       return;
-    }
-    if (!adminVerified) {
-      adminVerified = true;
-      syncAdminAuthUi();
     }
     const queue = qRes.data.items || [];
     const kbItems = (kbRes.ok && kbRes.data.items) || [];
-    const runs = (runsRes.ok && runsRes.data.runs) || [];
-    const latestFailed = (runsRes.ok && runsRes.data.latest_failed_items) || [];
-    const latestRun = runs[0] || null;
 
     let queueRows = '';
     if (!queue.length) {
@@ -3913,31 +3694,6 @@
             '</td>' +
           '</tr>';
       });
-    }
-
-    let failedSectionHtml = '';
-    if (latestFailed.length) {
-      const failedRows = latestFailed.slice(0, 12).map(function (fc) {
-        const exp = Array.isArray(fc.expected_keywords) ? fc.expected_keywords.join(', ') : '';
-        return (
-          '<tr>' +
-            '<td class="lumi-mono lumi-col-nowrap">' + escHtml(String(fc.lang || 'vi').toUpperCase()) + '</td>' +
-            '<td class="lumi-col-desc"><strong>' + escHtml(fc.input_text || '') + '</strong>' +
-              (exp ? '<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Từ khóa kỳ vọng: ' + escHtml(exp) + '</div>' : '') +
-            '</td>' +
-            '<td class="lumi-col-desc">' + escHtml(fc.actual_reply || '') + '</td>' +
-            '<td class="lumi-col-nowrap"><button type="button" class="lumi-btn lumi-btn-sm failed-teach-btn" data-q="' + escHtml(fc.input_text || '') + '" data-lang="' + escHtml(fc.lang || 'vi') + '" data-kw="' + escHtml(exp) + '">Dạy lại</button></td>' +
-          '</tr>'
-        );
-      }).join('');
-      failedSectionHtml =
-        '<div class="lumi-modal-section-head">' +
-          '<div class="lumi-kpi-label">Câu chưa đạt ở đợt đánh giá gần nhất (' + latestFailed.length + ')</div>' +
-        '</div>' +
-        '<div class="lumi-table-card"><div class="lumi-table-wrap"><table class="lumi-table">' +
-          '<thead><tr><th>Ngôn ngữ</th><th>Câu hỏi kiểm thử</th><th>Câu trả lời thực tế</th><th>Thao tác</th></tr></thead>' +
-          '<tbody>' + failedRows + '</tbody>' +
-        '</table></div></div>';
     }
 
     function buildKbRowsHtml(filterText) {
@@ -3975,21 +3731,15 @@
       }).join('');
     }
 
-    const corePct = latestRun ? (latestRun.accuracy_pct ?? latestRun.core_pass_rate ?? '--') : '--';
-    const holdPct = latestRun ? (latestRun.holdout_accuracy_pct ?? latestRun.holdout_pass_rate ?? '--') : '--';
-
     dom.adminModalContent.innerHTML =
       '<div class="lumi-panel-head">' +
         '<h3>Huấn luyện và duyệt lỗi câu trả lời</h3>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-          '<button type="button" id="runTrainingRoundBtn" class="lumi-btn lumi-btn-sm">Chạy đợt đánh giá mới</button>' +
           '<button type="button" id="exportJsonlBtn" class="lumi-btn lumi-btn-sm lumi-btn-ghost">Xuất dữ liệu JSONL</button>' +
         '</div>' +
       '</div>' +
       '<div class="lumi-kpi-row">' +
-        '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Số đợt đã chạy</div><div class="lumi-kpi-value">' + runs.length + '</div></div>' +
-        '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Tỷ lệ đạt bộ chuẩn</div><div class="lumi-kpi-value">' + escHtml(corePct) + (corePct === '--' ? '' : '%') + '</div></div>' +
-        '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Tỷ lệ đạt kiểm thử</div><div class="lumi-kpi-value">' + escHtml(holdPct) + (holdPct === '--' ? '' : '%') + '</div></div>' +
+        '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Hàng đợi chờ duyệt</div><div class="lumi-kpi-value">' + queue.length + '</div></div>' +
         '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Tri thức đã dạy</div><div class="lumi-kpi-value">' + kbItems.length + '</div></div>' +
       '</div>' +
       '<div class="lumi-card" id="teachFormCard">' +
@@ -4022,7 +3772,6 @@
         '<thead><tr><th>Lý do</th><th>Câu hỏi</th><th>Câu trả lời trước đó</th><th>Thao tác</th></tr></thead>' +
         '<tbody>' + queueRows + '</tbody>' +
       '</table></div></div>' +
-      failedSectionHtml +
       '<div class="lumi-modal-section-head">' +
         '<div class="lumi-kpi-label">Kho tri thức đã dạy (' + kbItems.length + ')</div>' +
         '<input type="text" id="kbSearchInput" class="lumi-inline-input" placeholder="Tìm nhanh trong kho tri thức...">' +
@@ -4126,28 +3875,6 @@
       }
     });
 
-    const runBtn = document.getElementById('runTrainingRoundBtn');
-    runBtn.addEventListener('click', async function () {
-      const prevLabel = runBtn.textContent;
-      runBtn.disabled = true;
-      runBtn.textContent = 'Đang đánh giá...';
-      showToast('Đang chạy đợt đánh giá bộ chuẩn và kiểm thử...');
-      const r = await apiJson('/api/training/run', {
-        method: 'POST',
-        headers: adminHeaders(),
-        body: JSON.stringify({ max_core: 40 })
-      });
-      runBtn.disabled = false;
-      runBtn.textContent = prevLabel;
-      if (r.ok) {
-        const runObj = r.data.run || r.data;
-        showToast('Đợt #' + runObj.round_number + ': Bộ chuẩn ' + (runObj.accuracy_pct ?? runObj.core_pass_rate) + '% | Kiểm thử ' + (runObj.holdout_accuracy_pct ?? runObj.holdout_pass_rate) + '%');
-        renderAdminTrainingTab();
-      } else {
-        showToast('Chạy đánh giá thất bại: ' + extractApiError(r.data, 'mã ' + r.status));
-      }
-    });
-
     document.getElementById('exportJsonlBtn').addEventListener('click', async function () {
       const resp = await fetch('/api/training/export.jsonl', { headers: adminHeaders() });
       if (!resp.ok) {
@@ -4170,19 +3897,6 @@
         pendingReviewId = Number(btn.getAttribute('data-id')) || null;
         document.getElementById('teachQ').value = btn.getAttribute('data-q') || '';
         document.getElementById('teachLang').value = btn.getAttribute('data-lang') || 'vi';
-        syncTeachContextUi();
-        if (teachCard) teachCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        document.getElementById('teachA').focus();
-      });
-    });
-
-    dom.adminModalContent.querySelectorAll('.failed-teach-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        editingKbId = null;
-        pendingReviewId = null;
-        document.getElementById('teachQ').value = btn.getAttribute('data-q') || '';
-        document.getElementById('teachLang').value = btn.getAttribute('data-lang') || 'vi';
-        document.getElementById('teachKw').value = btn.getAttribute('data-kw') || '';
         syncTeachContextUi();
         if (teachCard) teachCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
         document.getElementById('teachA').focus();
@@ -4275,20 +3989,11 @@
     if (probeResp.status === 401 || probeResp.status === 429) {
       let errData = {};
       try { errData = await probeResp.json(); } catch (_e) {}
-      if (probeResp.status === 401) {
-        adminVerified = false;
-        syncAdminAuthUi();
-      }
-      renderAdminAuthGate({
-        title: 'Mở khóa trình chỉnh sửa Tệp cấu hình',
-        description: 'Nhập mã xác thực quản trị để xem và chỉnh sửa 6 tệp cấu hình hệ thống (JSON/YAML) kèm sao lưu an toàn tự động.',
-        errorMsg: probeResp.status === 429 ? extractApiError(errData, '') : ''
-      });
+      dom.adminModalContent.innerHTML =
+        '<div class="lumi-notice lumi-notice-danger">' +
+          escHtml(extractApiError(errData, 'Không thể tải tệp cấu hình (chỉ cho phép truy cập nội bộ LAN).')) +
+        '</div>';
       return;
-    }
-    if (!adminVerified && probeResp.ok) {
-      adminVerified = true;
-      syncAdminAuthUi();
     }
     const initialText = probeResp.ok ? await probeResp.text() : '';
 
@@ -4354,10 +4059,9 @@
       saveBtn.textContent = 'Đang lưu...';
       const resp = await fetch('/api/config?file=' + encodeURIComponent(fname), {
         method: 'POST',
-        headers: {
-          'Content-Type': fname.endsWith('.json') ? 'application/json' : 'text/plain',
-          'X-Robot-Token': adminToken
-        },
+        headers: adminHeaders({
+          'Content-Type': fname.endsWith('.json') ? 'application/json' : 'text/plain'
+        }),
         body: ed.value
       });
       saveBtn.disabled = false;
@@ -4382,10 +4086,6 @@
     ]);
     const caps = (capRes.ok && capRes.data.capabilities) || {};
     const autoData = autoRes.ok ? autoRes.data : null;
-    if (autoRes.ok && !adminVerified) {
-      adminVerified = true;
-      syncAdminAuthUi();
-    }
     const metrics = metRes.ok ? metRes.data : {};
     const arb = (arbRes.ok && (arbRes.data.status || arbRes.data)) || {};
 
@@ -4439,13 +4139,6 @@
       ? (escHtml(bat.pct) + '%')
       : (bat.mode === 'AC_POWER' || autoData ? 'Cắm điện' : '--');
 
-    const authBannerHtml = autoRes.ok
-      ? ''
-      : ('<div class="lumi-notice" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
-          '<span>Nhập mã xác thực quản trị ở góc trên để xem báo cáo kiểm tra khởi động 10 bước, độ trễ chi tiết và thực hiện sao lưu.</span>' +
-          '<button type="button" id="diagFocusTokenBtn" class="lumi-btn lumi-btn-sm">Nhập mã ngay</button>' +
-        '</div>');
-
     dom.adminModalContent.innerHTML =
       '<div class="lumi-panel-head">' +
         '<h3>Chẩn đoán và an toàn hệ thống</h3>' +
@@ -4455,7 +4148,6 @@
           '<button type="button" id="diagUnlockBtn" class="lumi-btn lumi-btn-sm">Mở khóa an toàn</button>' +
         '</div>' +
       '</div>' +
-      authBannerHtml +
       '<div class="lumi-kpi-row">' +
         '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Độ trễ trung bình</div><div class="lumi-kpi-value">' + (metRes.ok ? (escHtml(metrics.latency_p50_ms || 0) + ' ms') : '--') + '</div></div>' +
         '<div class="lumi-kpi-box"><div class="lumi-kpi-label">Độ trễ cao nhất</div><div class="lumi-kpi-value">' + (metRes.ok ? (escHtml(metrics.latency_p95_ms || 0) + ' ms') : '--') + '</div></div>' +
@@ -4477,21 +4169,13 @@
       '<div class="lumi-kpi-label">Kiểm tra khởi động hệ thống (10 bước POST)</div>' +
       '<div class="lumi-table-card"><div class="lumi-table-wrap"><table class="lumi-table">' +
         '<thead><tr><th>Bước</th><th>Hạng mục kiểm tra</th><th>Kết quả</th><th>Chi tiết</th></tr></thead>' +
-        '<tbody>' + (postRows || '<tr><td colspan="4" style="color:var(--text-muted);">Chưa xác thực quản trị — nhập mã ở góc trên để xem báo cáo kiểm tra khởi động.</td></tr>') + '</tbody>' +
+        '<tbody>' + (postRows || '<tr><td colspan="4" style="color:var(--text-muted);">Chưa có báo cáo kiểm tra khởi động.</td></tr>') + '</tbody>' +
       '</table></div></div>' +
       '<div class="lumi-kpi-label">Trạng thái các thành phần hệ thống (9 năng lực)</div>' +
       '<div class="lumi-table-card"><div class="lumi-table-wrap"><table class="lumi-table">' +
         '<thead><tr><th>Thành phần</th><th>Trạng thái</th><th>Mô tả</th></tr></thead>' +
         '<tbody>' + (capRows || '<tr><td colspan="3">Không có dữ liệu trạng thái.</td></tr>') + '</tbody>' +
       '</table></div></div>';
-
-    const focusTokBtn = document.getElementById('diagFocusTokenBtn');
-    if (focusTokBtn) {
-      focusTokBtn.addEventListener('click', function () {
-        if (dom.adminTokenControls) dom.adminTokenControls.hidden = false;
-        if (dom.adminTokenInput && !dom.adminTokenInput.hidden) dom.adminTokenInput.focus();
-      });
-    }
 
     document.getElementById('saveArbiterBtn').addEventListener('click', async function () {
       const payload = {
@@ -4513,7 +4197,7 @@
         if (st.angular_speed !== undefined) document.getElementById('arbAngVel').value = st.angular_speed;
         showToast('Đã cập nhật 4 tham số an toàn Arbiter thành công.');
       } else {
-        showToast('Không thể lưu: ' + extractApiError(r.data, 'Cần nhập mã xác thực quản trị để lưu thông số an toàn.'));
+        showToast('Không thể lưu: ' + extractApiError(r.data, 'không thể lưu thông số an toàn.'));
       }
     });
     document.getElementById('diagBackupBtn').addEventListener('click', async function () {
@@ -4524,7 +4208,7 @@
       if (r.ok) {
         showToast('Đã tạo bản sao lưu dữ liệu tại ' + (r.data.path || 'data/backups/'));
       } else {
-        showToast('Sao lưu thất bại: ' + extractApiError(r.data, 'Cần nhập mã xác thực quản trị để sao lưu dữ liệu.'));
+        showToast('Sao lưu thất bại: ' + extractApiError(r.data, 'không thể sao lưu dữ liệu.'));
       }
     });
     document.getElementById('diagEstopBtn').addEventListener('click', triggerEstop);
@@ -4692,15 +4376,6 @@
       });
     });
 
-    function toggleDirectoryDrawer() {
-      if (store.getState().activeDrawer === 'directory') {
-        closeDrawer();
-      } else {
-        openDrawer('directory');
-      }
-    }
-    if (dom.sidebarDirectoryBtn) dom.sidebarDirectoryBtn.addEventListener('click', toggleDirectoryDrawer);
-
     function openGazeboStudioView() {
       closeDrawer();
       setActiveWorkspaceView('robotics');
@@ -4774,32 +4449,6 @@
     if (dom.bannerUnlockBtn) dom.bannerUnlockBtn.addEventListener('click', unlockEstop);
     if (dom.newSessionBtn) dom.newSessionBtn.addEventListener('click', function () { resetSession(false); });
 
-    if (dom.toggleAdminTokenBtn && dom.adminTokenInput) {
-      dom.toggleAdminTokenBtn.addEventListener('click', function () {
-        const show = dom.adminTokenInput.type === 'password';
-        dom.adminTokenInput.type = show ? 'text' : 'password';
-        dom.toggleAdminTokenBtn.textContent = show ? 'Ẩn' : 'Hiện';
-      });
-    }
-    if (dom.logoutAdminTokenBtn) {
-      dom.logoutAdminTokenBtn.addEventListener('click', logoutAdminToken);
-    }
-    if (dom.verifyTokenBtn) {
-      dom.verifyTokenBtn.addEventListener('click', function () {
-        const rem = localStorage.getItem('lumi_admin_remember') !== '0';
-        verifyAdminTokenNow(false, undefined, rem);
-      });
-    }
-    if (dom.adminTokenInput) {
-      dom.adminTokenInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          const rem = localStorage.getItem('lumi_admin_remember') !== '0';
-          verifyAdminTokenNow(false, undefined, rem);
-        }
-      });
-    }
-
     dom.adminRailItems.forEach(function (btn) {
       btn.addEventListener('click', function () {
         renderAdminTab(btn.getAttribute('data-admin-tab'));
@@ -4853,13 +4502,36 @@
         resizeInput();
         store.setState({ hasUserTyped: dom.chatInput.value.trim().length > 0 }, 'input');
       });
+      dom.chatInput.addEventListener('focus', function () {
+        if (!IS_KIOSK && activeWorkspaceView !== 'dialogue' && dom.composerZone && dom.composerZone.getAttribute('data-composer') === 'compact') {
+          setComposerExpanded(true);
+        }
+      });
       dom.chatInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && !e.shiftKey) {
+        if (e.key === 'Escape' && !IS_KIOSK && activeWorkspaceView !== 'dialogue' && !dom.chatInput.value.trim()) {
+          setComposerExpanded(false);
+          dom.chatInput.blur();
+          return;
+        }
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
           e.preventDefault();
           if (dom.chatInput.value.trim()) {
             submitManualText(dom.chatInput.value);
             dom.chatInput.style.height = 'auto';
           }
+        }
+      });
+    }
+
+    if (dom.composerExpandBtn) {
+      dom.composerExpandBtn.addEventListener('click', function () {
+        const isCurrentlyExpanded = dom.composerZone && dom.composerZone.getAttribute('data-composer') === 'expanded';
+        if (isCurrentlyExpanded && activeWorkspaceView !== 'dialogue') {
+          setComposerExpanded(false);
+          if (dom.chatInput) dom.chatInput.blur();
+        } else {
+          setComposerExpanded(true);
+          if (dom.chatInput) dom.chatInput.focus();
         }
       });
     }
@@ -4875,6 +4547,7 @@
         } else if (cta.action === 'pause') {
           fsm.pauseListening();
         } else if (cta.action === 'resume') {
+          userManuallyRequestedMic = true;
           fsm.resumeListening();
         }
       });
@@ -5021,11 +4694,6 @@
         desc: 'Theo dõi luồng sự kiện thời gian thực SSE, độ trễ phản hồi AI (P50/P95) và quản lý các phiên hội thoại đã lưu của Robot LUMI OS v10.0.',
         canonical: 'https://lumi-robot.vn/dialogue_1on1.html?view=activity'
       },
-      directory: {
-        title: 'Danh bạ Khuôn viên HPC & Điểm mốc Dẫn đường 3D - Robot LUMI OS v10.0',
-        desc: 'Tra cứu thông tin 13 phòng ban Trường Cao đẳng Công nghệ Bách khoa Hà Nội (HPC) và ra lệnh dẫn đường tự chủ tới Robot LUMI trên Gazebo Fortress 3D.',
-        canonical: 'https://lumi-robot.vn/dialogue_1on1.html?view=directory'
-      },
       scenes: {
         title: 'Studio 10 Phong cảnh Sáng & Tối - Robot LUMI OS v10.0',
         desc: 'Tùy biến 10 phong cảnh Sáng và Tối nghệ thuật (Trung thu ban đêm, Đêm Hội An, Cực quang, Bình minh Hồ Tây, Xuân Hoa Đào...) với lịch tự động theo giờ chuẩn WCAG 2.2 AAA.',
@@ -5046,13 +4714,36 @@
     } catch (_e) {}
   }
 
+  function setComposerExpanded(expanded) {
+    const forceExpanded = Boolean(
+      IS_KIOSK ||
+      activeWorkspaceView === 'dialogue' ||
+      expanded ||
+      (dom.chatInput && dom.chatInput.value.trim())
+    );
+    const stateVal = forceExpanded ? 'expanded' : 'compact';
+    if (dom.composerZone) dom.composerZone.setAttribute('data-composer', stateVal);
+    if (dom.mainWorkspace) dom.mainWorkspace.setAttribute('data-composer', stateVal);
+    if (dom.composerExpandBtn) {
+      dom.composerExpandBtn.setAttribute('aria-expanded', forceExpanded ? 'true' : 'false');
+      dom.composerExpandBtn.textContent = forceExpanded ? 'Thu gọn' : 'Mở hội thoại';
+    }
+    if (dom.chatInput) {
+      if (!forceExpanded) {
+        dom.chatInput.dataset.fullPlaceholder = dom.chatInput.dataset.fullPlaceholder || dom.chatInput.getAttribute('placeholder') || '';
+        dom.chatInput.setAttribute('placeholder', 'Hỏi Lumi...');
+      } else if (dom.chatInput.dataset.fullPlaceholder) {
+        dom.chatInput.setAttribute('placeholder', dom.chatInput.dataset.fullPlaceholder);
+      }
+    }
+  }
+
   function setActiveWorkspaceView(viewName) {
     const stageIds = {
       overview: 'overviewStage',
       robotics: 'roboticsStage',
       sensors: 'sensorsStage',
       activity: 'activityStage',
-      directory: 'directoryStage',
       scenes: 'scenesStage'
     };
     if (IS_KIOSK) {
@@ -5063,9 +4754,10 @@
       });
       if (dom.dialogueStage) dom.dialogueStage.hidden = false;
       document.documentElement.setAttribute('data-view', 'dialogue');
+      setComposerExpanded(true);
       return;
     }
-    const allowed = ['overview', 'dialogue', 'robotics', 'sensors', 'activity', 'directory', 'scenes'];
+    const allowed = ['overview', 'dialogue', 'robotics', 'sensors', 'activity', 'scenes'];
     const target = allowed.indexOf(viewName) !== -1 ? viewName : 'overview';
     activeWorkspaceView = target;
     document.documentElement.setAttribute('data-view', target);
@@ -5083,7 +4775,6 @@
       robotics: 'sidebarOpen3dBtn',
       sensors: 'navSensorsBtn',
       activity: 'navActivityBtn',
-      directory: 'navDirectoryBtn',
       scenes: 'navScenesBtn'
     };
     Object.keys(navMap).forEach(function (key) {
@@ -5095,6 +4786,7 @@
       const hasTurns = (store.getState().turns || []).length > 0;
       dom.activeThreadBar.hidden = (target !== 'dialogue') || !hasTurns;
     }
+    setComposerExpanded(target === 'dialogue');
     if (sensorsHub && typeof sensorsHub.onViewChanged === 'function') {
       sensorsHub.onViewChanged(target);
     }
@@ -6324,11 +6016,12 @@
     bind('navSensorsBtn', function () { setActiveWorkspaceView('sensors'); });
     bind('navActivityBtn', function () { setActiveWorkspaceView('activity'); });
     bind('ovViewLogsBtn', function () { setActiveWorkspaceView('activity'); });
-    bind('navDirectoryBtn', function () { setActiveWorkspaceView('directory'); });
     bind('navScenesBtn', function () { setActiveWorkspaceView('scenes'); });
     bind('ovViewRobotBtn', function () { setActiveWorkspaceView('robotics'); });
+    bind('ovOpenRadar3dBtn', function () { setActiveWorkspaceView('robotics'); });
     bind('ovControlRobotBtn', function () { setActiveWorkspaceView('robotics'); });
     async function handleToggleMicClick() {
+      userManuallyRequestedMic = true;
       if (store.getState().estopLocked) {
         showToast('Khóa dừng khẩn cấp E-STOP đang bật — hãy mở khóa trước khi bật Micro.');
         return;
@@ -6346,6 +6039,39 @@
 
     bind('composerMicToggleBtn', handleToggleMicClick);
     bind('sidebarMicToggleBtn', handleToggleMicClick);
+    const fbBar = document.getElementById('sessionFeedbackBar');
+    if (fbBar) {
+      fbBar.querySelectorAll('[data-fb-rating]').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          const rating = Number(btn.getAttribute('data-fb-rating') || '5');
+          const st = store.getState();
+          const langKey = String(st.activeLang || 'vi').slice(0, 2);
+          const copy = FEEDBACK_I18N[langKey] || FEEDBACK_I18N.vi;
+          fbBar.hidden = true;
+          if (feedbackHideTimer) clearTimeout(feedbackHideTimer);
+          await apiJson('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: lastFeedbackSessionId || st.sessionId,
+              rating: rating,
+              lang: langKey,
+              mode: st.activeMode || 'qa',
+              source: IS_KIOSK ? 'kiosk' : 'web',
+              idempotency_key: 'fb_' + (lastFeedbackSessionId || st.sessionId)
+            })
+          });
+          showToast(copy.thanks);
+        });
+      });
+      const fbDismiss = document.getElementById('fbBtnDismiss');
+      if (fbDismiss) {
+        fbDismiss.addEventListener('click', function () {
+          fbBar.hidden = true;
+          if (feedbackHideTimer) clearTimeout(feedbackHideTimer);
+        });
+      }
+    }
     if (dom.fsmBadge) {
       dom.fsmBadge.addEventListener('click', handleToggleMicClick);
       dom.fsmBadge.addEventListener('keydown', function (e) {
@@ -6598,7 +6324,11 @@
       sensorsHub.start();
     }
     const reqView = qs.get('view');
-    const validViews = ['overview', 'dialogue', 'robotics', 'sensors', 'activity', 'directory', 'scenes'];
+    const validViews = ['overview', 'dialogue', 'robotics', 'sensors', 'activity', 'scenes'];
+    if (!IS_KIOSK && window.innerWidth <= 860 && dom.workspace) {
+      dom.workspace.setAttribute('data-sidebar-collapsed', 'true');
+      if (dom.toggleSidebarBtn) dom.toggleSidebarBtn.setAttribute('aria-expanded', 'false');
+    }
     const initialView = IS_KIOSK
       ? 'dialogue'
       : (validViews.indexOf(reqView) !== -1 ? reqView : 'overview');
@@ -6637,11 +6367,20 @@
 
     // Fetch live tuning, hardware capabilities & campus directory (fast local calls)
     try {
-      const [tuneRes, capRes] = await Promise.all([
+      const [tuneRes, capRes, offRes] = await Promise.all([
         apiJson('/api/config/tuning'),
         apiJson('/api/system/capabilities'),
+        apiJson('/api/system/offline_status'),
         loadNavDestinations()
       ]);
+      if (offRes && offRes.ok && offRes.data && offRes.data.labels) {
+        lastOfflineStatusLabels = offRes.data.labels;
+        const heroTagEl = document.getElementById('heroTelemetryTag');
+        if (heroTagEl) {
+          const langKey = String(store.getState().activeLang || 'vi').slice(0, 2);
+          heroTagEl.textContent = lastOfflineStatusLabels[langKey] || lastOfflineStatusLabels.vi;
+        }
+      }
       if (tuneRes.ok && tuneRes.data.tuning) {
         const srv = tuneRes.data.tuning;
         if (localStorage.getItem('lumi_music_guard') === null && srv.music_guard_enabled !== undefined) {

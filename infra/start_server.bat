@@ -37,8 +37,8 @@ echo.
 cd /d "%~dp0.."
 where python >nul 2>&1
 if %ERRORLEVEL% equ 0 (
-    python -u server/mock_server.py
+    python -u infra/mock_server.py
 ) else (
-    py -3 -u server/mock_server.py
+    py -3 -u infra/mock_server.py
 )
 if errorlevel 1 pause

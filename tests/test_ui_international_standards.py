@@ -28,8 +28,8 @@ UI_SURFACES = [
     os.path.join(ROOT_DIR, "web", "assets", "js", "lumi-sensors-hub.js"),
     os.path.join(ROOT_DIR, "web", "assets", "js", "lumi-scenes.js"),
     os.path.join(ROOT_DIR, "web", "assets", "js", "lumi-app.js"),
-    os.path.join(ROOT_DIR, "server", "laravel-admin", "resources", "views", "dashboard.blade.php"),
-    os.path.join(ROOT_DIR, "server", "mock_server.py"),
+    os.path.join(ROOT_DIR, "infra", "laravel-admin", "resources", "views", "dashboard.blade.php"),
+    os.path.join(ROOT_DIR, "infra", "mock_server.py"),
 ]
 
 EMOJI_RE = re.compile(
@@ -191,7 +191,6 @@ def test_anti_clutter_dom_structure_and_kiosk_control_budget():
         "roboticsStage",
         "sensorsStage",
         "activityStage",
-        "directoryStage",
         "scenesStage",
         "sceneFullscreenOverlay",
         "globalEstopBanner",
@@ -200,6 +199,24 @@ def test_anti_clutter_dom_structure_and_kiosk_control_budget():
         m = re.search(rf'id="{elem_id}"[^>]*>', html)
         assert m, f"Missing element #{elem_id}"
         assert "hidden" in m.group(0), f"Element #{elem_id} must have hidden attribute by default"
+
+    # Static campus directory view & sidebar entry removed by decision UI-1 (Campus KB/RAG preserved)
+    assert 'id="directoryStage"' not in html
+    assert 'id="navDirectoryBtn"' not in html
+
+    # Admin modal token input gate removed by decision UI-2 (local LAN demo; Close + 6 tabs preserved)
+    for removed_id in (
+        "adminTokenControls",
+        "adminAuthBadge",
+        "adminTokenInput",
+        "toggleAdminTokenBtn",
+        "verifyTokenBtn",
+        "logoutAdminTokenBtn",
+    ):
+        assert f'id="{removed_id}"' not in html, f"Expected #{removed_id} to be removed in UI-2"
+    assert 'id="closeAdminModalBtn"' in html
+    for tab_id in ("tuning", "audio", "providers", "training", "configs", "diagnostics"):
+        assert f'data-admin-tab="{tab_id}"' in html, f"Missing admin tab '{tab_id}'"
 
     # Count fixed interactive controls visible in Kiosk mode inside <header> and <footer>
     VOID_TAGS = {"input", "img", "br", "hr", "meta", "link"}
@@ -268,7 +285,7 @@ def test_light_theme_elevation_sunlight_completeness_and_studio_umd_boot():
 
 
 def test_laravel_admin_v10_wcag_aaa_contrast_and_crud_routes():
-    blade_path = os.path.join(ROOT_DIR, "server", "laravel-admin", "resources", "views", "dashboard.blade.php")
+    blade_path = os.path.join(ROOT_DIR, "infra", "laravel-admin", "resources", "views", "dashboard.blade.php")
     with open(blade_path, "r", encoding="utf-8") as f:
         blade = f.read()
 
@@ -298,7 +315,7 @@ def test_laravel_admin_v10_wcag_aaa_contrast_and_crud_routes():
     assert "onclick=" not in blade.lower()
 
     # Verify v10 Laravel Admin routes & controllers
-    with open(os.path.join(ROOT_DIR, "server", "laravel-admin", "routes", "web.php"), "r", encoding="utf-8") as f:
+    with open(os.path.join(ROOT_DIR, "infra", "laravel-admin", "routes", "web.php"), "r", encoding="utf-8") as f:
         web_php = f.read()
     for route_name in (
         "dashboard.snapshot",
@@ -313,7 +330,7 @@ def test_laravel_admin_v10_wcag_aaa_contrast_and_crud_routes():
     ):
         assert route_name in web_php, f"Missing Laravel web route: {route_name}"
 
-    with open(os.path.join(ROOT_DIR, "server", "laravel-admin", "routes", "api.php"), "r", encoding="utf-8") as f:
+    with open(os.path.join(ROOT_DIR, "infra", "laravel-admin", "routes", "api.php"), "r", encoding="utf-8") as f:
         api_php = f.read()
     for api_ep in ("'sync'", "'dashboard/snapshot'", "'fleet'", "'robot/expression'", "'robot/smart_mode'"):
         assert api_ep in api_php, f"Missing Laravel API route: {api_ep}"
@@ -355,20 +372,20 @@ def test_technical_seo_and_semantic_html_across_all_dashboards():
         assert token in kiosk_html, f"Missing SEO token in kiosk.html: {token}"
 
     # 3. Private Admin Consoles (Laravel Blade & Mock Server) — strict noindex, nofollow + single <h1>
-    blade_html = open(os.path.join(ROOT_DIR, "server", "laravel-admin", "resources", "views", "dashboard.blade.php"), "r", encoding="utf-8").read()
+    blade_html = open(os.path.join(ROOT_DIR, "infra", "laravel-admin", "resources", "views", "dashboard.blade.php"), "r", encoding="utf-8").read()
     assert len(re.findall(r"<h1\b", blade_html, re.IGNORECASE)) == 1, "dashboard.blade.php must have exactly 1 <h1>"
     assert 'name="robots" content="noindex, nofollow, noarchive"' in blade_html
     assert 'name="description"' in blade_html
     assert 'href="/assets/img/favicon.svg"' in blade_html
 
-    mock_py = open(os.path.join(ROOT_DIR, "server", "mock_server.py"), "r", encoding="utf-8").read()
+    mock_py = open(os.path.join(ROOT_DIR, "infra", "mock_server.py"), "r", encoding="utf-8").read()
     assert 'name="robots" content="noindex, nofollow, noarchive"' in mock_py
     assert "'/robots.txt'" in mock_py
 
     # 4. Technical SEO assets: robots.txt, sitemap.xml, site.webmanifest, favicon.svg
     web_robots = open(os.path.join(ROOT_DIR, "web", "robots.txt"), "r", encoding="utf-8").read()
     assert "Disallow: /api/" in web_robots and "Sitemap:" in web_robots
-    admin_robots = open(os.path.join(ROOT_DIR, "server", "laravel-admin", "public", "robots.txt"), "r", encoding="utf-8").read()
+    admin_robots = open(os.path.join(ROOT_DIR, "infra", "laravel-admin", "public", "robots.txt"), "r", encoding="utf-8").read()
     assert "Disallow: /" in admin_robots
     sitemap_xml = open(os.path.join(ROOT_DIR, "web", "sitemap.xml"), "r", encoding="utf-8").read()
     assert "/dialogue_1on1.html" in sitemap_xml and "/kiosk.html" in sitemap_xml and "?view=sensors" in sitemap_xml and "?view=scenes" in sitemap_xml
@@ -445,6 +462,72 @@ def test_ten_scenic_themes_wcag_2_2_aaa_contrast_and_controls():
         "sceneSaveServerBtn",
     ):
         assert f'id="{elem_id}"' in dialogue_html, f"Missing scene UI element #{elem_id}"
+
+
+def test_admin_lan_ui_implicit_token_blocks_public_ip_and_cross_site():
+    from lumi_os.server import app as app_srv
+
+    class _DummyHandler:
+        def __init__(self, client_ip, headers, path="/api/config?file=audio_params.json"):
+            self.client_address = (client_ip, 54321)
+            self.headers = headers
+            self.path = path
+
+        _client_ip = app_srv.Handler._client_ip
+        _is_trusted_lan_ui_request = app_srv.Handler._is_trusted_lan_ui_request
+        _extract_token = app_srv.Handler._extract_token
+
+    expected_tok = app_srv.get_active_admin_token()
+
+    # 1. Trusted same-origin local/RFC1918 LAN UI request gets server .env token implicitly
+    lan_ok = _DummyHandler(
+        "192.168.1.42",
+        {
+            "X-Lumi-Local-UI": "1",
+            "Host": "192.168.1.10:8085",
+            "Origin": "http://192.168.1.10:8085",
+            "Sec-Fetch-Site": "same-origin",
+        },
+    )
+    assert lan_ok._is_trusted_lan_ui_request() is True
+    assert lan_ok._extract_token() == expected_tok
+
+    # 2. Raw request without X-Lumi-Local-UI header does NOT get implicit token
+    raw_lan = _DummyHandler("192.168.1.42", {"Host": "192.168.1.10:8085"})
+    assert raw_lan._is_trusted_lan_ui_request() is False
+    assert raw_lan._extract_token() == ""
+
+    # 3. Public Internet IP or proxied public X-Forwarded-For is strictly rejected
+    pub_direct = _DummyHandler("203.0.113.55", {"X-Lumi-Local-UI": "1"})
+    assert pub_direct._is_trusted_lan_ui_request() is False
+    assert pub_direct._extract_token() == ""
+
+    pub_xff = _DummyHandler(
+        "127.0.0.1",
+        {"X-Lumi-Local-UI": "1", "X-Forwarded-For": "8.8.8.8, 127.0.0.1"},
+    )
+    assert pub_xff._is_trusted_lan_ui_request() is False
+    assert pub_xff._extract_token() == ""
+
+    # 4. Cross-site browser request (CSRF attempt on LAN) is strictly rejected
+    csrf_sec = _DummyHandler(
+        "192.168.1.42",
+        {"X-Lumi-Local-UI": "1", "Sec-Fetch-Site": "cross-site"},
+    )
+    assert csrf_sec._is_trusted_lan_ui_request() is False
+    assert csrf_sec._extract_token() == ""
+
+    csrf_origin = _DummyHandler(
+        "192.168.1.42",
+        {
+            "X-Lumi-Local-UI": "1",
+            "Host": "192.168.1.10:8085",
+            "Origin": "https://evil.example.com",
+        },
+    )
+    assert csrf_origin._is_trusted_lan_ui_request() is False
+    assert csrf_origin._extract_token() == ""
+
 
 
 

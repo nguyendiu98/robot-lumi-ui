@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-legacy_standalone/media_engine.py
+lumi_os/runtime/media.py
 Universal Dynamic Audio Stream Resolver & HTTP Range Proxy for Robot Lumi.
 
 Zero hardcoded song tables: dynamically resolves ANY random song, artist, mood,

@@ -9,7 +9,7 @@ khop chinh xac voi 10 phong canh giao dien Web HMI:
   - 10 vom troi 360 do ve thu cong (PNG 1024x512 + OBJ/MTL muot)
   - 18 chat lieu kien truc & thien nhien do phan giai cao (PNG)
   - 34 mo hinh luoi 3D dieu khac (.obj + .mtl) theo tung chu de
-  - 10 tep the gioi Gazebo Fortress chuan SDF 1.8 (tb3_avoid/worlds/scene_<id>.sdf)
+  - 10 tep the gioi Gazebo Fortress chuan SDF 1.8 (simulation/worlds/scene_<id>.sdf)
     dung chung Robot LUMI 12 khop + GPU LiDAR 180-tia + Camera + IMU + DiffDrive.
 100% ngoai tuyen (khong dung fuel.gazebosim.org hay CDN ngoai).
 """
@@ -28,10 +28,10 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-MODEL_DIR = os.path.join(ROOT_DIR, "tb3_avoid", "models", "lumi_scenes")
+MODEL_DIR = os.path.join(ROOT_DIR, "simulation", "models", "lumi_scenes")
 TEX_DIR = os.path.join(MODEL_DIR, "textures")
 MESH_DIR = os.path.join(MODEL_DIR, "meshes")
-WORLDS_DIR = os.path.join(ROOT_DIR, "tb3_avoid", "worlds")
+WORLDS_DIR = os.path.join(ROOT_DIR, "simulation", "worlds")
 VN_WORLD_SDF = os.path.join(WORLDS_DIR, "vietnam_heritage_lumi_world.sdf")
 
 

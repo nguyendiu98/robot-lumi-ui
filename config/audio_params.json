@@ -1,4 +1,16 @@
 {
+  "default_language": "vi",
+  "supported_languages": [
+    "vi",
+    "en",
+    "zh",
+    "ko",
+    "ja"
+  ],
+  "optional_cloud_tts_providers": [
+    "vbee",
+    "fpt"
+  ],
   "audio_io": {
     "sample_rate_hz": 16000,
     "channels": 1,
